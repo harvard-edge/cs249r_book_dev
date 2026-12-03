@@ -296,6 +296,37 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <!--
+  search-shortcut (inline) — Cmd+K (macOS) / Ctrl+K (elsewhere) opens the
+  Quarto search overlay, matching the convention readers know from docs
+  sites. Quarto's own `search.keyboard-shortcut` only matches bare keys on
+  keyup (we keep "/" there), so modifier chords need this handler. It
+  delegates to `window.quartoOpenSearch()`, which quarto-search.js defines;
+  on pages without Quarto search the shortcut is left to the browser.
+  Listens on keydown in the capture phase so we can preventDefault before
+  the browser focuses its own address/search bar.
+-->
+<script>
+(function () {
+  'use strict';
+  // On macOS, Ctrl+K is the native "delete to end of line" text binding,
+  // so only Cmd claims the shortcut there.
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) ||
+                 navigator.platform || '';
+  var isMac = /mac|iphone|ipad|ipod/i.test(platform);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.defaultPrevented || ev.altKey || ev.shiftKey || ev.isComposing) return;
+    var mod = isMac ? (ev.metaKey && !ev.ctrlKey) : (ev.ctrlKey && !ev.metaKey);
+    if (!mod) return;
+    if (ev.key !== 'k' && ev.key !== 'K') return;
+    if (typeof window.quartoOpenSearch !== 'function') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    window.quartoOpenSearch();
+  }, true);
+})();
+</script>
+
+<!--
   Build-stamp styling. Tiny, neutral, dark-mode aware. The actual stamp text
   is injected by shared/scripts/inject-build-stamp.sh into footer markup
   containing the literal MLSB_BUILD_STAMP HTML-comment token (see that
@@ -1062,7 +1093,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
   </nav>
   <div id="quarto-announcement" data-announcement-id="3044ce2dd49db13a13d43725a24e81d9" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">c9fe7abd</code> • 2026-11-30 08:42 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">a4f20c50</code> • 2026-12-03 12:57 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
 <p><span class="mls-ann-line"><strong>MLSys·im</strong>: analytical models of ML training and inference.</span> <span class="mls-ann-line"><strong>The books:</strong> <a href="../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../../vol2/">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="../../vol3/">Agentic Machine Learning Systems</a> (in preparation) · <a href="../../vol4/">Physical AI</a> (in preparation)</span>. All are open access.</span> <span class="mls-ann-line mls-ann-siblings"><strong>Companion resources:</strong> <a href="../../tinytorch/">TinyTorch</a> (build) · <a href="../../kits/">Hardware Kits</a> (deploy) · <a href="../">MLSys·im</a> (model) · <a href="../../studysheets/">Study Sheets</a> (review) · <a href="../../slides/">Lecture Slides</a> (teach) · <a href="../../instructors/">Instructor Hub</a> (teach) · <a href="../../staffml/">StaffML</a> (practice) · <a href="../../newsletter/">Newsletter</a></span></p>
 </div><i class="bi bi-x-lg quarto-announcement-action" style="display: none;"></i></div>
 </header>
@@ -2171,7 +2202,7 @@ use = max_i [ x(u_i) + d_S(v(u_i)) ] - d_S(v0)</code></pre>
 <tr class="odd">
 <td></td>
 <td>dict</td>
-<td>- “f_at_brake_onset”: Force at brake command onset (Quantity in N). - “x_remaining”: Remaining allowable displacement (Quantity in mm). - “a_arm_needed”: Required arm deceleration to honor force limit (Quantity in m/s^2). - “t_arm_stop”: Arm stopping duration (Quantity in ms). - “df_dt”: Force rate of rise during contact (Quantity in N/s).</td>
+<td>- “f_at_brake_onset”: Contact force at physical brake onset (Quantity in N). - “x_remaining”: Remaining allowable displacement (Quantity in mm). - “a_arm_needed”: Required arm deceleration to honor force limit (Quantity in m/s^2). - “t_arm_stop”: Arm stopping duration (Quantity in ms). - “df_dt”: Force rate of rise during contact (Quantity in N/s).</td>
 </tr>
 </tbody>
 </table>
@@ -2179,7 +2210,7 @@ use = max_i [ x(u_i) + d_S(v(u_i)) ] - d_S(v0)</code></pre>
 <section id="notes-3" class="level4 doc-section doc-section-notes">
 <h4 class="doc-section doc-section-notes anchored" data-anchor-id="notes-3">Notes</h4>
 <p>Equation:</p>
-<p>When a robot manipulator contacts a compliant latch or strike plate: 1. Force accumulation rate: df/dt = k_latch * v_approach 2. Force at brake command onset (tripwire force + accumulation during response time): f_cmd = f_tripwire + k_latch * v_approach * t_response 3. Remaining allowable deflection before exceeding contact limit f_limit: x_remaining = (f_limit - f_cmd) / k_latch 4. Required constant arm deceleration to halt within x_remaining: a_arm_needed = v_approach^2 / (2 * x_remaining) 5. Duration of the arm stopping phase: t_arm_stop = v_approach / a_arm_needed</p>
+<p>When a robot manipulator contacts a compliant latch or strike plate: 1. Force accumulation rate: df/dt = k_latch * v_approach 2. Contact force at physical brake onset (tripwire force + accumulation during response time): f_onset = f_tripwire + k_latch * v_approach * t_response 3. Remaining allowable deflection before exceeding contact limit f_limit: x_remaining = (f_limit - f_onset) / k_latch 4. Required constant arm deceleration to halt within x_remaining: a_arm_needed = v_approach^2 / (2 * x_remaining) 5. Duration of the arm stopping phase: t_arm_stop = v_approach / a_arm_needed</p>
 <p>Assumptions: Positive approach speed remains constant until brake onset; a positive linear stiffness sets force and braking deceleration is constant afterward. Brake-onset force must remain below the limit.</p>
 <p>Excludes: Jerk ramps, damping, actuator limits, and contact safety certification.</p>
 </section>
