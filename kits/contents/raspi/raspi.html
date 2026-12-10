@@ -260,6 +260,37 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <!--
+  search-shortcut (inline) — Cmd+K (macOS) / Ctrl+K (elsewhere) opens the
+  Quarto search overlay, matching the convention readers know from docs
+  sites. Quarto's own `search.keyboard-shortcut` only matches bare keys on
+  keyup (we keep "/" there), so modifier chords need this handler. It
+  delegates to `window.quartoOpenSearch()`, which quarto-search.js defines;
+  on pages without Quarto search the shortcut is left to the browser.
+  Listens on keydown in the capture phase so we can preventDefault before
+  the browser focuses its own address/search bar.
+-->
+<script>
+(function () {
+  'use strict';
+  // On macOS, Ctrl+K is the native "delete to end of line" text binding,
+  // so only Cmd claims the shortcut there.
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) ||
+                 navigator.platform || '';
+  var isMac = /mac|iphone|ipad|ipod/i.test(platform);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.defaultPrevented || ev.altKey || ev.shiftKey || ev.isComposing) return;
+    var mod = isMac ? (ev.metaKey && !ev.ctrlKey) : (ev.ctrlKey && !ev.metaKey);
+    if (!mod) return;
+    if (ev.key !== 'k' && ev.key !== 'K') return;
+    if (typeof window.quartoOpenSearch !== 'function') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    window.quartoOpenSearch();
+  }, true);
+})();
+</script>
+
+<!--
   Build-stamp styling. Tiny, neutral, dark-mode aware. The actual stamp text
   is injected by shared/scripts/inject-build-stamp.sh into footer markup
   containing the literal MLSB_BUILD_STAMP HTML-comment token (see that
@@ -1005,7 +1036,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
   </nav>
   <div id="quarto-announcement" data-announcement-id="579f2d2ecd46840c0b9dc669c477b850" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">cbde5262</code> • 2026-11-24 16:12 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">a0c8d5ce</code> • 2026-12-10 09:03 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
 <p><span class="mls-ann-line"><strong>Hardware Kits</strong>: hands-on ML labs for Arduino, Seeed, and Raspberry Pi.</span> <span class="mls-ann-line"><strong>The books:</strong> <a href="../../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../../../vol2/">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="../../../vol3/">Agentic Machine Learning Systems</a> (in preparation) · <a href="../../../vol4/">Physical AI</a> (in preparation)</span>. All are open access.</span> <span class="mls-ann-line mls-ann-siblings"><strong>Companion resources:</strong> <a href="../../../tinytorch/">TinyTorch</a> (build) · <a href="../../">Hardware Kits</a> (deploy) · <a href="../../../mlsysim/">MLSys·im</a> (model) · <a href="../../../studysheets/">Study Sheets</a> (review) · <a href="../../../slides/">Lecture Slides</a> (teach) · <a href="../../../instructors/">Instructor Hub</a> (teach) · <a href="../../../staffml/">StaffML</a> (practice) · <a href="../../../newsletter/">Newsletter</a></span></p>
 </div><i class="bi bi-x-lg quarto-announcement-action" style="display: none;"></i></div>
 </header>
