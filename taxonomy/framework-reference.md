@@ -204,10 +204,10 @@ Design warrants: `dlsys`, `cs336`.
 
 Candidate home concepts:
 
-- **Embeddings** (`mlsys.embeddings`): Vector representations of tokens, items, or inputs, learned or constructed, whose dimension and lookup or encoder implementation determine storage and computation costs.
+- **Embeddings** (`mlsys.embeddings`): Vector representations of tokens, items, or inputs, learned or constructed; a lookup table stores one vector per entry, so its size grows with the number of entries, such as a token vocabulary, times the vector dimension, while an encoder's cost follows its computation.
 - **Attention** (`mlsys.attention`): Input-dependent aggregation of value vectors using query-key compatibility scores.
 - **Position encoding** (`mlsys.position-encoding`): Representations that make sequence position available to a model.
-- **Tokenization** (`mlsys.tokenization`): Mapping text into vocabulary-dependent token identifiers, which sets sequence lengths and so influences context usage, embedding size, and processing cost.
+- **Tokenization** (`mlsys.tokenization`): Mapping text into token identifiers from a fixed vocabulary; the tokenizer sets how many positions a text occupies, and so its context usage, attention, KV-cache, and decode cost, while the vocabulary size sets the rows of the embedding matrix and of the output projection that scores every vocabulary entry.
 - **Convolution** (`mlsys.convolution`): A locally connected operation applying shared filters across spatial or temporal positions, giving high weight reuse and arithmetic intensity.
 - **Recurrent computation** (`mlsys.recurrence`): Computation that updates a hidden state step by step over a sequence, creating sequential dependencies that limit parallelism across time.
 - **Normalization layers** (`mlsys.normalization-layer`): Layers that rescale activations using batch, layer, or root-mean-square statistics to stabilize and speed training of deep networks.
@@ -216,6 +216,7 @@ Candidate home concepts:
 - **Residual connection** (`mlsys.residual-connection`): A connection that adds a block's input, or a projection of it, to the block's output, so information and gradients can bypass the block and deep stacks stay trainable.
 - **Feed-forward block** (`mlsys.feed-forward-block`): The per-position subnetwork of learned projections and a nonlinearity paired with attention in each Transformer block, which in most architectures holds the largest share of a dense model's parameters, executes as large matrix multiplications, and is the sublayer that mixture-of-experts routing replaces.
 - **Activation function** (`mlsys.activation-function`): The elementwise or gated nonlinearity applied between a network's linear layers, whose choice sets whether activations contain exact zeros, whether a block needs an extra gating projection, and how cheaply the operation fuses into the preceding matrix multiply.
+- **Embedding weight tying** (`mlsys.weight-tying`): Reusing the input embedding matrix as the output projection that scores every vocabulary entry, so vocabulary-sized weights are stored once.
 
 Secondary concept connections (not additional homes):
 
@@ -227,6 +228,9 @@ Related MLSysBook passages (teaching depth not assessed):
 - vol1: Model Serving — KV cache per conversation (`vol1.serving.kv`)
 - vol2: Serving at Scale — KV cache (`vol2.serving.kv-cache`)
 - vol3: KV Cache Management — Retained KV state (`vol3.kv`)
+- vol1: Network Architectures — Tokenization (`vol1.architecture.tokenization`)
+- vol1: Network Architectures — Tokenization (`vol1.architecture.tokenization`)
+- vol1: Network Architectures — Tokenization (`vol1.architecture.tokenization`)
 
 #### Sparse &amp; conditional computation
 
@@ -248,7 +252,7 @@ Design warrants: `cs336`, `llmsys-cmu`.
 Candidate home concepts:
 
 - **Mixture of experts** (`mlsys.mixture-of-experts`): An architecture in which a learned router activates a small subset of expert subnetworks per token, decoupling total parameter count from per-token compute.
-- **Expert routing** (`mlsys.expert-routing`): The gating function that assigns each token to one or more experts, such as top-k softmax gating or expert-choice routing.
+- **Expert routing** (`mlsys.expert-routing`): The learned gating function that matches tokens to experts, either by each token selecting its top-k experts (token choice) or by each expert selecting its top tokens (expert choice); because the assignment depends on the data, per-expert load and communication are known only at run time.
 - **Expert capacity** (`mlsys.expert-capacity`): The maximum number of tokens an expert processes per batch, set by a capacity factor; tokens beyond it are dropped or rerouted.
 - **Load-balancing loss** (`mlsys.load-balancing-loss`): An auxiliary training objective that penalizes uneven token assignment across experts so routing stays balanced.
 - **Active parameters** (`mlsys.active-parameters`): The parameters actually used to process one token or example, as distinct from total stored parameters in conditionally computed models.
@@ -262,6 +266,14 @@ Secondary concept connections (not additional homes):
 Related MLSysBook passages (teaching depth not assessed):
 
 - vol1: Model Compression — Weight sparsity (`vol1.compression.sparsity`)
+- vol1: Network Architectures — Mixture of experts (`vol1.architecture.moe`)
+- vol1: Network Architectures — Mixture of experts (`vol1.architecture.moe`)
+- vol2: Distributed Training — Expert parallelism (`vol2.training.expert-parallelism`)
+- vol2: Distributed Training — Expert parallelism (`vol2.training.expert-parallelism`)
+- vol1: Network Architectures — Mixture of experts (`vol1.architecture.moe`)
+- vol2: Distributed Training — Expert parallelism (`vol2.training.expert-parallelism`)
+- vol2: Distributed Training — Expert parallelism (`vol2.training.expert-parallelism`)
+- vol2: Distributed Training — Expert parallelism (`vol2.training.expert-parallelism`)
 
 #### Long-context &amp; efficient sequence models
 
@@ -1054,6 +1066,7 @@ Related MLSysBook passages (teaching depth not assessed):
 - vol2: Distributed Training — Training-state sharding (`vol2.training.state-sharding`)
 - vol2: Distributed Training — Pipeline parallelism (`vol2.training.pipeline-parallelism`)
 - vol2: Distributed Training — Pipeline parallelism (`vol2.training.pipeline-parallelism`)
+- vol2: Distributed Training — Expert parallelism (`vol2.training.expert-parallelism`)
 
 #### Parallelization planning &amp; placement
 
@@ -1138,6 +1151,7 @@ Related MLSysBook passages (teaching depth not assessed):
 - vol2: Network Fabrics — Message startup latency (`vol2.network.startup-latency`)
 - vol2: Network Fabrics — Bisection bandwidth (`vol2.network.bisection-bandwidth`)
 - vol2: Collective Communication — Gradient compression (`vol2.collective.gradient-compression`)
+- vol2: Distributed Training — Expert parallelism (`vol2.training.expert-parallelism`)
 
 #### Coordination &amp; consensus
 
@@ -1323,6 +1337,7 @@ Related MLSysBook passages (teaching depth not assessed):
 - vol2: Network Fabrics — Bisection bandwidth (`vol2.network.bisection-bandwidth`)
 - vol2: Network Fabrics — Network congestion (`vol2.network.congestion`)
 - vol2: Network Fabrics — Network congestion (`vol2.network.congestion`)
+- vol2: Distributed Training — Expert parallelism (`vol2.training.expert-parallelism`)
 
 #### Storage &amp; data delivery
 
@@ -1931,15 +1946,16 @@ Candidate home concepts:
 - **Reward model** (`mlsys.reward-model`): A learned model that scores outputs or trajectories to supply the training signal for policy optimization.
 - **Direct preference optimization** (`mlsys.preference-optimization`): Training a policy directly on preferred-versus-rejected output pairs with a classification-style loss, without a separate reward model or RL loop.
 - **RL with verifiable rewards** (`mlsys.rlvr`): Reinforcement learning whose rewards come from programmatic outcome checks, making verifier correctness and reward computation part of the training system.
-- **RL rollout generation** (`mlsys.rl-rollout`): Sampling responses or trajectories from the current policy, often with an inference engine, to produce experience for policy updates.
+- **RL rollout generation** (`mlsys.rl-rollout`): Sampling responses or trajectories from the current policy, often with an inference engine, to produce experience for policy updates; in synchronous training the phase lasts as long as its longest response, so spread in response length leaves generation slots idle.
 - **Policy weight synchronization** (`mlsys.weight-sync`): Transferring updated policy weights from training workers to rollout workers, whose cost and frequency shape RL post-training throughput.
 - **Policy staleness** (`mlsys.policy-staleness`): The lag between the policy version that generated rollouts and the version being updated, introduced by asynchronous rollout and training.
 - **Credit assignment** (`mlsys.credit-assignment`): Attributing a delayed or episode-level reward to the individual actions, turns, or tokens that produced it, so updates reinforce the responsible decisions.
 - **Reward hacking** (`mlsys.reward-hacking`): Improving a measured reward through behavior that fails the intended task objective.
-- **Group relative policy optimization** (`mlsys.group-relative-policy-optimization`): A policy-gradient method that scores each sampled response against the mean reward of a group of responses to the same prompt, removing the learned critic at the cost of generating several rollouts per prompt.
+- **Group relative policy optimization** (`mlsys.group-relative-policy-optimization`): A policy-gradient method that samples a group of responses to each prompt and normalizes each response's reward by the group's mean and standard deviation to form its advantage, removing the learned value model at the cost of generating several rollouts per prompt.
 - **Agent training environment** (`mlsys.agent-training-environment`): A task system that supplies observations, accepts actions, and manages episode state for training tool-using policies, whose throughput and reset fidelity limit rollout collection.
 - **Rejection-sampling fine-tuning** (`mlsys.rejection-sampling-fine-tuning`): Generating candidate responses, filtering them with an acceptance criterion, and fine-tuning on accepted responses to turn a selection signal into supervised training data, with repeated filtering potentially reducing diversity.
 - **Colocated versus disaggregated RL post-training** (`mlsys.rl-training-colocation`): Whether rollout generation and policy updates share the same accelerators, alternating phases and re-sharding weights in place, or run on separate pools that exchange weights and samples, trading idle time within each phase against transfer cost and policy staleness.
+- **Proximal policy optimization** (`mlsys.proximal-policy-optimization`): A policy-gradient method that alternates between sampling rollouts from the current policy and several epochs of minibatch updates on a clipped surrogate objective, with advantages usually estimated from a learned value model that training must also hold in memory.
 
 Secondary concept connections (not additional homes):
 
@@ -1953,6 +1969,16 @@ Related MLSysBook passages (teaching depth not assessed):
 - vol3: Test-Time Compute — Verifier precision (`vol3.precision`)
 - vol3: Reinforcement Learning from Verifiable Rewards — Verifiable reward (`vol3.reward`)
 - vol3: Reinforcement Learning from Verifiable Rewards — Credit assignment (`vol3.credit`)
+- vol2: Distributed Training — Alignment training co-location (`vol2.training.alignment-colocation`)
+- vol2: Distributed Training — PPO versus DPO resource cost (`vol2.training.ppo-vs-dpo`)
+- vol2: Distributed Training — Critic-free online RL (`vol2.training.critic-free-rl`)
+- vol2: Distributed Training — Critic-free online RL (`vol2.training.critic-free-rl`)
+- vol2: Distributed Training — Critic-free online RL (`vol2.training.critic-free-rl`)
+- vol2: Distributed Training — Alignment training co-location (`vol2.training.alignment-colocation`)
+- vol2: Distributed Training — Critic-free online RL (`vol2.training.critic-free-rl`)
+- vol2: Distributed Training — Critic-free online RL (`vol2.training.critic-free-rl`)
+- vol2: Distributed Training — PPO versus DPO resource cost (`vol2.training.ppo-vs-dpo`)
+- vol2: Distributed Training — PPO versus DPO resource cost (`vol2.training.ppo-vs-dpo`)
 
 #### Continual &amp; online learning
 
@@ -2523,6 +2549,7 @@ Related MLSysBook passages (teaching depth not assessed):
 - vol3: Test-Time Compute — Candidate selection (`vol3.selection`)
 - vol3: Test-Time Compute — Verifier precision (`vol3.precision`)
 - vol3: Agent Evaluation — Repeated-run consistency (`vol3.repeatability`)
+- vol2: Distributed Training — PPO versus DPO resource cost (`vol2.training.ppo-vs-dpo`)
 
 #### Retrieval &amp; vector search
 
@@ -2568,6 +2595,7 @@ Related MLSysBook passages (teaching depth not assessed):
 
 - vol3: Context Engineering — Working context (`vol3.working-context`)
 - vol3: Long-Term Memory — Retrieval contract (`vol3.retrieval`)
+- vol1: Network Architectures — Tokenization (`vol1.architecture.tokenization`)
 
 #### On-device &amp; edge deployment
 

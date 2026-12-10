@@ -180,6 +180,7 @@ How does model structure change computation and behavior?
 - Feed-forward block (`mlsys.feed-forward-block`)
 - Chat template (`mlsys.chat-template`)
 - Activation function (`mlsys.activation-function`)
+- Embedding weight tying (`mlsys.weight-tying`)
 
 ### Learning and experimentation
 
@@ -254,6 +255,7 @@ How should learning work and experimental effort be allocated?
 - Semi-supervised learning (`mlsys.semi-supervised-learning`)
 - Contrastive learning (`mlsys.contrastive-learning`)
 - Training memory estimate (`mlsys.training-memory-estimate`)
+- Proximal policy optimization (`mlsys.proximal-policy-optimization`)
 
 ### Numerical execution
 
@@ -1099,7 +1101,7 @@ Finding and managing exact or near-duplicate examples within a corpus and overla
 
 Identity: `mlsys.embeddings`
 
-Vector representations of tokens, items, or inputs, learned or constructed, whose dimension and lookup or encoder implementation determine storage and computation costs.
+Vector representations of tokens, items, or inputs, learned or constructed; a lookup table stores one vector per entry, so its size grows with the number of entries, such as a token vocabulary, times the vector dimension, while an encoder's cost follows its computation.
 
 ### Distribution shift
 
@@ -1159,7 +1161,7 @@ Representations that make sequence position available to a model.
 
 Identity: `mlsys.tokenization`
 
-Mapping text into vocabulary-dependent token identifiers, which sets sequence lengths and so influences context usage, embedding size, and processing cost.
+Mapping text into token identifiers from a fixed vocabulary; the tokenizer sets how many positions a text occupies, and so its context usage, attention, KV-cache, and decode cost, while the vocabulary size sets the rows of the embedding matrix and of the output projection that scores every vocabulary entry.
 
 ### Training loss
 
@@ -2143,7 +2145,7 @@ An architecture in which a learned router activates a small subset of expert sub
 
 Identity: `mlsys.expert-routing`
 
-The gating function that assigns each token to one or more experts, such as top-k softmax gating or expert-choice routing.
+The learned gating function that matches tokens to experts, either by each token selecting its top-k experts (token choice) or by each expert selecting its top tokens (expert choice); because the assignment depends on the data, per-expert load and communication are known only at run time.
 
 ### Expert capacity
 
@@ -2941,7 +2943,7 @@ Reinforcement learning whose rewards come from programmatic outcome checks, maki
 
 Identity: `mlsys.rl-rollout`
 
-Sampling responses or trajectories from the current policy, often with an inference engine, to produce experience for policy updates.
+Sampling responses or trajectories from the current policy, often with an inference engine, to produce experience for policy updates; in synchronous training the phase lasts as long as its longest response, so spread in response length leaves generation slots idle.
 
 ### Policy weight synchronization
 
@@ -5503,7 +5505,7 @@ Measuring stereotyped, demeaning, or unequal portrayals of groups in generated o
 
 Identity: `mlsys.group-relative-policy-optimization`
 
-A policy-gradient method that scores each sampled response against the mean reward of a group of responses to the same prompt, removing the learned critic at the cost of generating several rollouts per prompt.
+A policy-gradient method that samples a group of responses to each prompt and normalizes each response's reward by the group's mean and standard deviation to form its advantage, removing the learned value model at the cost of generating several rollouts per prompt.
 
 ### Inter-token latency
 
@@ -6272,3 +6274,15 @@ Reconfiguring distributed training around surviving replicas of model and optimi
 Identity: `mlsys.shared-memory-bank-conflict`
 
 Serialization of a shared-memory request when threads access different addresses in the same bank, reducing effective shared-memory bandwidth.
+
+### Embedding weight tying
+
+Identity: `mlsys.weight-tying`
+
+Reusing the input embedding matrix as the output projection that scores every vocabulary entry, so vocabulary-sized weights are stored once.
+
+### Proximal policy optimization
+
+Identity: `mlsys.proximal-policy-optimization`
+
+A policy-gradient method that alternates between sampling rollouts from the current policy and several epochs of minibatch updates on a clipped surrogate objective, with advantages usually estimated from a learned value model that training must also hold in memory.
