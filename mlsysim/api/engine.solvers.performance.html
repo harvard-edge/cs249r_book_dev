@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7127fa046bd6b3e435377046596d3732.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c51065847fb0a4414d980fa4241283a3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-7127fa046bd6b3e435377046596d3732.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-4fee49d729856eac268725616f3f27d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1927,7 +1927,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <h3 class="anchored" data-anchor-id="mlsysim.engine.solvers.performance.DecodeBoundModel">DecodeBoundModel</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>engine.solvers.performance.DecodeBoundModel()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Weight-streaming bound on one autoregressive decode step.</p>
-<p>At small batch every new token multiplies every weight once and must read every weight from memory, so a decode step needs <code>2P</code> FLOPs per request and <code>P x bytes_per_param</code> of weight traffic. Comparing the two times on one device (one accelerator-equivalent path, capacity assumed) shows which resource binds; the weight-only arithmetic intensity places the step on the roofline. KV-cache reads and launch overhead are excluded (see <code>ServingModel</code> for those).</p>
+<p>For dense models, each decode step costs approximately <code>2P</code> FLOPs per request and streams <code>P x bytes_per_param</code> of weights. For a mixture of experts, the solver charges active parameters for compute and assumes the device streams the entire resident weight shard. Comparing the two times on one device (one accelerator-equivalent path, capacity assumed) shows which resource binds; the weight-only arithmetic intensity places the step on the roofline. KV-cache reads and launch overhead are excluded (see <code>ServingModel</code> for those).</p>
 <p>Literature Source: 1. Williams, Waterman, and Patterson (2009), “Roofline.” 2. Kaplan et al.&nbsp;(2020), the 2P forward-FLOP rule.</p>
 <section id="methods-1" class="level4">
 <h4 class="anchored" data-anchor-id="methods-1">Methods</h4>
@@ -1960,10 +1960,10 @@ document.addEventListener('DOMContentLoaded', function () {
 <h6 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-1">Parameters</h6>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 11%">
-<col style="width: 13%">
-<col style="width: 64%">
-<col style="width: 11%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 83%">
+<col style="width: 5%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1989,7 +1989,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="odd">
 <td>precision</td>
 <td>str</td>
-<td>Storage precision; default FP16. Does not select compute peak here.</td>
+<td>Weight storage format and hardware compute precision. Defaults to FP16.</td>
 <td><code>'fp16'</code></td>
 </tr>
 <tr class="even">
@@ -2001,7 +2001,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="odd">
 <td>peak_flops</td>
 <td>Quantity</td>
-<td>Positive FLOP/s override; otherwise uses the device’s generic peak.</td>
+<td>Positive compute-rate override for mixed-precision execution. By default the solver selects the device rate for the requested format, falling back to the generic peak when that rate is unavailable.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="even">
@@ -2044,7 +2044,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <section id="notes-1" class="level6 doc-section doc-section-notes">
 <h6 class="doc-section doc-section-notes anchored" data-anchor-id="notes-1">Notes</h6>
 <p>Equation: F = <code>2 * P_active * B / TP</code>, W = <code>P_total * b / TP</code>; T_compute = F/peak and T_memory = W/BW. Attainable rate is min(peak, <code>BW * F / W</code>).</p>
-<p>Assumptions: equal sharding, one weight read shared across the batch, full use of supplied peak rates, and active-parameter forward work. Excludes: KV-cache reads, attention over context, communication, activations, runtime overhead, and memory-capacity checks.</p>
+<p>Assumptions: equal sharding, one full resident weight read shared across the batch, full use of supplied peak rates, and active-parameter forward work. A routed MoE implementation can skip unselected experts and achieve a shorter memory time than this full-shard estimate. Excludes: KV-cache reads, attention over context, communication, activations, runtime overhead, and memory-capacity checks.</p>
 </section>
 <section id="references-1" class="level6 doc-section doc-section-references">
 <h6 class="doc-section doc-section-references anchored" data-anchor-id="references-1">References</h6>
@@ -2191,7 +2191,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </section>
 <section id="notes-2" class="level6 doc-section doc-section-notes">
 <h6 class="doc-section doc-section-notes anchored" data-anchor-id="notes-2">Notes</h6>
-<p>Equation: with <code>eta_comp = clamp(efficiency, 0, 1)</code> and peak ridge point <code>I_peak = F_peak / BW_HBM</code>, <code>mfu = min(eta_comp, I_kernel / I_peak)</code>, <code>occupancy_loss = 1 - eta_comp</code>, and <code>memory_stall = eta_comp - mfu</code>. Kernel arithmetic intensity <code>I_kernel</code> at byte width <code>b</code> is: unfused causal attention <code>2 * S^2 * d_h / ((4 * S * d_h + 4 * S^2) * b)</code>; FlashAttention <code>2 * S^2 * d_h / (4 * S * d_h * b) = S / (2 * b)</code>; two-projection <code>H x 4H</code> FFN over <code>T = B * S</code> tokens <code>16 * T * H^2 / ((8 * H^2 + 4 * T * H) * b)</code>; convolution/generic <code>(B * F_sample) / (W + B * A_sample)</code>.</p>
+<p>Equation: with <code>eta_comp = clamp(efficiency, 0, 1)</code> and peak ridge point <code>I_peak = F_peak / BW_HBM</code>, <code>mfu = min(eta_comp, I_kernel / I_peak)</code>, <code>occupancy_loss = 1 - eta_comp</code>, and <code>memory_stall = eta_comp - mfu</code>. Kernel arithmetic intensity <code>I_kernel</code> at byte width <code>b</code> is: unfused causal attention <code>S^2 * (d_qk + d_v) / ((2 * S * (d_qk + d_v) + 4 * S^2) * b)</code>; FlashAttention <code>2 * S^2 * d_h / (4 * S * d_h * b) = S / (2 * b)</code>; two-projection <code>H x 4H</code> FFN over <code>T = B * S</code> tokens <code>16 * T * H^2 / ((8 * H^2 + 4 * T * H) * b)</code>; convolution/generic <code>(B * F_sample) / (W + B * A_sample)</code>.</p>
 <p>Assumptions: HBM bandwidth is evaluated at peak device rate; <code>eta_comp</code> caps compute throughput; missing Transformer geometry defaults to <code>H = 4096</code> and <code>d_h = 128</code> when evaluating attention or FFN kernels on non-Transformer workloads.</p>
 <p>Excludes: SRAM tile-size capacity spills for huge head dimensions, kernel launch latency, and multi-device communication.</p>
 </section>
@@ -2624,18 +2624,27 @@ document.addEventListener('DOMContentLoaded', function () {
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    precision<span class="op">=</span><span class="st">'fp16'</span>,</span>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    efficiency<span class="op">=</span><span class="fl">0.5</span>,</span>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    raise_errors<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">**</span>kwargs,</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>,</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    is_training<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    seq_len<span class="op">=</span><span class="dv">2048</span>,</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    zero_stage<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    dp_size<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    is_lora<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    activation_recomputation<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    activation_bytes_per_sample<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    layer_overhead_ms<span class="op">=</span>cal.FRAMEWORK_LAYER_TAX_MS,</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    include_attention_flops<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Calculate the Roofline performance profile for a single hardware node.</p>
 <p>Thin wrapper that delegates to <code>Engine.solve</code> (the core Roofline implementation in <code>engine/engine.py</code>), exposing it through the resolver interface so it can participate in pipelines.</p>
 <section id="parameters-6" class="level6 doc-section doc-section-parameters">
 <h6 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-6">Parameters</h6>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 8%">
-<col style="width: 8%">
-<col style="width: 76%">
+<col style="width: 14%">
 <col style="width: 7%">
+<col style="width: 63%">
+<col style="width: 15%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -2683,10 +2692,58 @@ document.addEventListener('DOMContentLoaded', function () {
 <td><code>False</code></td>
 </tr>
 <tr class="odd">
-<td>**kwargs</td>
-<td>dict</td>
-<td>Additional Engine.solve options such as training mode or sequence length.</td>
-<td><code>{}</code></td>
+<td>is_training</td>
+<td>bool</td>
+<td>Include backward work and training state.</td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td>seq_len</td>
+<td>int</td>
+<td>Tokens per training sequence for workloads with token-level work.</td>
+<td><code>2048</code></td>
+</tr>
+<tr class="odd">
+<td>zero_stage</td>
+<td>int</td>
+<td>ZeRO stage and data-parallel group size for training state.</td>
+<td><code>0</code></td>
+</tr>
+<tr class="even">
+<td>dp_size</td>
+<td>int</td>
+<td>ZeRO stage and data-parallel group size for training state.</td>
+<td><code>0</code></td>
+</tr>
+<tr class="odd">
+<td>is_lora</td>
+<td>bool</td>
+<td>Select adapter training or activation recomputation, respectively.</td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td>activation_recomputation</td>
+<td>bool</td>
+<td>Select adapter training or activation recomputation, respectively.</td>
+<td><code>False</code></td>
+</tr>
+<tr class="odd">
+<td>activation_bytes_per_sample</td>
+<td>Quantity</td>
+<td>Override activation traffic per sample with a byte quantity.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>layer_overhead_ms</td>
+<td>float</td>
+<td>Framework overhead per modeled layer in milliseconds.</td>
+<td><code>cal.FRAMEWORK_LAYER_TAX_MS</code></td>
+</tr>
+<tr class="odd">
+<td>include_attention_flops</td>
+<td>bool</td>
+<td>Include sequence-length-dependent attention in supported training workloads.</td>
+<td><code>False</code></td>
 </tr>
 </tbody>
 </table>

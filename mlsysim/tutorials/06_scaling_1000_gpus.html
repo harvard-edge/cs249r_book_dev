@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7127fa046bd6b3e435377046596d3732.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c51065847fb0a4414d980fa4241283a3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-7127fa046bd6b3e435377046596d3732.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-4fee49d729856eac268725616f3f27d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1877,7 +1877,7 @@ window.Quarto = {
 <section id="single-node-baseline" class="level2">
 <h2 class="anchored" data-anchor-id="single-node-baseline">2. Single-Node Baseline</h2>
 <p>The simplest case is 8 GPUs in a single DGX H100 node (450 GB/s intra-node NVLink per direction), with no cross-node data-parallel traffic. This configuration sets the ceiling for scaling efficiency.</p>
-<div id="e1df437f" class="cell" data-execution_count="2">
+<div id="f9188377" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim <span class="im">import</span> Models, Systems</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> DistributedModel</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.systems.types <span class="im">import</span> Fleet, Node, NetworkFabric</span>
@@ -1902,31 +1902,31 @@ window.Quarto = {
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>info(<span class="st">"Single-Node Baseline"</span>,</span>
 <span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>     GPUs<span class="op">=</span>single_node.total_accelerators,</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>     Compute_latency<span class="op">=</span>baseline.node_profile.latency.to(<span class="st">'ms'</span>),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>     Replica_latency<span class="op">=</span>baseline.node_profile.latency.to(<span class="st">'ms'</span>),</span>
 <span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>     Communication<span class="op">=</span>baseline.communication_latency.to(<span class="st">'ms'</span>),</span>
 <span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>     Scaling_efficiency<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>baseline<span class="sc">.</span>scaling_efficiency<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>── Single-Node Baseline ────────────────────
 GPUs:                8
-Compute latency:     14,034.9 ms
+Replica latency:     14,034.9 ms
 Communication:       2,674.7 ms
 Scaling efficiency:  84.0%</code></pre>
 </div>
 </div>
-<p>With 8 GPUs on a single node at batch size 64, compute takes 14,034.9 ms and intra-node tensor-parallel AllReduce over NVLink takes 2,674.7 ms, yielding a baseline scaling efficiency of 84.0%.</p>
+<p>With 8 GPUs on a single node at batch size 64, the replica roofline latency is 14,034.9 ms and intra-node tensor-parallel AllReduce over NVLink takes 2,674.7 ms, yielding a baseline scaling efficiency of 84.0%.</p>
 <p>This tutorial uses the three dimensions of <strong>3D parallelism</strong>:</p>
 <ul>
 <li><strong>TP (Tensor Parallelism)</strong> = 8: splits each layer’s weight matrices across 8 GPUs within a node, communicating via NVLink (450 GB/s)</li>
 <li><strong>PP (Pipeline Parallelism)</strong> = 1: no pipeline stages (the model is not split across sequential stages), so no pipeline bubbles</li>
 <li><strong>DP (Data Parallelism)</strong> = <span class="math inline">\(N / 8\)</span>: each node processes different data batches, synchronizing gradients via AllReduce over IB NDR (400 Gbps)</li>
 </ul>
-<p>Setting PP=1 isolates the communication vs.&nbsp;reliability comparison cleanly. Real production systems often use PP &gt; 1 for models too large to fit on one node with TP alone, which introduces pipeline bubble overhead (idle time proportional to <span class="math inline">\(1/\text{PP}\)</span> stages).</p>
+<p>With one pipeline stage, the losses below come from communication and failures. Splitting a model across <span class="math inline">\(P\)</span> balanced stages introduces fill and drain time. For <span class="math inline">\(M\)</span> microbatches without interleaving, the idle share is <span class="math inline">\((P-1)/(M+P-1)\)</span>. Stage time includes tensor-parallel communication.</p>
 <hr>
 </section>
 <section id="scale-sweep-8-to-1024-gpus" class="level2">
 <h2 class="anchored" data-anchor-id="scale-sweep-8-to-1024-gpus">3. Scale Sweep: 8 to 1024 GPUs</h2>
 <p>The sweep below covers cluster sizes from 8 to 1024 GPUs. At each scale, it measures communication overhead (intra-node TP AllReduce plus inter-node DP AllReduce) and scaling efficiency.</p>
-<div id="ec758f28" class="cell" data-execution_count="3">
+<div id="c540cb09" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>gpu_counts <span class="op">=</span> [<span class="dv">8</span>, <span class="dv">32</span>, <span class="dv">64</span>, <span class="dv">128</span>, <span class="dv">256</span>, <span class="dv">512</span>, <span class="dv">1024</span>]</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
@@ -1973,7 +1973,7 @@ Scaling efficiency:  84.0%</code></pre>
 <section id="the-reliability-reveal" class="level2">
 <h2 class="anchored" data-anchor-id="the-reliability-reveal">4. The Reliability Reveal</h2>
 <p>A separate question is how often a 64-GPU, 512-GPU, or 1024-GPU cluster experiences a hardware failure. The <code>ReliabilityModel</code> computes cluster-level MTBF, expected failures, optimal checkpoint intervals, and steady-state goodput.</p>
-<div id="9e81feb1" class="cell" data-execution_count="4">
+<div id="ab87a81d" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> ReliabilityModel, CheckpointModel</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>rel_solver <span class="op">=</span> ReliabilityModel()</span>
@@ -2024,7 +2024,7 @@ Scaling efficiency:  84.0%</code></pre>
 <section id="the-hidden-cost-communication-vs.-checkpoints" class="level2">
 <h2 class="anchored" data-anchor-id="the-hidden-cost-communication-vs.-checkpoints">5. The Hidden Cost: Communication vs.&nbsp;Checkpoints</h2>
 <p>The comparison below tracks how total time lost over a 30-day (720-hour) training run evolves across cluster sizes for both unoverlapped communication overhead and synchronous checkpoint plus rollback overhead.</p>
-<div id="c3921a36" class="cell" data-execution_count="5">
+<div id="a3be5ad0" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> CheckpointModel</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>ckpt_solver <span class="op">=</span> CheckpointModel()</span>
@@ -2088,7 +2088,7 @@ Scaling efficiency:  84.0%</code></pre>
 <section id="the-checkpoint-size-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-checkpoint-size-problem">6. The Checkpoint Size Problem</h2>
 <p>Checkpoint overhead is costly because modern models produce large checkpoint files. The cell below computes the checkpoint size for Llama-3.1-70B with the Adam optimizer:</p>
-<div id="ab152c51" class="cell" data-execution_count="6">
+<div id="41f83e4c" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ckpt_result <span class="op">=</span> ckpt_solver.solve(</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    model<span class="op">=</span>model,</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    hardware<span class="op">=</span>Systems.Nodes.DGX_H100.accelerator,</span>

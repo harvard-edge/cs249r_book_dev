@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-7127fa046bd6b3e435377046596d3732.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-c51065847fb0a4414d980fa4241283a3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-7127fa046bd6b3e435377046596d3732.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4fee49d729856eac268725616f3f27d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1994,11 +1994,12 @@ I^* = \frac{\text{Peak\_FLOP/s}}{\text{Memory\_BW}}, \qquad I^*_{\text{eff}}(\et
 </section>
 <section id="scaling-efficiency" class="level3">
 <h3 class="anchored" data-anchor-id="scaling-efficiency">2.2 Scaling Efficiency</h3>
-<p>The solver computes an overall <strong>scaling efficiency</strong>, the fraction of ideal linear speedup actually achieved:</p>
+<p>The solver compares achieved throughput with the aggregate rate of its data-parallel replicas. Let <span class="math inline">\(T_{\text{replica}}\)</span> be one model-parallel replica’s roofline latency for its largest local batch, including dispatch and framework overhead. For equally sized local batches and a unit straggler factor,</p>
 <p><span class="math display">\[
-\eta_{\text{scale}} = \frac{T_{\text{compute}}}{T_{\text{compute}} + T_{\text{dp}} + T_{\text{tp}} + T_{\text{ep}} + T_{\text{bubble}}}
+\eta_{\text{scale}} = \frac{T_{\text{replica}}}{T_{\text{replica}} + T_{\text{dp,exposed}} + T_{\text{tp}} + T_{\text{ep}} + T_{\text{bubble}}}.
 \]</span></p>
-<p>An efficiency of 80% on 256 GPUs delivers the throughput of ~205 GPUs; the rest is lost to communication and pipeline bubbles. For the GPT-3 175B reference job (eight-way tensor and eight-way pipeline parallelism on HDR InfiniBand, fixed GPT-3 batch of 1,536 sequences), the solver predicts about 93% at 64 GPUs, 92% at 256, 86% at 1,024, and 55% at 8,192, where the pipeline bubble dominates. Production systems with larger batches and interleaved pipelines retain more. MegaScale’s 175B MFU falls only from 59.1% to 55.2% between 3,072 and 12,288 GPUs <span class="citation" data-cites="jiang2024megascale"><a href="#ref-jiang2024megascale" role="doc-biblioref">[1]</a></span>.</p>
+<p>If the batch divides unevenly, the largest local batch sets the step time, while only the submitted samples count toward achieved throughput. The configured straggler factor multiplies the whole step.</p>
+<p>An efficiency of 80% on 256 GPUs delivers the throughput of ~205 GPUs; the rest is lost to communication and pipeline bubbles. For the GPT-3 175B reference job (eight-way tensor and eight-way pipeline parallelism on HDR InfiniBand, fixed GPT-3 batch of 1,536 sequences), the solver predicts about 93% at 64 GPUs, 92% at 256, 86% at 1,024, and 54% at 8,192, where the pipeline bubble dominates. Production systems with larger batches and interleaved pipelines retain more. MegaScale’s 175B MFU falls only from 59.1% to 55.2% between 3,072 and 12,288 GPUs <span class="citation" data-cites="jiang2024megascale"><a href="#ref-jiang2024megascale" role="doc-biblioref">[1]</a></span>.</p>
 </section>
 <section id="sec-allreduce" class="level3">
 <h3 class="anchored" data-anchor-id="sec-allreduce">2.3 Ring All-Reduce (Data Parallelism)</h3>
@@ -2077,7 +2078,7 @@ T_{\text{tree}} = 2 \lceil \log_2 N \rceil \cdot \alpha \;+\; 2 \lceil \log_2 N 
 </div>
 </div>
 </div>
-<p>With <span class="math inline">\(P\)</span> pipeline stages, <span class="math inline">\(M\)</span> microbatches, and <span class="math inline">\(V\)</span> virtual stages per GPU:</p>
+<p>For <span class="math inline">\(P\)</span> balanced pipeline stages, <span class="math inline">\(M\)</span> microbatches, and <span class="math inline">\(V\)</span> virtual stages per GPU, the idealized 1F1B schedule leaves a fraction of time idle.</p>
 <p><span class="math display">\[
 \text{Bubble Fraction} = \frac{P - 1}{V \times M + P - 1}
 \]</span></p>
@@ -2107,7 +2108,8 @@ T_{\text{tree}} = 2 \lceil \log_2 N \rceil \cdot \alpha \;+\; 2 \lceil \log_2 N 
 </tr>
 </tbody>
 </table>
-<p>Keeping the bubble below 5% with standard 1F1B (<span class="math inline">\(V=1\)</span>) requires <span class="math inline">\(M \geq 19 \times (P - 1)\)</span> microbatches. Interleaved schedules (<span class="math inline">\(V \geq 2\)</span>) cut this requirement proportionally.</p>
+<p>If the idle fraction is <span class="math inline">\(b\)</span>, fill and drain add <span class="math inline">\(b/(1-b)\)</span> times the busy-stage time. This includes the replica roofline latency and its serial tensor-parallel collectives. When stage layer counts differ, the solver prices tensor-parallel fill and drain using the layer counts outside the busiest stage. Data-parallel synchronization is charged separately.</p>
+<p>Keeping the bubble at or below 5% with standard 1F1B (<span class="math inline">\(V=1\)</span>) requires <span class="math inline">\(M \geq 19 \times (P - 1)\)</span> microbatches. Interleaved schedules (<span class="math inline">\(V \geq 2\)</span>) cut this requirement proportionally.</p>
 </section>
 <section id="sec-moe" class="level3">
 <h3 class="anchored" data-anchor-id="sec-moe">2.5 Expert Parallelism (Mixture of Experts)</h3>
@@ -2126,21 +2128,20 @@ T_{\text{tree}} = 2 \lceil \log_2 N \rceil \cdot \alpha \;+\; 2 \lceil \log_2 N 
 T_{\text{all-to-all}} = (N-1) \cdot \alpha \;+\; \frac{N-1}{N} \cdot \frac{M}{\beta}
 \]</span></p>
 <p>where <span class="math inline">\(N\)</span> is the EP degree. Compared to AllReduce, All-to-All creates <span class="math inline">\(O(N^2)\)</span> point-to-point connections, making it <strong>latency-sensitive</strong>. A 4 KB token routing message is latency-bound, while a 140 GB gradient sync is bandwidth-bound.</p>
-<p>MoE routing is rarely perfectly balanced. MLSys·im exposes a single routing-imbalance factor <span class="math inline">\(\gamma \ge 1\)</span>:</p>
+<p>Let <span class="math inline">\(E\)</span> denote the total number of equal-sized experts and <span class="math inline">\(k\)</span> the number selected per token. The nominal active parameter count <span class="math inline">\(P_{\text{active}}\)</span> includes the shared layers and the selected experts. The remaining <span class="math inline">\(E-k\)</span> experts account for the difference between the stored and active parameter counts. For <span class="math inline">\(E&gt;k\)</span>, the solver estimates the work of a routing imbalance <span class="math inline">\(\gamma\ge1\)</span> as</p>
 <p><span class="math display">\[
-E_{\text{active,eff}} = \min(E_{\text{total}}, \gamma \cdot E_{\text{top-k}})
+E_{\text{eff}} = \min(E,\gamma k), \qquad
+P_{\text{eff}} = P_{\text{active}} +
+\frac{E_{\text{eff}}-k}{E-k}\,(P_{\text{total}}-P_{\text{active}}).
 \]</span></p>
-<p><span class="math display">\[
-P_{\text{active,eff}} = P_{\text{active}} \cdot \frac{E_{\text{active,eff}}}{E_{\text{top-k}}}
-\]</span></p>
-<p><code>MoERoutingModel</code> reports the effective active experts, effective active parameters, routed bytes, and optional expert-parallel all-to-all latency. This is a first-order hot-expert proxy, not a router simulation; it is intended to capture the load-balancing concern surfaced by sparsely-gated MoE, GShard, and Switch-style systems <span class="citation" data-cites="shazeer2017outrageously lepikhin2020gshard fedus2022switch"><a href="#ref-shazeer2017outrageously" role="doc-biblioref">[2]</a>, <a href="#ref-lepikhin2020gshard" role="doc-biblioref">[3]</a>, <a href="#ref-fedus2022switch" role="doc-biblioref">[4]</a></span>.</p>
+<p>The shared layers contribute once. When <span class="math inline">\(E=k\)</span>, every expert already participates and the active count stays fixed. The routed payload scales with <span class="math inline">\(E_{\text{eff}}\)</span>. Estimating the imbalance factor itself requires routing observations <span class="citation" data-cites="shazeer2017outrageously lepikhin2020gshard fedus2022switch"><a href="#ref-shazeer2017outrageously" role="doc-biblioref">[2]</a>, <a href="#ref-lepikhin2020gshard" role="doc-biblioref">[3]</a>, <a href="#ref-fedus2022switch" role="doc-biblioref">[4]</a></span>.</p>
 <hr>
 </section>
 </section>
 <section id="sec-scaling" class="level2">
 <h2 class="anchored" data-anchor-id="sec-scaling">3. Training Scaling Laws</h2>
 <p><em>Used by <a href="./api/physics.transformer.html"><code>mlsysim.physics.calc_transformer_training_flops</code></a>.</em> <strong>Curriculum:</strong> <a href="../vol1/08_training/08_training.html">Vol I, Ch 8: Model Training</a> · <a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol1_training_studysheet.pdf">Study sheet</a> · <a href="../slides/vol1.html#ch-08">Slides</a></p>
-<p>The <strong>6PD rule</strong> estimates total training FLOPs for a Transformer:</p>
+<p>The <strong>6PD rule</strong> estimates the parameter-dependent training FLOPs for a dense Transformer.</p>
 <p><span class="math display">\[
 C \approx 6 \times P \times D
 \]</span></p>
@@ -2158,7 +2159,7 @@ C \approx 6 \times P \times D
 </tr>
 <tr class="even">
 <td style="text-align: left;"><span class="math inline">\(P\)</span></td>
-<td style="text-align: left;">Number of model parameters</td>
+<td style="text-align: left;">Parameters active per token (all parameters in a dense model)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(D\)</span></td>
@@ -2166,6 +2167,7 @@ C \approx 6 \times P \times D
 </tr>
 </tbody>
 </table>
+<p>For a sparse Transformer the same approximation gives <span class="math inline">\(6P_{\text{active}}D\)</span>, while the stored parameters determine weight residency. This calculation omits attention work that depends explicitly on context length, routing overhead, and recomputation.</p>
 <p>The factor of 6 is 2 FLOPs per parameter per token (forward pass multiply-accumulate) × 3 passes (forward + backward for weights + backward for activations). Combined with the roofline model (<a href="#sec-roofline">Section 1</a>), this gives training time:</p>
 <p><span class="math display">\[
 T_{\text{train}} = \frac{6PD}{\text{Peak\_FLOP/s} \times \eta}
@@ -2227,6 +2229,7 @@ M_{\text{act}} + M_{\text{comm}}
 </tr>
 </tbody>
 </table>
+<p>For Transformer LoRA, the distributed solver assumes rank-16 adapters on four square projections per layer. It retains the frozen base weights and synchronizes gradients for the trainable adapters only.</p>
 <p>Tensor, pipeline, and expert parallelism first shard the model states across model-parallel ranks. ZeRO then shards data-parallel states <span class="citation" data-cites="rajbhandari2020"><a href="#ref-rajbhandari2020" role="doc-biblioref">[6]</a></span>. Activation memory scales with local microbatch size, sequence length, hidden dimension, and the chosen activation-checkpointing strategy <span class="citation" data-cites="korthikanti2023"><a href="#ref-korthikanti2023" role="doc-biblioref">[7]</a></span>.</p>
 <hr>
 </section>
@@ -2239,9 +2242,9 @@ M_{\text{act}} + M_{\text{comm}}
 <h3 class="anchored" data-anchor-id="prefill-and-time-to-first-token">4.1 Prefill and time to first token</h3>
 <p>A prefill pass processes the new prompt tokens together and reads the active weights once. Let <span class="math inline">\(S\)</span> be the number of new tokens, <span class="math inline">\(S_c\)</span> the cached prefix length, and <span class="math inline">\(B\)</span> the number of requests in the batch. Under causal attention, each new token attends to the cached prefix and, on average, half of the new tokens. The modeled work in FLOPs is</p>
 <p><span class="math display">\[
-F_{\text{prefill}} = 2 P_{\text{active}} S B + 4 L d_{\text{attn}} B S (S_c+S/2).
+F_{\text{prefill}} = 2 P_{\text{active}} S B + 2 L (H_{\rm qk}+H_{\rm v}) B S (S_c+S/2).
 \]</span></p>
-<p>For bidirectional attention the key length is <span class="math inline">\(S_c + S\)</span>. Here <span class="math inline">\(L\)</span> is the number of layers and <span class="math inline">\(d_{\text{attn}}\)</span> is the total width of the query heads. At effective compute rate <span class="math inline">\(\eta R\)</span> and peak memory bandwidth <span class="math inline">\(\beta\)</span>, the single-pass time is</p>
+<p>For bidirectional attention the key length is <span class="math inline">\(S_c + S\)</span>. Here <span class="math inline">\(L\)</span> is the number of layers. <span class="math inline">\(H_{\rm qk}\)</span> and <span class="math inline">\(H_{\rm v}\)</span> are the projected query/key and value widths across all query heads. Each position contributes a query–key dot product and a weighted value sum. They can have different widths, as in DeepSeek-V3. This counts operations in the expanded head space. An implementation that absorbs the projections into a latent-space kernel can execute a different number of operations. At effective compute rate <span class="math inline">\(\eta R\)</span> and peak memory bandwidth <span class="math inline">\(\beta\)</span>, the single-pass time is</p>
 <p><span class="math display">\[
 \mathrm{TTFT} = \max\!\left(\frac{F_{\text{prefill}}}{\eta R}, \frac{W_{\text{active}}}{\beta}\right) + T_{\text{dispatch}}.
 \]</span></p>
@@ -2253,7 +2256,7 @@ F_{\text{prefill}} = 2 P_{\text{active}} S B + 4 L d_{\text{attn}} B S (S_c+S/2)
 <p><span class="math display">\[
 T_m = \frac{|W|+M_{\mathrm{KV}}}{\mathrm{BW}}
 \]</span></p>
-<p>Here <span class="math inline">\(|W|\)</span> is the weight payload, <span class="math inline">\(M_{\mathrm{KV}}\)</span> is filled KV storage, and <span class="math inline">\(\mathrm{BW}\)</span> is memory bandwidth. With compute time <span class="math inline">\(T_c\)</span>:</p>
+<p>Here <span class="math inline">\(|W|\)</span> is one read of all resident weights, including all stored expert weights in a sparse model. Actual expert-weight traffic depends on the routes in the batch. In this expression <span class="math inline">\(M_{\mathrm{KV}}\)</span> is filled KV storage, and <span class="math inline">\(\mathrm{BW}\)</span> is memory bandwidth. With compute time <span class="math inline">\(T_c\)</span>:</p>
 <p><span class="math display">\[
 \mathrm{ITL}=\max(T_c,T_m)+T_{\mathrm{layer}}.
 \]</span></p>
@@ -2325,7 +2328,7 @@ T_m = \frac{|W|+M_{\mathrm{KV}}}{\mathrm{BW}}
 </tr>
 </tbody>
 </table>
-<p>The factor of 2 accounts for both the K and V tensors. With <strong>Grouped-Query Attention</strong> (GQA), <span class="math inline">\(H_{\text{kv}} &lt; H\)</span>, which reduces cache size. Llama-3 70B uses 8 KV heads vs.&nbsp;64 query heads, an 8× reduction.</p>
+<p>This expression assumes keys and values have the same head width. If their widths differ, replace <span class="math inline">\(2d_{\text{head}}\)</span> by their sum. A latent KV cache stores one compressed latent vector and its positional-key components per layer and token. Its size follows that stored representation. With <strong>Grouped-Query Attention</strong> (GQA), <span class="math inline">\(H_{\text{kv}} &lt; H\)</span>, which reduces cache size. Llama-3 70B uses 8 KV heads vs.&nbsp;64 query heads, an 8× reduction.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2502,7 +2505,7 @@ T_{\text{base}} = \text{TTFT} + (G-1)\,\text{ITL}, \qquad Q_{\text{replica}} = \
 P99_{\text{request}} \approx T_{\text{base}} + P99_{\text{queue}}(Q, Q_{\text{replica}}, c)
 \le T_{\text{target}}
 \]</span></p>
-<p>The per-replica batch size <span class="math inline">\(B\)</span> comes from paged allocation in <a href="#sec-batching">KV Allocation and Batch Capacity</a>, so passing <code>mean_request_tokens</code> below <code>max_seq_len</code> raises the batch each replica can hold. Base latency is then evaluated at the mean request length. This is deliberately a capacity model. It does not simulate request arrivals, preemption, or scheduler internals.</p>
+<p>Paged KV allocation bounds how many requests can reside on one replica. The planner tests each integer batch width up to that bound and the caller’s batch limit. Each width has its own base latency at the mean request length and its own stable request rate. Among widths that meet the P99 target, the planner selects the fewest replicas and breaks ties in favor of the larger width. A tight latency target can therefore favor a batch smaller than the memory limit. The estimate assumes the stated request mix and queueing model.</p>
 </section>
 <section id="serving-cost-dominance" class="level3">
 <h3 class="anchored" data-anchor-id="serving-cost-dominance">4.7 Serving Cost Dominance</h3>
@@ -2587,8 +2590,12 @@ W = E_{\text{IT}} \times \text{WUE}_{\text{site}}
 <section id="sec-tco" class="level2">
 <h2 class="anchored" data-anchor-id="sec-tco">6. Total Cost of Ownership (TCO)</h2>
 <p><em>Implemented in <a href="./api/solvers.EconomicsModel.html"><code>mlsysim.solvers.EconomicsModel</code></a>.</em> <strong>Curriculum:</strong> <a href="../vol2/02_compute_infrastructure/02_compute_infrastructure.html">Vol II, Ch 2: Compute Infrastructure</a> · <a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol2_compute_infrastructure_studysheet.pdf">Study sheet</a> · <a href="../slides/vol2.html#ch-02">Slides</a></p>
+<p>Let <span class="math inline">\(C\)</span> be the hardware purchase price, <span class="math inline">\(n\)</span> its depreciation period in years, and <span class="math inline">\(y\)</span> the modeled duration in planning years (days divided by 365). For facility energy <span class="math inline">\(E\)</span>, electricity price <span class="math inline">\(p\)</span>, and annual maintenance rate <span class="math inline">\(r\)</span>, the three cost terms are</p>
 <p><span class="math display">\[
-\text{TCO} = \underbrace{\frac{\text{Hardware\_Cost}}{\text{Depreciation\_Years}} \times \frac{\text{Duration\_Days}}{365}}_{\text{CapEx (prorated)}} + \underbrace{E \times \text{Electricity\_Rate}}_{\text{OpEx (power)}} + \underbrace{\text{Hardware\_Cost} \times r_{\text{maint}} \times \frac{\text{Duration\_Days}}{365}}_{\text{OpEx (maintenance)}}
+\mathrm{TCO} =
+\underbrace{Cy/n}_{\rm depreciation}
++ \underbrace{Ep}_{\rm electricity}
++ \underbrace{Cry}_{\rm maintenance}.
 \]</span></p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">

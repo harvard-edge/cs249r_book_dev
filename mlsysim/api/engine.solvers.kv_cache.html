@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7127fa046bd6b3e435377046596d3732.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c51065847fb0a4414d980fa4241283a3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-7127fa046bd6b3e435377046596d3732.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-4fee49d729856eac268725616f3f27d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1812,7 +1812,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>engine.solvers.kv_cache.ChunkedPrefillModel()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The decode gap a new prompt causes, run whole or in chunks.</p>
 <pre><code>T(N) = max(T_weights, 2 P N / R)</code></pre>
-<p>Run whole, the prompt sits between two decode steps, so every ongoing stream waits <code>T(decodes) + T(prompt)</code>. Chunked, each iteration runs one chunk beside the decodes, so the gap is <code>T(chunk + decodes)</code> and the prompt finishes after <code>prompt / chunk</code> iterations. Weight work only.</p>
+<p>Run whole, the prompt sits between two decode steps, so every ongoing stream waits <code>T(decodes) + T(prompt)</code>. Chunked, each iteration runs one chunk beside the decodes. A partial final chunk pays its own compute and weight-read cost. Weight work only.</p>
 <section id="methods" class="level4">
 <h4 class="anchored" data-anchor-id="methods">Methods</h4>
 <table class="caption-top table">
@@ -1844,9 +1844,9 @@ document.addEventListener('DOMContentLoaded', function () {
 <h6 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h6>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 18%">
+<col style="width: 19%">
 <col style="width: 10%">
-<col style="width: 59%">
+<col style="width: 56%">
 <col style="width: 12%">
 </colgroup>
 <thead>
@@ -1861,7 +1861,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="odd">
 <td>n_params</td>
 <td>Quantity</td>
-<td>Positive model parameter count in param.</td>
+<td>Active parameters per token in param.</td>
 <td><em>required</em></td>
 </tr>
 <tr class="even">
@@ -1885,7 +1885,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="odd">
 <td>prompt_tokens</td>
 <td>int</td>
-<td>Positive prompt length, evenly divisible by chunk_tokens.</td>
+<td>Positive prompt length in tokens.</td>
 <td><em>required</em></td>
 </tr>
 <tr class="even">
@@ -1916,20 +1916,20 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="odd">
 <td></td>
 <td>ChunkedPrefillResult</td>
-<td>Decode and prefill time quantities, complete chunk count, total chunked duration, and monolithic-to-chunked gap ratio. Bounds are conditional on the stated assumptions, not deployment guarantees.</td>
+<td>Decode and prefill times, longest iteration, chunk count, total chunked duration, and monolithic-to-chunked gap ratio. Bounds are conditional on the stated assumptions, not deployment guarantees.</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="notes" class="level6 doc-section doc-section-notes">
 <h6 class="doc-section doc-section-notes anchored" data-anchor-id="notes">Notes</h6>
-<p>Equation: T(n) = max(weight_read_time, <code>2P*n</code> / rate); chunks = prompt_tokens // chunk_tokens; done = chunks * T(chunk_tokens+decodes).</p>
-<p>Assumptions: Prompt tokens divide evenly into positive chunks; each iteration shares weight reads.</p>
-<p>Excludes: Attention work, residual partial chunks, dispatch overhead, and scheduling variation.</p>
+<p>Equation: T(n) = max(weight_read_time, <code>2P*n</code> / rate). Completion time sums T(chunk length + decodes) across the chunks.</p>
+<p>Assumptions: Each iteration shares weight reads across its prompt and decode tokens.</p>
+<p>Excludes: Attention work, dispatch overhead, and scheduling variation.</p>
 </section>
 <section id="references" class="level6 doc-section doc-section-references">
 <h6 class="doc-section doc-section-references anchored" data-anchor-id="references">References</h6>
-<p>Derivation: T(n) = max(weight_read_time, <code>2P*n</code> / rate); chunks = prompt_tokens // chunk_tokens; done = chunks * T(chunk_tokens+decodes). This combines the supplied quantities by conservation of traffic or residence time; it is an analytical accounting model.</p>
+<p>Derivation: partition the prompt into consecutive chunks and apply the weight-read floor to every iteration, including a partial final chunk.</p>
 </section>
 <section id="examples" class="level6 doc-section doc-section-examples">
 <h6 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h6>
@@ -2302,7 +2302,7 @@ lambda = B / W,   W = T_gen (+ T_wait if the state is kept)</code></pre>
 <tr class="odd">
 <td>n_params</td>
 <td>Quantity</td>
-<td>Positive model parameter count in param.</td>
+<td>Active parameters per token in param.</td>
 <td><em>required</em></td>
 </tr>
 <tr class="even">
@@ -2586,7 +2586,7 @@ lambda = B / W,   W = T_gen (+ T_wait if the state is kept)</code></pre>
 <tr class="even">
 <td>n_params</td>
 <td>Quantity</td>
-<td>Positive model parameter count in param.</td>
+<td>Active parameters per token in param.</td>
 <td><em>required</em></td>
 </tr>
 <tr class="odd">
@@ -2683,9 +2683,9 @@ lambda = B / W,   W = T_gen (+ T_wait if the state is kept)</code></pre>
 <h3 class="anchored" data-anchor-id="mlsysim.engine.solvers.kv_cache.PrefixRebuildModel">PrefixRebuildModel</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>engine.solvers.kv_cache.PrefixRebuildModel()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The prefill a prefix-cache hit avoids, against one short suffix pass.</p>
-<pre><code>T_rebuild = (2 P S + 2 L d S^2) / R,   R = n R_peak u
-T_hit = max(W / (n B_mem), 2 P S_suffix / R)</code></pre>
-<p>A miss rebuilds the prefix’s linear and causal-attention work at the sustained rate; a hit runs one pass over the suffix, bounded by reading the weights once when the suffix is short.</p>
+<pre><code>T_rebuild = (2 P_active S + attention) / R,   R = n R_peak u
+T_hit = max(W / (n B_mem), 2 P_active S_suffix / R)</code></pre>
+<p>A miss rebuilds the prefix’s linear and causal-attention work at the sustained rate; a hit runs one pass over the suffix, bounded by reading the full resident weight inventory once when the suffix is short.</p>
 <section id="methods-6" class="level4">
 <h4 class="anchored" data-anchor-id="methods-6">Methods</h4>
 <table class="caption-top table">
@@ -2717,10 +2717,10 @@ T_hit = max(W / (n B_mem), 2 P S_suffix / R)</code></pre>
 <h6 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-6">Parameters</h6>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 13%">
-<col style="width: 7%">
-<col style="width: 67%">
 <col style="width: 11%">
+<col style="width: 6%">
+<col style="width: 72%">
+<col style="width: 9%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -2746,7 +2746,7 @@ T_hit = max(W / (n B_mem), 2 P S_suffix / R)</code></pre>
 <tr class="odd">
 <td>precision</td>
 <td>str</td>
-<td>KV-cache element precision name (for example, ‘fp16’, ‘bf16’, or ‘fp8’).</td>
+<td>Weight, KV-cache, and compute precision name. A byte width selects the generic compute peak.</td>
 <td><em>required</em></td>
 </tr>
 <tr class="even">
@@ -2796,13 +2796,13 @@ T_hit = max(W / (n B_mem), 2 P S_suffix / R)</code></pre>
 </section>
 <section id="notes-6" class="level6 doc-section doc-section-notes">
 <h6 class="doc-section doc-section-notes anchored" data-anchor-id="notes-6">Notes</h6>
-<p>Equation: rebuild = (2PS + 2LdS^2) / rate; hit = max(weights / aggregate_bandwidth, <code>2P*suffix</code> / rate).</p>
+<p>Equation: rebuild = (2PS + causal attention) / rate. P is the active count per token. Causal attention uses half the query/key pairs in projected head space. Hit time is the larger of the full weight read and the suffix compute time.</p>
 <p>Assumptions: Aggregate device bandwidth and compute add ideally; utilization is a declared fraction.</p>
 <p>Excludes: Inter-device collectives, suffix attention, scheduler overhead, and capacity validation.</p>
 </section>
 <section id="references-6" class="level6 doc-section doc-section-references">
 <h6 class="doc-section doc-section-references anchored" data-anchor-id="references-6">References</h6>
-<p>Derivation: rebuild = (2PS + 2LdS^2) / rate; hit = max(weights / aggregate_bandwidth, <code>2P*suffix</code> / rate). This combines the supplied quantities by conservation of traffic or residence time; it is an analytical accounting model.</p>
+<p>Derivation: each active weight contributes a multiply and add per token. The workload supplies the projected query/key and value widths for the two attention products.</p>
 </section>
 <section id="examples-6" class="level6 doc-section doc-section-examples">
 <h6 class="doc-section doc-section-examples anchored" data-anchor-id="examples-6">Examples</h6>
