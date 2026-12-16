@@ -18,7 +18,7 @@
           "id": "vol4/01_boundary:197f0be75ea00dc3",
           "label": "Causal boundary",
           "order": "core",
-          "claim": "The causal boundary is the interface where an admitted digital command begins to drive current, force, or flow in the plant; upstream a tensor is a proposal that can be discarded for free, and downstream changing the command costs physical work against inertia over finite time.",
+          "claim": "The causal boundary is the interface where an admitted command commits the machine to physical change. In the motor example, the register write precedes the change in winding current.",
           "chapter": "vol4/01_boundary",
           "uses": [
             {
@@ -347,7 +347,7 @@
           "id": "vol4/01_boundary:0b3d65fbaba14c02",
           "label": "Command-to-motion chain",
           "order": "supporting",
-          "claim": "A setpoint becomes torque through the position loop, current controller, PWM compare register, inverter, and stator, and the causal boundary sits where that chain first energizes a winding.",
+          "claim": "The position loop and current controller convert a setpoint into a PWM command. The compare-register write commits the command, then inverter switching changes the winding current that produces torque.",
           "chapter": "vol4/01_boundary",
           "uses": []
         },
@@ -922,7 +922,7 @@
           "id": "vol4/03_brain:fbca14dd761633b4",
           "label": "Prefill-decode split",
           "order": "core",
-          "claim": "One evaluation's prefill reuses each fetched weight across every input token and binds on arithmetic, while each later decode token rereads all weights and binds on bandwidth, so the two halves answer to different hardware limits.",
+          "claim": "In the intent model, enough observation tokens reuse each weight to make prefill compute-bound, while batch-one decode is bandwidth-bound. Short observations can make prefill bandwidth-bound too.",
           "chapter": "vol4/03_brain",
           "uses": [
             {
@@ -948,7 +948,7 @@
           "id": "vol4/03_brain:4d739dcbe2928a8c",
           "label": "Chunking is a supply lever",
           "order": "core",
-          "claim": "Predicting H setpoints per evaluation divides weight traffic per supplied setpoint by H, but it leaves reaction latency at one renewal period plus one inference, so chunking supplies setpoints without refreshing them.",
+          "claim": "Predicting H setpoints per evaluation reduces weight traffic per executed setpoint by up to a factor of H when the entire chunk executes. With on-time inference and no added admission delay, replacement takes one renewal period plus one inference.",
           "chapter": "vol4/03_brain",
           "uses": [
             {
@@ -1031,7 +1031,7 @@
           "id": "vol4/03_brain:3f7cc1dfde51b03b",
           "label": "Checkable proposer interface",
           "order": "core",
-          "claim": "The permission path can refuse only claims it can compare with its own evidence, so an interface that passes a latent vector or a language subtask cannot be grounded or aged, while a geometric payload can.",
+          "claim": "A geometric target supports an independent position check against depth and keep-out geometry and an age check from capture time. A timestamp on a text goal alone supplies no position to check.",
           "chapter": "vol4/03_brain",
           "uses": []
         },
@@ -1086,7 +1086,7 @@
           "id": "vol4/03_brain:61753f131bd1dd61",
           "label": "KV cache footprint",
           "order": "supporting",
-          "claim": "The key-value cache costs 2*L*d*bytes per token of context, 2*L*d*S*bytes for S retained tokens, so single-observation action models carry none across evaluations and a long history buys memory traffic, not freshness.",
+          "claim": "Standard multi-head attention needs 2*L*d*S*bytes for cached keys and values across S tokens, and the deployed single-frame intent model retains no cache between evaluations.",
           "chapter": "vol4/03_brain",
           "uses": []
         },
@@ -1094,7 +1094,7 @@
           "id": "vol4/03_brain:969e5d98f45ce229",
           "label": "Softmax illusion",
           "order": "supporting",
-          "claim": "Softmax scores sum to one by construction and saturate far out of distribution, so a confidence score is not calibrated evidence until it is calibrated against held-out outcomes.",
+          "claim": "Softmax scores can approach certainty far outside the training distribution, so using them as confidence estimates requires checking calibration under deployment conditions.",
           "chapter": "vol4/03_brain",
           "uses": [
             {
@@ -1116,6 +1116,14 @@
           "label": "Perceptual chattering",
           "order": "supporting",
           "claim": "A label that flips near a class boundary must not reset the planner's track or trajectory; debouncing over N frames, recursive filtering, and rate and jerk limits suppress it, and debouncing charges N frames to observation age.",
+          "chapter": "vol4/03_brain",
+          "uses": []
+        },
+        {
+          "id": "vol4/03_brain:63c2aad211c0f978",
+          "label": "Classical wall",
+          "order": "supporting",
+          "claim": "Hand-authored kinematics and state machines break down on unmodeled open-world variability, so learned models assume open-world proposal while deterministic loops retain actuation permission.",
           "chapter": "vol4/03_brain",
           "uses": []
         }
@@ -1264,7 +1272,7 @@
           "id": "vol4/04_nervous:214f13f0192ee5d1",
           "label": "Rate tiers from time constants",
           "order": "core",
-          "claim": "Each tier takes its rate from a different physical constant (winding L/R and the PWM carrier for the current loop, base travel per tick for the permission tick, weight-sweep cost for the chunk policy, prefill cost for the intent model), not from convenience.",
+          "claim": "Winding dynamics and the PWM carrier set the current-loop rate, travel per tick limits the permission period, and inference costs constrain chunk renewal and intent planning.",
           "chapter": "vol4/04_nervous",
           "uses": [
             {
@@ -1281,7 +1289,7 @@
           "id": "vol4/04_nervous:b8161f0cfb9ed072",
           "label": "Delay spends phase margin",
           "order": "core",
-          "claim": "Sample-and-hold, compute, and bus transport each subtract omega_c*tau of phase at crossover, so fast loops must close inside the drive and the permission tick can supervise them but never sit in them.",
+          "claim": "At crossover, delay costs phase margin equal to angular frequency times the sum of half the sample period, computation time, and bus delay, so the drives close the fast loops and the permission tick supervises them.",
           "chapter": "vol4/04_nervous",
           "uses": [
             {
@@ -1446,6 +1454,10 @@
               "relation": "previews"
             },
             {
+              "chapter": "vol4/12_enforcement",
+              "relation": "revisits"
+            },
+            {
               "chapter": "vol4/16_release",
               "relation": "revisits"
             }
@@ -1517,7 +1529,7 @@
           "id": "vol4/04_nervous:4d7da8fa6ae1c3af",
           "label": "Worst-case execution time",
           "order": "supporting",
-          "claim": "A declared WCET is an analytical upper bound on a task's run time on a given processor, distinct from the unknown true worst case and from any measured maximum.",
+          "claim": "A declared WCET is a time budget that must cover the true worst case, which static analysis can bound and a measured maximum can underestimate.",
           "chapter": "vol4/04_nervous",
           "uses": [
             {
@@ -1570,13 +1582,18 @@
           "order": "supporting",
           "claim": "Every proposal carries a sequence number, evidence and dispatch timestamps, a requested expiry that the permission path caps at its own derived lease, a parent digest, a frame identifier, a payload type, and a CRC, so the endpoints run every check and the link need not be trusted.",
           "chapter": "vol4/04_nervous",
-          "uses": []
+          "uses": [
+            {
+              "chapter": "vol4/12_enforcement",
+              "relation": "revisits"
+            }
+          ]
         },
         {
           "id": "vol4/04_nervous:5864204ebdcadf51",
           "label": "Recovery handshake",
           "order": "supporting",
-          "claim": "After a halt, authority returns only when the host has discarded pre-fault chunks and state and the new proposal's first waypoint matches the measured rest pose within a bound, while the safety microcontroller holds the FAULT_HELD latch until both hold.",
+          "claim": "After a halt, the host discards pending chunks and state tied to the interrupted motion, and the safety microcontroller checks the new opening waypoint against the measured rest pose before clearing FAULT_HELD.",
           "chapter": "vol4/04_nervous",
           "uses": []
         }
@@ -1737,7 +1754,7 @@
           "id": "vol4/05_data:976f3587422b8dac",
           "label": "Compounding error and recoverability",
           "order": "core",
-          "claim": "Behavioral cloning's worst-case excess cost grows as T^2*eps because training error is weighted by the expert's occupancy, and labeling learner-visited states makes it linear only while a recovering action still exists.",
+          "claim": "Behavioral cloning's worst-case excess cost grows as S^2*eps because training error is weighted by the expert's occupancy, and labeling learner-visited states makes it linear only while a recovering action still exists.",
           "chapter": "vol4/05_data",
           "uses": [
             {
@@ -1787,7 +1804,7 @@
           "id": "vol4/05_data:47112406c9546866",
           "label": "Demonstration yield and wear",
           "order": "core",
-          "claim": "Physical data is bought in cell time and component life, so less than a quarter of a scheduled hour survives as retained demonstration and failed attempts wear parts like successful ones.",
+          "claim": "In the illustrative latch campaign, less than a quarter of each scheduled hour survives as retained demonstration time, and failed attempts consume cell time and wear parts too.",
           "chapter": "vol4/05_data",
           "uses": [
             {
@@ -1904,7 +1921,7 @@
           "id": "vol4/05_data:b54716ff670afca2",
           "label": "Behavioral cloning",
           "order": "supporting",
-          "claim": "Behavioral cloning fits actions to observations under the expert's occupancy, so a low held-out loss says nothing about closed-loop competence.",
+          "claim": "Behavioral cloning fits actions to observations under expert occupancy. Low held-out loss on demonstrations alone cannot establish competence on states visited by the learned policy.",
           "chapter": "vol4/05_data",
           "uses": [
             {
@@ -1929,7 +1946,7 @@
           "id": "vol4/05_data:a04e9c3162a8a6f4",
           "label": "Effective sample size of telemetry",
           "order": "supporting",
-          "claim": "Autocorrelated telemetry carries about N(1-rho)/(1+rho) independent samples, so a higher logger rate cannot populate an unvisited cell.",
+          "claim": "For stationary telemetry with geometrically decaying autocorrelation, the effective sample size for estimating the mean is about N(1-rho)/(1+rho), and faster logging cannot populate an unvisited cell.",
           "chapter": "vol4/05_data",
           "uses": [
             {
@@ -1950,7 +1967,7 @@
           "id": "vol4/05_data:210b6a45e4e811b6",
           "label": "Teleoperation loop latency",
           "order": "supporting",
-          "claim": "Teleoperation loop latency is display plus human plus command plus mechanics time, dominated by operator reaction, and it leaves step-and-wait artifacts in the labels.",
+          "claim": "Teleoperation latency includes display, human response, command, and mechanical delays, and waiting for visual confirmation after each motion can leave step-and-wait pauses in the labels.",
           "chapter": "vol4/05_data",
           "uses": []
         },
@@ -1971,7 +1988,7 @@
           "id": "vol4/05_data:f179c4f85bd3c473",
           "label": "Rig-to-rig divergence",
           "order": "supporting",
-          "claim": "Nominally identical units differ in transmission, mounts, and motor constants, so a failed attempt and a failed recording must be told apart per unit.",
+          "claim": "Pooling demonstrations requires checking mechanical compatibility across nominally identical robots and distinguishing valid records of failed attempts from faulty recordings.",
           "chapter": "vol4/05_data",
           "uses": [
             {
@@ -1979,6 +1996,14 @@
               "relation": "revisits"
             }
           ]
+        },
+        {
+          "id": "vol4/05_data:56b375398623146e",
+          "label": "Telemetry ingestion bandwidth and tap preservation",
+          "order": "supporting",
+          "claim": "Raw multi-camera video saturates SATA write ceilings while the four-tap kinematic stream is a tiny fraction of bytes, so edge loggers must size storage and never drop the kinematic stream first under buffer pressure.",
+          "chapter": "vol4/05_data",
+          "uses": []
         }
       ],
       "references": [
@@ -2221,7 +2246,7 @@
           "id": "vol4/06_training:bbe4a9e6cc070d7b",
           "label": "Reward as specification",
           "order": "supporting",
-          "claim": "Posing the task as an MDP makes the engineer-written reward and discount the whole objective, so the optimizer exploits any omitted or mismeasured term.",
+          "claim": "The reward and discount specify the return that an MDP policy optimizes. An omitted or mismeasured cost can let a harmful action increase that return.",
           "chapter": "vol4/06_training",
           "uses": [
             {
@@ -2259,7 +2284,7 @@
           "id": "vol4/06_training:109bd50a7f1239cd",
           "label": "Contact yield deadline",
           "order": "supporting",
-          "claim": "Under constant drive into the plate, contact force reaches the latch limit F_lim/(k v) after touch, so at the fast approach a tripwire plus contact-loop response leaves almost no braking time, protection must act before contact, and this deadline, not the training reward, confines the declared ODD to the guarded approach.",
+          "claim": "At constant speed v against a plate of stiffness k, the time from contact to the force limit is F_lim/(k v), so the short braking margin at high speed confines the declared ODD to a guarded approach.",
           "chapter": "vol4/06_training",
           "uses": []
         },
@@ -2267,7 +2292,7 @@
           "id": "vol4/06_training:623b5c9f1875aedb",
           "label": "Privileged information limits",
           "order": "supporting",
-          "claim": "Asymmetric critics and teacher-student distillation speed training under partial observability, but the student cannot recover a state its sensors never observe.",
+          "claim": "Asymmetric critics and teacher-student distillation can accelerate training, and the deployed policy can recover a hidden distinction only if its onboard observation history reveals it.",
           "chapter": "vol4/06_training",
           "uses": [
             {
@@ -2313,7 +2338,23 @@
           "id": "vol4/06_training:c4ef5824ded3d386",
           "label": "RL value functions",
           "order": "supporting",
-          "claim": "State value, action value, advantage, and the Bellman relation express value as negated cost-to-go, with LQR as the closed-form linear-quadratic case.",
+          "claim": "With reward equal to negative stage cost, state value is negative cost-to-go, advantage is action value minus state value, and the Bellman recursion has a closed-form solution for LQR.",
+          "chapter": "vol4/06_training",
+          "uses": []
+        },
+        {
+          "id": "vol4/06_training:544265dbcde5eb40",
+          "label": "Parallel simulation throughput versus fidelity",
+          "order": "supporting",
+          "claim": "GPU-resident parallel rollouts make on-policy PPO fast enough to replace months of physical trials, but raw step-rate benchmarks trade away contact-solver fidelity and do not validate hardware behavior.",
+          "chapter": "vol4/06_training",
+          "uses": []
+        },
+        {
+          "id": "vol4/06_training:3eca9e419f5f8450",
+          "label": "Learned world models as simulators",
+          "order": "supporting",
+          "claim": "Neural world models used for imagined rollouts, zero-shot planning, or synthetic data provide no explicit list of omitted physical mechanisms, so their rollouts stay unqualified in simulation_provenance and cannot expand the declared ODD without empirical paired probing.",
           "chapter": "vol4/06_training",
           "uses": []
         }
@@ -2717,6 +2758,10 @@
           "relation": "previews"
         },
         {
+          "concept": "vol4/12_enforcement:4320aa2daeb282de",
+          "relation": "previews"
+        },
+        {
           "concept": "vol4/15_verification:44a86ddbaa9f6e0a",
           "relation": "previews"
         },
@@ -2741,6 +2786,10 @@
           "relation": "previews"
         },
         {
+          "concept": "vol4/16_release:e9cc2b48e591249e",
+          "relation": "previews"
+        },
+        {
           "concept": "vol4/18_frontier:caadcca1739c93a4",
           "relation": "previews"
         },
@@ -2762,7 +2811,7 @@
           "id": "vol4/08_perception:39f554b81dc3039a",
           "label": "Sensor chosen by physical quantity",
           "order": "core",
-          "claim": "Each modality measures one physical quantity (bearing and appearance, metric range, Doppler velocity, contrast change, contact deformation) with its own environmental failures, so sensing is chosen by the quantity the decision needs.",
+          "claim": "Choose a sensor by the quantities the decision needs and how the environment affects them, since a single modality such as radar can measure both range and radial velocity.",
           "chapter": "vol4/08_perception",
           "uses": []
         },
@@ -2874,7 +2923,7 @@
           "id": "vol4/08_perception:b5a53e077be5461f",
           "label": "Metric veto",
           "order": "core",
-          "claim": "Learned depth and semantic confidence are not metric evidence, so a learned head may classify and propose but the range that enters a clearance check comes from qualified metric sensing, which can veto.",
+          "claim": "A learned head can classify objects and estimate depth, and the clearance check requires qualified metric evidence that can override a confident classification.",
           "chapter": "vol4/08_perception",
           "uses": []
         },
@@ -2884,7 +2933,12 @@
           "order": "core",
           "claim": "Detectable faults raise flags and age out honestly, while silent failures (saturation, contamination, fog backscatter, a misdated frame) deliver valid tensors, so the design must convert silent modes into detectable ones.",
           "chapter": "vol4/08_perception",
-          "uses": []
+          "uses": [
+            {
+              "chapter": "vol4/09_memory",
+              "relation": "revisits"
+            }
+          ]
         },
         {
           "id": "vol4/08_perception:d792d17d1a66f953",
@@ -2943,7 +2997,7 @@
           "id": "vol4/08_perception:09d8f439f34e86f7",
           "label": "Perception-side independence",
           "order": "supporting",
-          "claim": "The proposal camera and the admission LiDAR must not share a failure mode, so the metric veto is independent evidence only when its sensing differs from the proposer's.",
+          "claim": "Using LiDAR as an independent check on camera proposals requires verifying its coverage and identifying the conditions in which shared failures could defeat the veto.",
           "chapter": "vol4/08_perception",
           "uses": [
             {
@@ -2995,7 +3049,12 @@
           "order": "supporting",
           "claim": "Each oscillator stamps time in its own clock domain, so a capture time can be checked only after conversion to the consumer's clock, and that conversion carries a measured bound (offset tail, path asymmetry, drift between syncs) that every age check adds.",
           "chapter": "vol4/08_perception",
-          "uses": []
+          "uses": [
+            {
+              "chapter": "vol4/09_memory",
+              "relation": "revisits"
+            }
+          ]
         },
         {
           "id": "vol4/08_perception:439681818b8c4de0",
@@ -3134,7 +3193,7 @@
           "id": "vol4/09_memory:df0e3e5934dc5af7",
           "label": "Recursive estimation on dated measurements",
           "order": "core",
-          "claim": "A state estimator alternates a prediction that widens uncertainty with elapsed time and updates that narrow it below every input by inverse-variance fusion, applying each measurement at its capture epoch and replaying out-of-sequence ones.",
+          "claim": "In the scalar drift model, prediction increases variance, each independent measurement update reduces it below both input variances at capture time, and late updates require replay of subsequent steps.",
           "chapter": "vol4/09_memory",
           "uses": [
             {
@@ -3293,6 +3352,22 @@
           "claim": "A metric loop at camera rate keeps geometry current while foundation backbones update semantics on keyframes, and semantics never certify clearance.",
           "chapter": "vol4/09_memory",
           "uses": []
+        },
+        {
+          "id": "vol4/09_memory:adb00e233968fabb",
+          "label": "Localization drift and loop-closure jumps",
+          "order": "supporting",
+          "claim": "Odometry drifts past the localization bound within an aisle while SLAM loop closures shift remembered map cells without renewing their evidence epochs, so local safety snapshots stay in continuous odom and carry a pose-graph revision that triggers rebuild on global corrections.",
+          "chapter": "vol4/09_memory",
+          "uses": []
+        },
+        {
+          "id": "vol4/09_memory:53d16627a1eb4c22",
+          "label": "Episodic memory outside policy attention",
+          "order": "supporting",
+          "claim": "Streaming transformer attention evicts task history by token capacity rather than physical causality, so durable contact transitions and task preconditions must live in timestamped episodic records outside the policy window.",
+          "chapter": "vol4/09_memory",
+          "uses": []
         }
       ],
       "references": [
@@ -3354,6 +3429,14 @@
         },
         {
           "concept": "vol4/08_perception:94d99cf255592fff",
+          "relation": "revisits"
+        },
+        {
+          "concept": "vol4/08_perception:22ae095d0acff5ef",
+          "relation": "revisits"
+        },
+        {
+          "concept": "vol4/08_perception:3234e6b742965dcb",
           "relation": "revisits"
         },
         {
@@ -3526,7 +3609,7 @@
           "id": "vol4/10_intent:6857b23a808f716d",
           "label": "Task and motion planning",
           "order": "supporting",
-          "claim": "Task and motion planning certifies symbolic facts with geometric samplers, whether a classical planner or a language model wrote the plan.",
+          "claim": "Task and motion planning uses geometric samples to test symbolic preconditions against live measurements, whether a classical planner or a language model supplied the plan.",
           "chapter": "vol4/10_intent",
           "uses": []
         },
@@ -3725,7 +3808,7 @@
           "id": "vol4/11_planning:eaa9a854e1f5d1c4",
           "label": "Kinodynamic feasibility",
           "order": "core",
-          "claim": "A collision-free path is executable only if every joint's position, velocity, acceleration, jerk, torque, and current stay within limits along the continuous interpolant, its seams, and its stop, which time parameterization must check.",
+          "claim": "Time parameterization assigns a schedule to a path. Admission checks position, velocity, acceleration, jerk, torque, and current limits throughout the continuous trajectory, including seams and the terminal stop.",
           "chapter": "vol4/11_planning",
           "uses": [
             {
@@ -3796,7 +3879,7 @@
           "id": "vol4/11_planning:842323e6a54242a5",
           "label": "Inevitable collision states",
           "order": "core",
-          "claim": "A moving mass enters a state from which every admissible control collides long before contact, so every record names a commitment instant at which its latched stop must begin, and admission closes earlier by the decision-to-onset delay.",
+          "claim": "A moving machine can reach a state where every admissible maneuver leads to collision, so its latched stop must begin by the commitment deadline unless the controller admits a successor before the earlier cutoff for dispatch and actuator response.",
           "chapter": "vol4/11_planning",
           "uses": [
             {
@@ -3830,7 +3913,7 @@
           "id": "vol4/11_planning:683d691a37253b36",
           "label": "Model predictive control",
           "order": "supporting",
-          "claim": "Receding-horizon MPC handles constraints explicitly and gains recursive feasibility only through a terminal invariant set, and its solve time against the period decides whether its output can be admitted.",
+          "claim": "The constrained MPC formulation uses an accurate dynamics model and a terminal invariant set to establish recursive feasibility, and admission also requires the solver to meet its deadline.",
           "chapter": "vol4/11_planning",
           "uses": []
         },
@@ -4032,7 +4115,7 @@
           "id": "vol4/12_enforcement:6c363f0124a650ba",
           "label": "Kinetic barrier",
           "order": "core",
-          "claim": "A control barrier function makes its safe set forward invariant only if every admitted input keeps hdot >= -alpha(h), and a barrier on raw distance has relative degree two in torque, so the barrier must carry the cost to stop.",
+          "claim": "Under the model assumptions, maintaining hdot >= -alpha(h) suffices for forward invariance, and including stopping distance gives torque direct influence on the barrier derivative.",
           "chapter": "vol4/12_enforcement",
           "uses": [
             {
@@ -4094,8 +4177,20 @@
           "chapter": "vol4/12_enforcement",
           "uses": [
             {
+              "chapter": "vol4/07_evaluation",
+              "relation": "previews"
+            },
+            {
               "chapter": "vol4/10_intent",
               "relation": "previews"
+            },
+            {
+              "chapter": "vol4/14_intervention",
+              "relation": "revisits"
+            },
+            {
+              "chapter": "vol4/16_release",
+              "relation": "revisits"
             }
           ]
         },
@@ -4184,6 +4279,10 @@
               "relation": "revisits"
             },
             {
+              "chapter": "vol4/16_release",
+              "relation": "revisits"
+            },
+            {
               "chapter": "vol4/18_frontier",
               "relation": "revisits"
             }
@@ -4207,6 +4306,10 @@
             {
               "chapter": "vol4/15_verification",
               "relation": "revisits"
+            },
+            {
+              "chapter": "vol4/16_release",
+              "relation": "revisits"
             }
           ]
         },
@@ -4214,7 +4317,7 @@
           "id": "vol4/12_enforcement:71f27abd5339fbe2",
           "label": "Recoverable set",
           "order": "supporting",
-          "claim": "The stopping envelope is the machine's recoverable set, the states from which the resident stop still succeeds, and the viable set and barrier safe set are drawings of it.",
+          "claim": "The stopping envelope is the set of states from which the resident stop succeeds, and a barrier based on conservative braking can exclude states where another admissible maneuver still avoids collision.",
           "chapter": "vol4/12_enforcement",
           "uses": [
             {
@@ -4240,7 +4343,7 @@
           "id": "vol4/12_enforcement:7c9940fa0335169b",
           "label": "Net braking authority",
           "order": "supporting",
-          "claim": "Available deceleration is net of gravity and bias in the worst direction, and integrator unwinding and saturation spend it before the stop begins.",
+          "claim": "Gravity and other opposing biases reduce available braking deceleration, and integrator windup during saturation can delay brake onset and consume clearance.",
           "chapter": "vol4/12_enforcement",
           "uses": []
         },
@@ -4265,7 +4368,7 @@
           "id": "vol4/12_enforcement:27892eaffaa4513f",
           "label": "Human separation distance",
           "order": "supporting",
-          "claim": "The pedestrian intrusion distance v_h(tau + T_stop) sets how much clearance a walking person consumes during the stop, which bounds the walking-person speed ceiling.",
+          "claim": "A person approaching during reaction and braking consumes clearance v_h(tau + T_stop), reducing the robot's speed ceiling, and the separation budget accounts separately for intrusion due to sensor resolution.",
           "chapter": "vol4/12_enforcement",
           "uses": [
             {
@@ -4302,6 +4405,14 @@
               "relation": "previews"
             }
           ]
+        },
+        {
+          "id": "vol4/12_enforcement:d5da58f6ef00502a",
+          "label": "Two-layer admission and direct-control limits",
+          "order": "supporting",
+          "claim": "Host geometry evaluation, MCU independent pre-commit admission against the resident stop suffix, entry state, and commitment deadline, and MCU per-tick cyclic enforcement are complementary under latency constraints, and direct control-rate or torque policies retain per-tick barriers, passivity tanks, and one-tick freshness while losing pre-motion stop-suffix admission and incurring projection-induced distributional shift addressed by filter-aware training.",
+          "chapter": "vol4/12_enforcement",
+          "uses": []
         }
       ],
       "references": [
@@ -4367,6 +4478,14 @@
         },
         {
           "concept": "vol4/04_nervous:60a97df3425af3e3",
+          "relation": "revisits"
+        },
+        {
+          "concept": "vol4/04_nervous:26ede1e15caf3964",
+          "relation": "revisits"
+        },
+        {
+          "concept": "vol4/04_nervous:136eee862c9534fc",
           "relation": "revisits"
         },
         {
@@ -4509,7 +4628,7 @@
           "id": "vol4/13_placement:6a657587bacbd42e",
           "label": "Thermal throttling hangover",
           "order": "core",
-          "claim": "On a shared die sustained inference drives the junction past the trip point, the governor cuts the clock so every tick overruns its bound, and hysteresis holds the clock down for seconds after the burst ends.",
+          "claim": "In the shared-die example, sustained inference throttles the clock enough to delay every worst-case tick past its bound, and hysteresis keeps the clock slow for seconds after the burst ends.",
           "chapter": "vol4/13_placement",
           "uses": [
             {
@@ -4556,7 +4675,7 @@
           "id": "vol4/13_placement:6989862c48bbad32",
           "label": "Dispatch-to-admission allocation",
           "order": "core",
-          "claim": "The dispatch-to-admission allocation must fit within the stopping spare, with the running example reserving full policy inference (including shared vision), transport, deserialization, validation, activation, and up to one tick.",
+          "claim": "The dispatch-to-admission allocation must fit within the stopping spare. The worked budget conservatively charges full inference, including vision already counted in dispatch age, then transport, deserialization, validation, activation, and up to one tick.",
           "chapter": "vol4/13_placement",
           "uses": [
             {
@@ -4659,7 +4778,7 @@
           "id": "vol4/13_placement:18d6a1b65c6c1f4a",
           "label": "WCET analysis families",
           "order": "supporting",
-          "claim": "WCET comes from static analysis, measurement plus margin, hybrid methods, or probabilistic tail models, and local worst cases do not compose to a global one on modern microarchitectures.",
+          "claim": "Static or hybrid WCET analysis must account for interactions across pipeline stages because local worst cases may fail to compose, and measurements plus margin or probabilistic estimates alone cannot prove a hard bound.",
           "chapter": "vol4/13_placement",
           "uses": []
         },
@@ -4668,6 +4787,14 @@
           "label": "Coupling-timescale ladder",
           "order": "supporting",
           "claim": "Couplings act on different timescales (nanosecond droop, microsecond queueing, millisecond ticks, second-scale throttling, hour-scale chassis heat), which tells a rail-correlated fault from a temperature-correlated one.",
+          "chapter": "vol4/13_placement",
+          "uses": []
+        },
+        {
+          "id": "vol4/13_placement:b8a0a42a330b6999",
+          "label": "Mission energy screen",
+          "order": "supporting",
+          "claim": "Faster compute lowers total mission energy (P_chip + P_chassis) * T_mission only while compute, not plant kinematics, paces mission duration, so peak TOPS and TDP cannot rank candidate SoCs.",
           "chapter": "vol4/13_placement",
           "uses": []
         }
@@ -4849,7 +4976,7 @@
           "id": "vol4/14_intervention:ed75febe86f52734",
           "label": "Authority leases and physical presence",
           "order": "core",
-          "claim": "Autonomous chunks and manual sessions hold separate leases on the safety MCU's clock, so a silent policy, a dropped link, or an incapacitated operator loses authority to a state-matched local fallback.",
+          "claim": "The safety MCU times autonomous and manual leases separately, triggering local fallback on expiry, and a console heartbeat alone cannot establish operator engagement.",
           "chapter": "vol4/14_intervention",
           "uses": []
         },
@@ -4887,7 +5014,7 @@
           "id": "vol4/14_intervention:537718b3394b0c0f",
           "label": "Mode confusion and per-channel annunciation",
           "order": "core",
-          "claim": "Single-writer gating resolves arbitration faults but not mode confusion, the gap between the mode a supervisor believes and the actual one, which only per-channel masks and annunciation fix.",
+          "claim": "Single-writer gating prevents competing writes, and explicit channel masks and ownership announcements reduce the risk that a supervisor misunderstands who controls each channel.",
           "chapter": "vol4/14_intervention",
           "uses": [
             {
@@ -4941,7 +5068,7 @@
           "id": "vol4/14_intervention:1210f9bc8f0b6001",
           "label": "Authenticating interventions",
           "order": "supporting",
-          "claim": "Protective stops never wait for verification while motion commands, which inject energy, must be authenticated, attributable, and fresh, and the verifier's availability must itself be protected.",
+          "claim": "Local timers and hardwired emergency stops act unconditionally, and the enforcer checks authentication and freshness for all network commands, including remote vetoes, and verifies operator identity for takeover.",
           "chapter": "vol4/14_intervention",
           "uses": [
             {
@@ -4992,7 +5119,7 @@
           "id": "vol4/14_intervention:7d2b01533e50dd4d",
           "label": "Shared autonomy blending",
           "order": "supporting",
-          "claim": "Blending human and policy commands works only when goals are unimodal and every intermediate blend is admissible; across modes a convex combination is a new, unchecked command.",
+          "claim": "Blending human and policy commands for different routes can steer directly into an obstacle, so the enforcer must check each blended proposal before execution.",
           "chapter": "vol4/14_intervention",
           "uses": []
         },
@@ -5105,6 +5232,10 @@
         },
         {
           "concept": "vol4/12_enforcement:27892eaffaa4513f",
+          "relation": "revisits"
+        },
+        {
+          "concept": "vol4/12_enforcement:4320aa2daeb282de",
           "relation": "revisits"
         },
         {
@@ -5262,7 +5393,7 @@
           "id": "vol4/15_verification:99cb87e0ae897469",
           "label": "Rare-event rates and tails",
           "order": "core",
-          "claim": "Failure probability cannot be read from falsification runs or naive Monte Carlo, so rates need importance sampling with a tuned proposal and tail magnitudes need weighted extreme value fits.",
+          "claim": "When ordinary Monte Carlo needs too many trials, importance sampling can support failure rate estimates and extreme value fits if the proposal covers the failure region and the analysis uses likelihood weights.",
           "chapter": "vol4/15_verification",
           "uses": [
             {
@@ -5555,7 +5686,7 @@
           "id": "vol4/16_release:a1295be506d4088a",
           "label": "Conjunctive premises and diverse legs",
           "order": "core",
-          "claim": "When every child claim is required the case is conjunctive and its confidence falls below every premise, so an assessor looks for the least-supported premise, and only genuinely independent sufficient legs add confidence.",
+          "claim": "A conjunctive case is no stronger than its weakest required premise, and independent arguments that each suffice can increase confidence under the stated probability model.",
           "chapter": "vol4/16_release",
           "uses": [
             {
@@ -5676,9 +5807,13 @@
           "id": "vol4/16_release:e9cc2b48e591249e",
           "label": "Fleet evidence one outcome at a time",
           "order": "supporting",
-          "claim": "Fleet exposure narrows intervals for common outcomes but leaves rare severe outcomes wide, so each outcome's claim is licensed separately and disclosed.",
+          "claim": "In the fleet comparison, relative changes in common outcomes have tighter intervals than changes in rare severe outcomes over the same mileage. Each outcome needs its own evidence and uncertainty statement.",
           "chapter": "vol4/16_release",
           "uses": [
+            {
+              "chapter": "vol4/07_evaluation",
+              "relation": "previews"
+            },
             {
               "chapter": "vol4/17_responsibility",
               "relation": "revisits"
@@ -5697,7 +5832,15 @@
           "id": "vol4/16_release:1eb0986dfd85628e",
           "label": "Canary non-inferiority",
           "order": "supporting",
-          "claim": "A contained canary qualifies an update by a non-inferiority test on the intervention-rate ratio against a margin declared in advance, with sequential stopping.",
+          "claim": "A contained canary may use a sequential non-inferiority test of the intervention-rate ratio against a predeclared margin, and expansion still requires separate evidence for physical containment.",
+          "chapter": "vol4/16_release",
+          "uses": []
+        },
+        {
+          "id": "vol4/16_release:59ea7e5c942c3ca3",
+          "label": "Safety performance indicators and edge telemetry",
+          "order": "supporting",
+          "claim": "UL 4600 Safety Performance Indicators bind operational drift thresholds to predeclared responses against normalization of deviance, backed by locally buffered event-triggered traces sized not to delay the stop.",
           "chapter": "vol4/16_release",
           "uses": []
         }
@@ -5820,6 +5963,18 @@
           "relation": "revisits"
         },
         {
+          "concept": "vol4/12_enforcement:4320aa2daeb282de",
+          "relation": "revisits"
+        },
+        {
+          "concept": "vol4/12_enforcement:c5a0a77ad426d133",
+          "relation": "revisits"
+        },
+        {
+          "concept": "vol4/12_enforcement:cf45adeb7b95b8c1",
+          "relation": "revisits"
+        },
+        {
           "concept": "vol4/13_placement:d4b7991199fa1790",
           "relation": "revisits"
         },
@@ -5865,6 +6020,10 @@
         },
         {
           "concept": "vol4/18_frontier:3a8508e6ce9f845a",
+          "relation": "previews"
+        },
+        {
+          "concept": "vol4/18_frontier:caadcca1739c93a4",
           "relation": "previews"
         },
         {
@@ -5922,7 +6081,7 @@
           "id": "vol4/17_responsibility:b34b563bdf92686a",
           "label": "Decisions behind an admitted action",
           "order": "core",
-          "claim": "One admitted command rests on decisions made earlier by different parties (policy, enforcer, authority state, envelope, crossing rule, staffing), so each party can point to another, most of those decisions never appear in a runtime log, and a chain of k separately kept links is complete only with the product of their probabilities, so the links must be recorded on purpose.",
+          "claim": "Runtime logs omit many decisions behind an admitted action, so each party must record its decisions, and under independent retrieval the probability of recovering the full chain equals the product of the individual retrieval probabilities.",
           "chapter": "vol4/17_responsibility",
           "uses": [
             {
@@ -6219,7 +6378,7 @@
           "id": "vol4/18_frontier:caadcca1739c93a4",
           "label": "Observational indistinguishability",
           "order": "supporting",
-          "claim": "When two states that need different responses produce identical observations until the action deadline, no model on that channel can separate them, and the latest useful observation is set by braking distance over speed.",
+          "claim": "If states requiring different responses produce identical observations under every admissible input until the deadline, no model on that channel can separate them in time. The stopping example allows for computation, actuator response, and braking distance divided by approach speed.",
           "chapter": "vol4/18_frontier",
           "uses": [
             {
@@ -6229,6 +6388,10 @@
             {
               "chapter": "vol4/09_memory",
               "relation": "previews"
+            },
+            {
+              "chapter": "vol4/16_release",
+              "relation": "previews"
             }
           ]
         },
@@ -6236,7 +6399,7 @@
           "id": "vol4/18_frontier:3a8508e6ce9f845a",
           "label": "Shield dilution",
           "order": "supporting",
-          "claim": "A shield's per-command guarantee becomes a hazard-rate claim only conditionally, lambda_sys <= lambda_h(1 - c) + lambda_cc, and observed fleet rates already include the shield, so multiplying them by an interception factor double-counts.",
+          "claim": "Bound the residual hazard rate by the hazardous proposal rate times the conditional miss probability plus a separate common-cause rate. Observed fleet rates already reflect interventions, so applying interception coverage again double-counts their benefit.",
           "chapter": "vol4/18_frontier",
           "uses": [
             {
