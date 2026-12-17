@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-4fee49d729856eac268725616f3f27d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2b8c6851b5cc5355a5c60f9efdc6b574.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -578,12 +578,12 @@ document.addEventListener('DOMContentLoaded', function () {
 <meta name="release-manifest" content="/mlsysim/release-manifest.json">
 
 
-<meta property="og:title" content="MLSys·im: First-Principles Modeling for ML Systems">
-<meta property="og:description" content="Calculate latency and memory estimates, inspect their assumptions, and compare them with published results.">
+<meta property="og:title" content="MLSys·im">
+<meta property="og:description" content="Estimate ML workload latency, memory needs, and communication from workload and hardware specifications.">
 <meta property="og:site_name" content="Machine Learning Systems">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:title" content="MLSys·im: First-Principles Modeling for ML Systems">
-<meta name="twitter:description" content="Explore ML system performance with executable models and examples from the Machine Learning Systems textbook.">
+<meta name="twitter:title" content="MLSys·im">
+<meta name="twitter:description" content="Estimate ML workload latency, memory needs, and communication from workload and hardware specifications.">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -771,7 +771,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-xxl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
@@ -1762,7 +1762,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <p>Resolves fleet-wide communication, synchronization, and pipelining constraints.</p>
 <p>This model analyzes the constraints of distributed scale for distributed training. It decomposes a workload across a cluster using 3D Parallelism (DP, TP, PP) and calculates the resulting communication overheads and idle times (bubbles) that determine the Model FLOPs Utilization (MFU).</p>
 <p>Literature Source: 1. Shoeybi et al.&nbsp;(2019), “Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism.” (3D Parallelism Framework) 2. Narayanan et al.&nbsp;(2019), “PipeDream: Efficient Pipeline Parallelism for Training Large Models.” (1F1B Pipeline Bubble Model) 3. Patarasuk &amp; Mueller (2009), “Bandwidth-Optimal All-Reduce Algorithms for Clusters of Workstations.” (Ring All-Reduce)</p>
-<p>Formula contract: - split total accelerators into TP * PP * EP model-parallel groups and DP replicas; the split must be exact. - local step time is one model-parallel replica’s training step on the per-DP local batch (<code>_replica_profile</code>): step FLOPs shared across the replica’s TP * PP * EP accelerators, with per-accelerator sharded training state deciding feasibility. - exposed communication = DP gradient collective + TP activation collectives (2 forward and 2 backward AllReduces per layer per microbatch, plus 2 for full forward recomputation) + EP token all-to-all, optionally reduced by overlap. - total step latency = local compute + exposed communication + pipeline bubble, adjusted by explicit congestion and straggler multipliers.</p>
+<p>Formula contract: - split total accelerators into TP * PP * EP model-parallel groups and DP replicas; the split must be exact. - local step time is one model-parallel replica’s training step on the per-DP local batch (<code>_replica_profile</code>): step FLOPs shared across the replica’s TP * PP * EP accelerators, with per-accelerator sharded training state deciding feasibility. - exposed communication = DP gradient collective + TP activation collectives (2 forward and 2 backward AllReduces per layer per microbatch, plus 2 for full forward recomputation) + EP dispatch and return AllToAlls on each pass. Only DP can overlap with compute. - total step latency = local compute + exposed communication + pipeline bubble, adjusted by explicit congestion and straggler multipliers.</p>
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods">Methods</h2>
 <table class="caption-top table">
@@ -1805,16 +1805,17 @@ document.addEventListener('DOMContentLoaded', function () {
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    seq_len<span class="op">=</span><span class="dv">2048</span>,</span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    layer_overhead_ms<span class="op">=</span>cal.FRAMEWORK_LAYER_TAX_MS,</span>
 <span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    include_attention_flops<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    use_flash_attention<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Calculate distributed training performance using the 3D/4D Parallelism model.</p>
 <section id="parameters" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h4>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 10%">
-<col style="width: 3%">
-<col style="width: 75%">
-<col style="width: 10%">
+<col style="width: 4%">
+<col style="width: 1%">
+<col style="width: 88%">
+<col style="width: 4%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1870,7 +1871,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="even">
 <td>ep_size</td>
 <td>int</td>
-<td>Expert Parallelism degree for MoE models. Introduces All-to-All communication overhead across nodes.</td>
+<td>Expert Parallelism degree for MoE models. The replica’s tokens split evenly across EP ranks. Every layer routes over the fleet fabric, even when the EP group could fit within a node.</td>
 <td><code>1</code></td>
 </tr>
 <tr class="odd">
@@ -1882,7 +1883,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="even">
 <td>microbatch_count</td>
 <td>int</td>
-<td>Pipeline schedule slots per replica. More slots reduce the modeled pipeline bubble. Each slot incurs tensor-parallel collective startup, including slots beyond the number of local samples.</td>
+<td>Pipeline schedule slots per replica. More slots reduce the modeled pipeline bubble. Each slot incurs TP and EP collective startup, including slots beyond the number of local samples.</td>
 <td><code>1</code></td>
 </tr>
 <tr class="odd">
@@ -1894,7 +1895,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="even">
 <td>zero_stage</td>
 <td>int</td>
-<td>ZeRO stage (0, 1, 2, 3) for sharding resident training state. Step timing uses a gradient AllReduce proxy at every stage and excludes explicit ZeRO-3 parameter gathers.</td>
+<td>ZeRO stage (0, 1, 2, 3) for sharding resident training state. Step timing retains the gradient AllReduce overlap proxy at every stage; post-update parameter AllGather (stages 1-2) and on-demand forward/backward parameter gathers (stage 3) are not modeled separately.</td>
 <td><code>0</code></td>
 </tr>
 <tr class="odd">
@@ -1906,7 +1907,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="even">
 <td>activation_recomputation</td>
 <td>bool</td>
-<td>Whether to trade FLOPS (+33%) for activation memory savings.</td>
+<td>Store all training activations when false. Full recomputation stores layer inputs and executes one additional forward pass when true.</td>
 <td><code>False</code></td>
 </tr>
 <tr class="odd">
@@ -1918,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="even">
 <td>overlap_efficiency</td>
 <td>float</td>
-<td>Maximum fraction of DP communication eligible for overlap (0.0-1.0). The final accumulation microstep’s backward compute bounds the actual overlap. Default 0.85 is an assumed modeling input, not a measured guarantee.</td>
+<td>Maximum fraction of DP communication eligible for overlap (0.0-1.0). Actual overlap is bounded by <code>W</code>, the backward compute in the last nonempty pipeline microbatch of the optimizer update (<code>local_batch // launches</code> sequences when <code>local_batch &gt;= launches</code>, or 1 sequence when trailing slots are empty). Retains the AllReduce overlap proxy across ZeRO stages (omitting separate timing for post-update parameter AllGather at stages 1-2 and on-demand parameter gathers at stage 3). Default 0.85 is an assumed modeling input, not a measured guarantee.</td>
 <td><code>0.85</code></td>
 </tr>
 <tr class="odd">
@@ -1960,7 +1961,13 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr class="odd">
 <td>include_attention_flops</td>
 <td>bool</td>
-<td>When true during Transformer training, add the quadratic causal self-attention FLOPs <code>2 * L * H_q * d_head * S^2</code> per sequence forward pass.</td>
+<td>Model the quadratic attention products in Transformer training. Decoder workloads use causal attention. Encoder sequence references replace their included bidirectional attention at the requested length.</td>
+<td><code>False</code></td>
+</tr>
+<tr class="even">
+<td>use_flash_attention</td>
+<td>bool</td>
+<td>Use tiled attention saved-state accounting without a full-layer checkpoint. This affects residency. Both kernels use the same residual-stream traffic floor. Timing excludes dense attention spills and kernel-internal replay.</td>
 <td><code>False</code></td>
 </tr>
 </tbody>
@@ -1996,7 +2003,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </section>
 <section id="notes" class="level4 doc-section doc-section-notes">
 <h4 class="doc-section doc-section-notes anchored" data-anchor-id="notes">Notes</h4>
-<p>Equation: step time adds replica Roofline latency, pipeline idle time and exposed DP/TP/EP communication. For balanced pipeline stages, idle time is <code>(T_replica + T_stage_TP) * bubble / (1 - bubble)</code>. With uneven layer counts, TP fill/drain counts the actual remaining layers. Data parallelism is <code>N / (TP * PP * EP)</code>; transformer work counts tokens. Assumptions: homogeneous accelerators, ideal model partitioning, analytic collective traffic, and declared overlap/congestion factors. Transformer LoRA synchronizes rank-16 adapters on four square projections per layer, as in the gradient-memory model. Attention adapters replicate across EP and partition across TP and PP. DP synchronization is outside the pipeline schedule. Excludes: measured kernel scheduling, interleaved activation deallocation, and network contention traces. <code>topology_override</code> is currently accepted but does not alter the calculation. Inspect <code>node_profile.feasible</code>; a latency returned for spilled state is not an in-HBM deployment claim.</p>
+<p>Equation: step time adds replica Roofline latency, pipeline idle time and exposed DP/TP/EP communication. For balanced pipeline stages, idle time is <code>(T_replica + T_stage_TP + T_stage_EP) * bubble / (1 - bubble)</code>. With uneven layer counts, fill/drain counts the actual remaining layers. Data parallelism is <code>N / (TP * PP * EP)</code>; transformer work counts tokens. Assumptions: homogeneous accelerators, ideal model partitioning, analytic collective traffic, and declared overlap/congestion factors. Transformer LoRA synchronizes rank-16 adapters on four square projections per layer, as in the gradient-memory model. Attention adapters replicate across EP and partition across TP and PP. DP synchronization is outside the pipeline schedule. Each TP lane sends full hidden vectors for its EP rank’s tokens, with one copy per selected expert. Dispatch and return have equal volume. The backward pass reverses both exchanges. Full replay repeats the forward pair. Saved activation memory retains the conservative replica batch estimate from <code>TrainingMemoryModel</code>. Excludes: measured kernel scheduling, interleaved activation deallocation, and network contention traces. <code>topology_override</code> is currently accepted but does not alter the calculation. Inspect <code>node_profile.feasible</code>; a latency returned for spilled state is not an in-HBM deployment claim.</p>
 </section>
 <section id="references" class="level4 doc-section doc-section-references">
 <h4 class="doc-section doc-section-references anchored" data-anchor-id="references">References</h4>

@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4fee49d729856eac268725616f3f27d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-2b8c6851b5cc5355a5c60f9efdc6b574.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -594,12 +594,12 @@ window.Quarto = {
 };
 </script>
 
-<meta property="og:title" content="MLSys·im: First-Principles Modeling for ML Systems">
-<meta property="og:description" content="Calculate latency and memory estimates, inspect their assumptions, and compare them with published results.">
+<meta property="og:title" content="Mathematical Foundations – MLSys·im">
+<meta property="og:description" content="The First-Principles Equations Behind Every MLSys·im Solver">
 <meta property="og:site_name" content="Machine Learning Systems">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:title" content="MLSys·im: First-Principles Modeling for ML Systems">
-<meta name="twitter:description" content="Explore ML system performance with executable models and examples from the Machine Learning Systems textbook.">
+<meta name="twitter:title" content="Mathematical Foundations – MLSys·im">
+<meta name="twitter:description" content="The First-Principles Equations Behind Every MLSys·im Solver">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -787,7 +787,7 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-xxl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="./index.html" class="navbar-brand navbar-brand-logo">
@@ -1977,7 +1977,7 @@ I^* = \frac{\text{Peak\_FLOP/s}}{\text{Memory\_BW}}, \qquad I^*_{\text{eff}}(\et
 <tr class="even">
 <td style="text-align: left;"><strong>Tensor Parallelism (TP)</strong></td>
 <td style="text-align: left;">Individual layers across GPUs</td>
-<td style="text-align: left;">Point-to-point (intra-node NVLink)</td>
+<td style="text-align: left;">Ring AllReduce (activations and gradients)</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Pipeline Parallelism (PP)</strong></td>
@@ -2108,7 +2108,7 @@ T_{\text{tree}} = 2 \lceil \log_2 N \rceil \cdot \alpha \;+\; 2 \lceil \log_2 N 
 </tr>
 </tbody>
 </table>
-<p>If the idle fraction is <span class="math inline">\(b\)</span>, fill and drain add <span class="math inline">\(b/(1-b)\)</span> times the busy-stage time. This includes the replica roofline latency and its serial tensor-parallel collectives. When stage layer counts differ, the solver prices tensor-parallel fill and drain using the layer counts outside the busiest stage. Data-parallel synchronization is charged separately.</p>
+<p>For balanced stages with idle fraction <span class="math inline">\(b\)</span>, fill and drain add <span class="math inline">\(b/(1-b)\)</span> times the busy-stage time. This includes the replica roofline latency and the serial tensor-parallel and expert-parallel collectives. When stage layer counts differ, the solver counts the layers outside the busiest stage to estimate the extra collective time. Data-parallel synchronization occurs separately.</p>
 <p>Keeping the bubble at or below 5% with standard 1F1B (<span class="math inline">\(V=1\)</span>) requires <span class="math inline">\(M \geq 19 \times (P - 1)\)</span> microbatches. Interleaved schedules (<span class="math inline">\(V \geq 2\)</span>) cut this requirement proportionally.</p>
 </section>
 <section id="sec-moe" class="level3">
@@ -2119,20 +2119,33 @@ T_{\text{tree}} = 2 \lceil \log_2 N \rceil \cdot \alpha \;+\; 2 \lceil \log_2 N 
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Intuition:</strong> Dense Transformers obey a strict “Iron Law”: doubling parameters doubles both memory <em>and</em> compute. Mixture of Experts (MoE) breaks this law by routing tokens to specific expert subnetworks. The <strong>memory bound</strong> is set by the <em>total</em> parameters, but the <strong>compute bound</strong> is set by the much smaller <em>active</em> parameters. The physical tradeoff is a network bandwidth tax (All-to-All communication) to route tokens across the cluster.</p>
+<p><strong>Intuition.</strong> A mixture-of-experts layer stores every expert’s weights but uses only the selected experts for each token. Placing experts on different devices spreads the storage cost across the group. The devices must then exchange token activations and results.</p>
 </div>
 </div>
 </div>
-<p>When <span class="math inline">\(\text{EP} &gt; 1\)</span>, the solver adds an <strong>All-to-All</strong> communication penalty for token routing:</p>
+<p>Each layer dispatches tokens to the selected experts and returns the results. With <span class="math inline">\(N\)</span> expert-parallel ranks, each <strong>All-to-All</strong> exchange splits a rank’s send buffer of <span class="math inline">\(D\)</span> bytes evenly across the destinations. One share stays local. The other <span class="math inline">\(N-1\)</span> shares each incur startup time <span class="math inline">\(\alpha\)</span> and travel over the fabric at effective bandwidth <span class="math inline">\(\beta\)</span>.</p>
 <p><span class="math display">\[
-T_{\text{all-to-all}} = (N-1) \cdot \alpha \;+\; \frac{N-1}{N} \cdot \frac{M}{\beta}
+T_{\text{exchange}} = (N-1)\alpha + \frac{N-1}{N}\frac{D}{\beta}.
 \]</span></p>
-<p>where <span class="math inline">\(N\)</span> is the EP degree. Compared to AllReduce, All-to-All creates <span class="math inline">\(O(N^2)\)</span> point-to-point connections, making it <strong>latency-sensitive</strong>. A 4 KB token routing message is latency-bound, while a 140 GB gradient sync is bandwidth-bound.</p>
-<p>Let <span class="math inline">\(E\)</span> denote the total number of equal-sized experts and <span class="math inline">\(k\)</span> the number selected per token. The nominal active parameter count <span class="math inline">\(P_{\text{active}}\)</span> includes the shared layers and the selected experts. The remaining <span class="math inline">\(E-k\)</span> experts account for the difference between the stored and active parameter counts. For <span class="math inline">\(E&gt;k\)</span>, the solver estimates the work of a routing imbalance <span class="math inline">\(\gamma\ge1\)</span> as</p>
+<p>In <code>DistributedModel</code>, the busiest replica splits <span class="math inline">\(U\)</span> tokens across <span class="math inline">\(N\)</span> ranks and <span class="math inline">\(J\)</span> launches per layer, one per microbatch in each gradient accumulation step. Each token sends a vector of <span class="math inline">\(H\)</span> elements of <span class="math inline">\(w\)</span> bytes to each of <span class="math inline">\(k\)</span> selected experts. The imbalance factor <span class="math inline">\(\gamma \ge 1\)</span> scales traffic on the busiest rank. Each tensor-parallel lane sends full vectors, so its buffer size per exchange is</p>
 <p><span class="math display">\[
-E_{\text{eff}} = \min(E,\gamma k), \qquad
-P_{\text{eff}} = P_{\text{active}} +
-\frac{E_{\text{eff}}-k}{E-k}\,(P_{\text{total}}-P_{\text{active}}).
+D = \frac{U}{NJ} H w k \gamma.
+\]</span></p>
+<p>Forward and backward each require a dispatch and a return. Full activation recomputation repeats the forward pair. For <span class="math inline">\(r\)</span> passes through each of the busiest stage’s <span class="math inline">\(L\)</span> layers, the routing time before congestion and pipeline fill and drain is</p>
+<p><span class="math display">\[
+T_{\text{ep}} = 2rJL\,T_{\text{exchange}}.
+\]</span></p>
+<p>Increasing <span class="math inline">\(J\)</span> at fixed <span class="math inline">\(U\)</span> leaves the total bytes unchanged but incurs more startups.</p>
+<p>The separate <code>MoERoutingModel</code> estimates how imbalance changes the work of a single dispatch. It caps the effective number of selected experts at the total number <span class="math inline">\(E\)</span>.</p>
+<p><span class="math display">\[
+E_{\text{eff}} = \min(E,\gamma k).
+\]</span></p>
+<p>The nominal active parameter count <span class="math inline">\(P_{\text{active}}\)</span> includes the shared layers and the selected experts. For <span class="math inline">\(E&gt;k\)</span>, dividing the inactive parameters among the remaining <span class="math inline">\(E-k\)</span> equal-sized experts gives the parameter count <span class="math inline">\(A\)</span> per expert. Each additional active expert adds <span class="math inline">\(A\)</span> parameters to the work estimate.</p>
+<p><span class="math display">\[
+\begin{aligned}
+A &amp;= \frac{P_{\text{total}}-P_{\text{active}}}{E-k},\\
+P_{\text{eff}} &amp;= P_{\text{active}} + (E_{\text{eff}}-k) A.
+\end{aligned}
 \]</span></p>
 <p>The shared layers contribute once. When <span class="math inline">\(E=k\)</span>, every expert already participates and the active count stays fixed. The routed payload scales with <span class="math inline">\(E_{\text{eff}}\)</span>. Estimating the imbalance factor itself requires routing observations <span class="citation" data-cites="shazeer2017outrageously lepikhin2020gshard fedus2022switch"><a href="#ref-shazeer2017outrageously" role="doc-biblioref">[2]</a>, <a href="#ref-lepikhin2020gshard" role="doc-biblioref">[3]</a>, <a href="#ref-fedus2022switch" role="doc-biblioref">[4]</a></span>.</p>
 <hr>

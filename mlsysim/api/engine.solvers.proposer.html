@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-4fee49d729856eac268725616f3f27d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2b8c6851b5cc5355a5c60f9efdc6b574.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -578,12 +578,12 @@ document.addEventListener('DOMContentLoaded', function () {
 <meta name="release-manifest" content="/mlsysim/release-manifest.json">
 
 
-<meta property="og:title" content="MLSys·im: First-Principles Modeling for ML Systems">
-<meta property="og:description" content="Calculate latency and memory estimates, inspect their assumptions, and compare them with published results.">
+<meta property="og:title" content="MLSys·im">
+<meta property="og:description" content="Estimate ML workload latency, memory needs, and communication from workload and hardware specifications.">
 <meta property="og:site_name" content="Machine Learning Systems">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:title" content="MLSys·im: First-Principles Modeling for ML Systems">
-<meta name="twitter:description" content="Explore ML system performance with executable models and examples from the Machine Learning Systems textbook.">
+<meta name="twitter:title" content="MLSys·im">
+<meta name="twitter:description" content="Estimate ML workload latency, memory needs, and communication from workload and hardware specifications.">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -771,7 +771,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-xxl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
@@ -2168,7 +2168,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <h3 class="anchored" data-anchor-id="mlsysim.engine.solvers.proposer.ProposerTrafficModel">ProposerTrafficModel</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>engine.solvers.proposer.ProposerTrafficModel()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Weight traffic of a machine’s two learned proposers on its shared memory bus.</p>
-<p>The intent model’s 16-bit sweep <code>M / (B eta)</code> bounds its fresh rate; spread over a chunk of H setpoints it is <code>t / H</code> per setpoint (<code>calc_action_chunk_streaming_amortization</code>). One sweep per setpoint at the setpoint rate would demand <code>f_setpoint M</code>; one per chunk divides that by H. In operation the deployed intent model sweeps its weights once per action token per evaluation (<code>D M_deployed f_intent</code>) and the chunk policy once per renewal (<code>M_chunk f_chunk</code>); their sum against the sustained bandwidth is the proposers’ share of the bus (weight traffic only).</p>
+<p>The intent model’s 16-bit sweep <code>M / (B eta)</code> bounds its fresh rate; spread over a chunk of H setpoints it is <code>t / H</code> per setpoint (<code>calc_action_chunk_streaming_amortization</code>). One sweep per setpoint at the setpoint rate would demand <code>f_setpoint M</code>; one per chunk divides that by H. The deployed intent model sweeps its weights once during prefill and once per subsequent decode step. A parallel head emits all tokens during prefill. The chunk policy sweeps once per renewal. Their combined weight traffic divided by sustained bandwidth gives their share of the bus.</p>
 <section id="methods-2" class="level4">
 <h4 class="anchored" data-anchor-id="methods-2">Methods</h4>
 <table class="caption-top table">
@@ -2255,7 +2255,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </section>
 <section id="notes-2" class="level6 doc-section doc-section-notes">
 <h6 class="doc-section doc-section-notes anchored" data-anchor-id="notes-2">Notes</h6>
-<p>Equation: sustained_bandwidth = peak_bandwidth * dram_efficiency; sweep_time = weights / sustained_bandwidth. Intent traffic is action_dim * deployed_intent_weights * intent_rate, and chunk traffic is chunk_weights * chunk_rate. Their sum divided by sustained_bandwidth is proposer_share. The single-sweep chunk comparison divides reference weight traffic at the setpoint rate by chunk_horizon. Assumptions: a full intent-model weight sweep per action dimension and a full chunk-model sweep per renewal. The machine supplies deployed weight precision and latency assumptions independently of the FP16 comparison. Excludes: KV/activation traffic, vision encoding, other bus clients, cache reuse, compute contention, scheduling jitter, and physical safety claims.</p>
+<p>Equation: sustained_bandwidth = peak_bandwidth * dram_efficiency; sweep_time = weights / sustained_bandwidth. Intent traffic is (1 + decode_steps) * deployed_intent_weights * intent_rate, and chunk traffic is chunk_weights * chunk_rate. Their sum divided by sustained_bandwidth is proposer_share. The single-sweep chunk comparison divides reference weight traffic at the setpoint rate by chunk_horizon. Assumptions: a full intent-model weight sweep per backbone pass and a full chunk-model sweep per renewal. The machine supplies deployed weight precision and latency assumptions independently of the FP16 comparison. Excludes: KV/activation traffic, vision encoding, other bus clients, cache reuse, compute contention, scheduling jitter, and physical safety claims.</p>
 </section>
 <section id="references-2" class="level6 doc-section doc-section-references">
 <h6 class="doc-section doc-section-references anchored" data-anchor-id="references-2">References</h6>

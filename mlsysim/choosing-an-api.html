@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-30e6299cfc54c99e6d12455ecc93afb7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4fee49d729856eac268725616f3f27d7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-9730549c0b4b131be2ef28c410ddd3f0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-2b8c6851b5cc5355a5c60f9efdc6b574.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -580,12 +580,12 @@ document.addEventListener('DOMContentLoaded', function () {
 <meta name="release-manifest" content="/mlsysim/release-manifest.json">
 
 
-<meta property="og:title" content="MLSys·im: First-Principles Modeling for ML Systems">
-<meta property="og:description" content="Calculate latency and memory estimates, inspect their assumptions, and compare them with published results.">
+<meta property="og:title" content="Choosing a Python API – MLSys·im">
+<meta property="og:description" content="Start with the question, then select the model that includes its costs.">
 <meta property="og:site_name" content="Machine Learning Systems">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:title" content="MLSys·im: First-Principles Modeling for ML Systems">
-<meta name="twitter:description" content="Explore ML system performance with executable models and examples from the Machine Learning Systems textbook.">
+<meta name="twitter:title" content="Choosing a Python API – MLSys·im">
+<meta name="twitter:description" content="Start with the question, then select the model that includes its costs.">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -773,7 +773,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-xxl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="./index.html" class="navbar-brand navbar-brand-logo">
@@ -1742,7 +1742,10 @@ document.addEventListener('DOMContentLoaded', function () {
    
   <ul>
   <li><a href="#choose-the-calculation" id="toc-choose-the-calculation" class="nav-link active" data-scroll-target="#choose-the-calculation">Choose the calculation</a></li>
-  <li><a href="#a-generic-single-device-profile" id="toc-a-generic-single-device-profile" class="nav-link" data-scroll-target="#a-generic-single-device-profile">A generic single-device profile</a></li>
+  <li><a href="#a-generic-single-device-profile" id="toc-a-generic-single-device-profile" class="nav-link" data-scroll-target="#a-generic-single-device-profile">A generic single-device profile</a>
+  <ul class="collapse">
+  <li><a href="#which-batch-size-does-the-solver-expect" id="toc-which-batch-size-does-the-solver-expect" class="nav-link" data-scroll-target="#which-batch-size-does-the-solver-expect">Which batch size does the solver expect?</a></li>
+  </ul></li>
   <li><a href="#kv-aware-language-model-serving" id="toc-kv-aware-language-model-serving" class="nav-link" data-scroll-target="#kv-aware-language-model-serving">KV-aware language-model serving</a></li>
   <li><a href="#a-named-scenario-and-scorecard" id="toc-a-named-scenario-and-scorecard" class="nav-link" data-scroll-target="#a-named-scenario-and-scorecard">A named scenario and scorecard</a></li>
   <li><a href="#follow-a-result-into-the-code" id="toc-follow-a-result-into-the-code" class="nav-link" data-scroll-target="#follow-a-result-into-the-code">Follow a result into the code</a></li>
@@ -1841,8 +1844,13 @@ Batch latency: 0.143 ms
 Limiting resource: Compute</code></pre>
 </div>
 </div>
-<p><code>Engine.solve()</code> returns a <code>PerformanceProfile</code>. Its <code>latency</code> is per batch; <code>throughput</code> divides batch size by that latency. A feasibility flag checks the modeled footprint, which does not reserve all production runtime workspaces.</p>
+<p><code>Engine.solve()</code> returns a <a href="./api/engine.engine.PerformanceProfile.html">PerformanceProfile</a>. Its <code>latency</code> is per batch. The <code>throughput</code> field divides batch size by that latency. A feasibility flag checks the modeled footprint, which does not reserve all production runtime workspaces.</p>
 <p>For a language model, the generic engine uses an activation-traffic approximation. It does not become KV-aware autoregressive serving simply because the workload is a transformer. A sweep through this API cannot establish a serving engine’s inter-token latency or continuous-batching capacity.</p>
+<section id="which-batch-size-does-the-solver-expect" class="level3">
+<h3 class="anchored" data-anchor-id="which-batch-size-does-the-solver-expect">Which batch size does the solver expect?</h3>
+<p>For training, <code>Engine.solve(is_training=True)</code> takes the <strong>local batch</strong> processed by one replica. Its <code>dp_size</code> controls state sharding. It does not divide the batch a second time. Both <code>TrainingMemoryModel</code> and <code>DistributedModel</code> take the <strong>global batch</strong> and determine the local share from the number of data-parallel replicas. Tensor and pipeline stages cooperate on the same samples.</p>
+<p>To compare memory estimates, match sequence length, precision, optimizer state sharding, and activation policy. <code>TrainingMemoryModel</code> defaults to selective checkpointing, while the engine and distributed model retain activations by default. Setting <code>activation_checkpointing="full"</code> in the memory model corresponds to <code>activation_recomputation=True</code> in the other two. The memory model can also reserve communication buffers.</p>
+</section>
 </section>
 <section id="kv-aware-language-model-serving" class="level2">
 <h2 class="anchored" data-anchor-id="kv-aware-language-model-serving">KV-aware language-model serving</h2>
@@ -1870,7 +1878,7 @@ Decode step estimate: 4.874 ms
 KV storage: 0.268 GB</code></pre>
 </div>
 </div>
-<p>Here <code>seq_len</code> sets the modeled context length. <code>itl</code> is a decode step under those assumptions; it is not a request’s total latency divided by its output length. The default prefill model is compute based. These estimates do not include every kernel, allocator, scheduling, or multi-device communication cost. The <a href="./api/solvers.ServingModel.html">serving reference</a> documents the supported options and exclusions.</p>
+<p>Here <code>seq_len</code> sets the modeled context length. <code>itl</code> is a decode step under those assumptions; it is not a request’s total latency divided by its output length. For each prefill chunk, the model takes the longer of compute time and active-weight read time, then adds dispatch. The default processes the uncached prompt in one chunk. See the <a href="./api/solvers.ServingModel.html">serving solver</a> for the assumptions and <a href="./api/engine.results.ServingResult.html">ServingResult</a> for the units, memory limits, and time interval represented by each field.</p>
 </section>
 <section id="a-named-scenario-and-scorecard" class="level2">
 <h2 class="anchored" data-anchor-id="a-named-scenario-and-scorecard">A named scenario and scorecard</h2>
@@ -1895,7 +1903,9 @@ Performance: PASS
 Latency: 0.14 ms (Target: 10 ms)</code></pre>
 </div>
 </div>
-<p>The current generic <code>Scenario.evaluate()</code> uses <code>SingleNodeModel</code> for one device and <code>DistributedModel</code> for a fleet. It does <strong>not</strong> select <code>ServingModel</code> when the workload is a language model. Its feasibility level checks weight residency on one device and any configured input data rate. For fleets it reports the modeled training-state footprint per accelerator. Capacity overflow fails both feasibility and performance. When the modeled state fits, full fleet feasibility remains unassessed. The performance level also checks the latency target. Its macro level uses annual economics defaults. It is not a check of every constraint exposed elsewhere in the package. For explicit serving costs, training-memory breakdowns, or custom economics assumptions, call those solvers directly and compose their results.</p>
+<p><code>Scenario.evaluate()</code> uses <code>SingleNodeModel</code> for a forward pass on one device and <code>DistributedModel</code> for a training step on a fleet. It checks any configured input data rate and compares device capacity with the weights or the training state per accelerator. A fleet memory fit leaves other fleet constraints unassessed. The macro level uses annual economics defaults.</p>
+<p>By default, <code>target_scope="profile"</code> applies the latency target to the modeled pass or step. A forward pass cannot establish the time to first token in <code>Scenarios.ChatbotServing</code> or the training-step latency in <code>Scenarios.LocalTraining</code>. For these cases the performance level reports <code>WARNING</code> and <code>validate()</code> raises <code>ValueError</code>. Use <code>ServingModel</code> with the prompt length for the chatbot. For local training, pass <code>is_training=True</code> and the sequence length to <code>SingleNodeModel</code> and specify the fine-tuning strategy.</p>
+<p>For a scorecard with an explicit fleet operating duration, call <a href="./api/engine.evaluation.SystemEvaluator.html">SystemEvaluator.evaluate</a>. Both entry points return a <a href="./api/engine.evaluation.SystemEvaluation.html">SystemEvaluation</a>. To pass outputs between solvers in a chosen order, use <a href="./api/engine.pipeline.Pipeline.html">Pipeline</a>.</p>
 <p><code>Scenario</code> is the class for a local case. <code>Scenarios</code> is the registry of named, reusable cases and analytical inputs. Inspect an entry’s type and documentation: not every registry entry has the generic class’s <code>evaluate()</code> method.</p>
 </section>
 <section id="follow-a-result-into-the-code" class="level2">
