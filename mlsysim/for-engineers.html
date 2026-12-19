@@ -1810,7 +1810,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <section id="quick-start-roofline-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="quick-start-roofline-analysis">Quick Start: Roofline Analysis</h2>
 <p>The <code>Engine</code> implements the Roofline Performance Model (<a href="../vol1/11_hw_acceleration/11_hw_acceleration.html">Vol I · Ch 11: Hardware Acceleration</a> · <a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol1_hw_acceleration_studysheet.pdf">Study sheet</a> · <a href="../slides/vol1.html#ch-11">Slides</a>, Williams et al.&nbsp;2009) to classify workloads as compute-bound or memory-bound.</p>
-<div id="f4847451" class="cell" data-execution_count="1">
+<div id="8cabd134" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim <span class="im">import</span> Engine</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1833,7 +1833,7 @@ MFU: 38.9%, Arithmetic Intensity: 84.55 flop / B</code></pre>
 <section id="llm-serving-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="llm-serving-analysis">LLM Serving Analysis</h2>
 <p>The <code>ServingModel</code> models the two-phase LLM inference lifecycle (<a href="../vol1/13_model_serving/13_model_serving.html">Vol I · Ch 13: Model Serving</a> · <a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol1_model_serving_studysheet.pdf">Study sheet</a> · <a href="../slides/vol1.html#ch-13">Slides</a>): prefill and autoregressive decoding on a single device. Either phase can be limited by compute or memory traffic.</p>
-<div id="46b63986" class="cell" data-execution_count="2">
+<div id="bfad8156" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> ServingModel</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1857,6 +1857,12 @@ MFU: 38.9%, Arithmetic Intensity: 84.55 flop / B</code></pre>
 INT4 on 1xH100 -&gt; Feasible: True (Mem util: 41%)
 INT4 TTFT: 1214.1 ms, ITL: 10.64 ms, KV-cache: 0.34 GB</code></pre>
 </div>
+<div class="cell-output cell-output-stderr">
+<pre><code>/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/mlsysim/engine/solvers/serving.py:63: UserWarning: Precision 'int4' not found in hardware 'NVIDIA H100'; using the headline peak_flops, which is the fp16 rate.
+  peak = hardware.peak_for_precision(precision)
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/mlsysim/engine/solvers/_decode.py:67: UserWarning: Precision 'int4' not found in hardware 'NVIDIA H100'; using the headline peak_flops, which is the fp16 rate.
+  peak = hardware.peak_for_precision(precision)</code></pre>
+</div>
 </div>
 <p>The FP16 weights alone exceed the H100’s modeled 80 GiB. At the same context length, the INT4 case fits. Here <code>precision="int4"</code> uses four bits for both weights and cached keys and values. A deployment with group scales or a higher-precision cache needs a separate storage estimate.</p>
 <hr>
@@ -1864,18 +1870,18 @@ INT4 TTFT: 1214.1 ms, ITL: 10.64 ms, KV-cache: 0.34 GB</code></pre>
 <section id="hardware-sweep-pattern" class="level2">
 <h2 class="anchored" data-anchor-id="hardware-sweep-pattern">Hardware Sweep Pattern</h2>
 <p>Compare devices programmatically instead of reading datasheets:</p>
-<div id="f717f6c9" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim <span class="im">import</span> Engine</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> mlsysim.Models.Vision.ResNet50</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> hw <span class="kw">in</span> [mlsysim.Hardware.Cloud.H100,</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>           mlsysim.Hardware.Cloud.A100,</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>           mlsysim.Hardware.Cloud.T4,</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>           mlsysim.Hardware.Edge.JetsonOrinNX]:</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> Engine.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hw, batch_size<span class="op">=</span><span class="dv">32</span>, precision<span class="op">=</span><span class="st">"fp16"</span>)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>hw<span class="sc">.</span>name<span class="sc">:22s}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>bottleneck<span class="sc">:10s}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>latency<span class="sc">.</span>to(<span class="st">'ms'</span>)<span class="sc">:</span><span class="op">&gt;</span><span class="fl">8.2</span><span class="er">f</span><span class="op">~</span><span class="sc">}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>throughput<span class="sc">.</span>to(<span class="st">'1/s'</span>)<span class="sc">.</span>magnitude<span class="sc">:&gt;8.0f}</span><span class="ss"> img/s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="1b4d683c" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim <span class="im">import</span> Engine</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> mlsysim.Models.Vision.ResNet50</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> hw <span class="kw">in</span> [mlsysim.Hardware.Cloud.H100,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>           mlsysim.Hardware.Cloud.A100,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>           mlsysim.Hardware.Cloud.T4,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>           mlsysim.Hardware.Edge.JetsonOrinNX]:</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> Engine.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hw, batch_size<span class="op">=</span><span class="dv">32</span>, precision<span class="op">=</span><span class="st">"fp16"</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>hw<span class="sc">.</span>name<span class="sc">:22s}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>bottleneck<span class="sc">:10s}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>latency<span class="sc">.</span>to(<span class="st">'ms'</span>)<span class="sc">:</span><span class="op">&gt;</span><span class="fl">8.2</span><span class="er">f</span><span class="op">~</span><span class="sc">}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>throughput<span class="sc">.</span>to(<span class="st">'1/s'</span>)<span class="sc">.</span>magnitude<span class="sc">:&gt;8.0f}</span><span class="ss"> img/s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>NVIDIA H100             Compute      0.54 ms     59189 img/s
 NVIDIA A100             Compute      1.70 ms     18856 img/s
@@ -1888,24 +1894,24 @@ NVIDIA Jetson Orin NX   Compute     21.19 ms      1510 img/s</code></pre>
 <section id="distributed-training-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="distributed-training-analysis">Distributed Training Analysis</h2>
 <p>The <code>DistributedModel</code> models 4D parallelism (<a href="../vol2/06_distributed_training/06_distributed_training.html">Vol II · Ch 6: Distributed Training</a> · <a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol2_distributed_training_studysheet.pdf">Study sheet</a> · <a href="../slides/vol2.html#ch-06">Slides</a>) with communication overhead from collective reductions (<a href="../vol2/05_collective_communication/05_collective_communication.html">Vol II · Ch 5: Collective Communication</a> · <a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol2_collective_communication_studysheet.pdf">Study sheet</a> · <a href="../slides/vol2.html#ch-05">Slides</a>) and 1F1B pipeline bubbles.</p>
-<div id="e60e2e89" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> DistributedModel</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>dist <span class="op">=</span> DistributedModel()</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> dist.solve(</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    model<span class="op">=</span>mlsysim.Models.Language.Llama3_70B,</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    fleet<span class="op">=</span>mlsysim.Systems.Clusters.Research_256,</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    batch_size<span class="op">=</span><span class="dv">512</span>, precision<span class="op">=</span><span class="st">"fp16"</span>,</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    tp_size<span class="op">=</span><span class="dv">8</span>, pp_size<span class="op">=</span><span class="dv">4</span>, microbatch_count<span class="op">=</span><span class="dv">16</span>,</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    activation_recomputation<span class="op">=</span><span class="va">True</span>,  <span class="co"># Repeat forward work to reduce stored state.</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> result.node_profile.feasible, <span class="st">"Training state exceeds accelerator memory."</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Scaling efficiency:  </span><span class="sc">{</span>result<span class="sc">.</span>scaling_efficiency<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"DP all-reduce:       </span><span class="sc">{</span>result<span class="sc">.</span>dp_communication_latency<span class="sc">.</span>to(<span class="st">'ms'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"TP overhead:         </span><span class="sc">{</span>result<span class="sc">.</span>tp_communication_latency<span class="sc">.</span>to(<span class="st">'ms'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Pipeline bubble:     </span><span class="sc">{</span>result<span class="sc">.</span>bubble_fraction<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Step latency:        </span><span class="sc">{</span>result<span class="sc">.</span>step_latency_total<span class="sc">.</span>to(<span class="st">'ms'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="13098d76" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> DistributedModel</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>dist <span class="op">=</span> DistributedModel()</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> dist.solve(</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    model<span class="op">=</span>mlsysim.Models.Language.Llama3_70B,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    fleet<span class="op">=</span>mlsysim.Systems.Clusters.Research_256,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    batch_size<span class="op">=</span><span class="dv">512</span>, precision<span class="op">=</span><span class="st">"fp16"</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    tp_size<span class="op">=</span><span class="dv">8</span>, pp_size<span class="op">=</span><span class="dv">4</span>, microbatch_count<span class="op">=</span><span class="dv">16</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    activation_recomputation<span class="op">=</span><span class="va">True</span>,  <span class="co"># Repeat forward work to reduce stored state.</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> result.node_profile.feasible, <span class="st">"Training state exceeds accelerator memory."</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Scaling efficiency:  </span><span class="sc">{</span>result<span class="sc">.</span>scaling_efficiency<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"DP all-reduce:       </span><span class="sc">{</span>result<span class="sc">.</span>dp_communication_latency<span class="sc">.</span>to(<span class="st">'ms'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"TP overhead:         </span><span class="sc">{</span>result<span class="sc">.</span>tp_communication_latency<span class="sc">.</span>to(<span class="st">'ms'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Pipeline bubble:     </span><span class="sc">{</span>result<span class="sc">.</span>bubble_fraction<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Step latency:        </span><span class="sc">{</span>result<span class="sc">.</span>step_latency_total<span class="sc">.</span>to(<span class="st">'ms'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Scaling efficiency:  63.4%
 DP all-reduce:       618.5 ms
@@ -1922,43 +1928,43 @@ Step latency:        7380.0 ms</code></pre>
 <p>The core solvers are designed to chain. Three common engineering workflows follow.</p>
 <section id="serving-llama-70b-on-h100s-within-budget" class="level3">
 <h3 class="anchored" data-anchor-id="serving-llama-70b-on-h100s-within-budget">Serving Llama-70B on H100s within budget</h3>
-<div id="68af755c" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> EconomicsModel, ServingCapacityModel</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.systems.types <span class="im">import</span> Fleet</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: Size INT4 H100 replicas for 40 QPS under a 2,500 ms P99 SLA</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>cap <span class="op">=</span> ServingCapacityModel().solve(</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    model<span class="op">=</span>mlsysim.Models.Language.Llama3_70B,</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    hardware<span class="op">=</span>mlsysim.Hardware.Cloud.H100,</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    qps<span class="op">=</span><span class="fl">40.0</span>,</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    target_p99_latency_ms<span class="op">=</span><span class="fl">2500.0</span>,</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    max_seq_len<span class="op">=</span><span class="dv">4096</span>,</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    mean_request_tokens<span class="op">=</span><span class="dv">1024</span>,</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    output_tokens<span class="op">=</span><span class="dv">256</span>,</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    precision<span class="op">=</span><span class="st">"int4"</span>,</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Price a deployment only if the planner found one that meets the SLA.</span></span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> cap.feasible:</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"No feasible replica count for this configuration. Bottleneck: </span><span class="sc">{</span>cap<span class="sc">.</span>bottleneck<span class="sc">}</span><span class="ss">."</span>)</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Request latency before queueing: </span><span class="sc">{</span>cap<span class="sc">.</span>base_request_latency<span class="sc">:</span><span class="op">~</span><span class="fl">.0</span><span class="er">f</span><span class="sc">}</span><span class="ss">, target: </span><span class="sc">{</span>cap<span class="sc">.</span>target_p99_latency<span class="sc">:</span><span class="op">~</span><span class="fl">.0</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    nodes_needed <span class="op">=</span> math.ceil(cap.required_replicas <span class="op">/</span> mlsysim.Systems.Nodes.DGX_H100.accelerators_per_node)</span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    serving_fleet <span class="op">=</span> Fleet(</span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>        name<span class="op">=</span><span class="st">"Serving Pod"</span>,</span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>        node<span class="op">=</span>mlsysim.Systems.Nodes.DGX_H100,</span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>        count<span class="op">=</span>nodes_needed,</span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>        fabric<span class="op">=</span>mlsysim.Systems.Fabrics.InfiniBand_NDR,</span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> EconomicsModel().solve(</span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>        fleet<span class="op">=</span>serving_fleet,</span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>        duration_days<span class="op">=</span><span class="dv">365</span>,</span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>        kwh_price<span class="op">=</span><span class="fl">0.08</span>,</span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Replicas needed: </span><span class="sc">{</span>cap<span class="sc">.</span>required_replicas<span class="sc">}</span><span class="ss"> GPUs (</span><span class="sc">{</span>nodes_needed<span class="sc">}</span><span class="ss">x DGX H100 nodes)"</span>)</span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Annual TCO:      $</span><span class="sc">{</span>cost<span class="sc">.</span>tco_usd<span class="sc">:,.0f}</span><span class="ss"> (CapEx $</span><span class="sc">{</span>cost<span class="sc">.</span>capex_usd<span class="sc">:,.0f}</span><span class="ss"> + OpEx $</span><span class="sc">{</span>cost<span class="sc">.</span>total_opex_usd<span class="sc">:,.0f}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="8cf6e8e7" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> EconomicsModel, ServingCapacityModel</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.systems.types <span class="im">import</span> Fleet</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: Size INT4 H100 replicas for 40 QPS under a 2,500 ms P99 SLA</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>cap <span class="op">=</span> ServingCapacityModel().solve(</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    model<span class="op">=</span>mlsysim.Models.Language.Llama3_70B,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    hardware<span class="op">=</span>mlsysim.Hardware.Cloud.H100,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    qps<span class="op">=</span><span class="fl">40.0</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    target_p99_latency_ms<span class="op">=</span><span class="fl">2500.0</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    max_seq_len<span class="op">=</span><span class="dv">4096</span>,</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    mean_request_tokens<span class="op">=</span><span class="dv">1024</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    output_tokens<span class="op">=</span><span class="dv">256</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    precision<span class="op">=</span><span class="st">"int4"</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Price a deployment only if the planner found one that meets the SLA.</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> cap.feasible:</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"No feasible replica count for this configuration. Bottleneck: </span><span class="sc">{</span>cap<span class="sc">.</span>bottleneck<span class="sc">}</span><span class="ss">."</span>)</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Request latency before queueing: </span><span class="sc">{</span>cap<span class="sc">.</span>base_request_latency<span class="sc">:</span><span class="op">~</span><span class="fl">.0</span><span class="er">f</span><span class="sc">}</span><span class="ss">, target: </span><span class="sc">{</span>cap<span class="sc">.</span>target_p99_latency<span class="sc">:</span><span class="op">~</span><span class="fl">.0</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    nodes_needed <span class="op">=</span> math.ceil(cap.required_replicas <span class="op">/</span> mlsysim.Systems.Nodes.DGX_H100.accelerators_per_node)</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    serving_fleet <span class="op">=</span> Fleet(</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>        name<span class="op">=</span><span class="st">"Serving Pod"</span>,</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>        node<span class="op">=</span>mlsysim.Systems.Nodes.DGX_H100,</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>        count<span class="op">=</span>nodes_needed,</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>        fabric<span class="op">=</span>mlsysim.Systems.Fabrics.InfiniBand_NDR,</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> EconomicsModel().solve(</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>        fleet<span class="op">=</span>serving_fleet,</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>        duration_days<span class="op">=</span><span class="dv">365</span>,</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>        kwh_price<span class="op">=</span><span class="fl">0.08</span>,</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Replicas needed: </span><span class="sc">{</span>cap<span class="sc">.</span>required_replicas<span class="sc">}</span><span class="ss"> GPUs (</span><span class="sc">{</span>nodes_needed<span class="sc">}</span><span class="ss">x DGX H100 nodes)"</span>)</span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Annual TCO:      $</span><span class="sc">{</span>cost<span class="sc">.</span>tco_usd<span class="sc">:,.0f}</span><span class="ss"> (CapEx $</span><span class="sc">{</span>cost<span class="sc">.</span>capex_usd<span class="sc">:,.0f}</span><span class="ss"> + OpEx $</span><span class="sc">{</span>cost<span class="sc">.</span>total_opex_usd<span class="sc">:,.0f}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>No feasible replica count for this configuration. Bottleneck: Base Latency.
 Request latency before queueing: 2989 ms, target: 2500 ms</code></pre>
@@ -1967,21 +1973,21 @@ Request latency before queueing: 2989 ms, target: 2500 ms</code></pre>
 </section>
 <section id="choosing-a-training-region-to-minimize-carbon" class="level3">
 <h3 class="anchored" data-anchor-id="choosing-a-training-region-to-minimize-carbon">Choosing a training region to minimize carbon</h3>
-<div id="41c472aa" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> SustainabilityModel</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>sustain <span class="op">=</span> SustainabilityModel()</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> grid <span class="kw">in</span> [mlsysim.Infrastructure.Grids.Quebec, mlsysim.Infrastructure.Grids.US_Avg,</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>             mlsysim.Infrastructure.Grids.Poland]:</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> sustain.solve(</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        fleet<span class="op">=</span>mlsysim.Systems.Clusters.Research_256,</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        duration_days<span class="op">=</span><span class="dv">30</span>,</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        datacenter<span class="op">=</span>grid</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    carbon_tons <span class="op">=</span> r.carbon_footprint.to(<span class="st">"metric_ton"</span>).magnitude</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>grid<span class="sc">.</span>name<span class="sc">:16s}</span><span class="ss">  </span><span class="sc">{</span>carbon_tons<span class="sc">:8.1f}</span><span class="ss"> tCO2e  "</span></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"PUE=</span><span class="sc">{</span>r<span class="sc">.</span>pue<span class="sc">:.2f}</span><span class="ss">  Water=</span><span class="sc">{</span>r<span class="sc">.</span>water_usage_liters<span class="sc">:,.0f}</span><span class="ss"> L"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="e682789b" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> SustainabilityModel</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>sustain <span class="op">=</span> SustainabilityModel()</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> grid <span class="kw">in</span> [mlsysim.Infrastructure.Grids.Quebec, mlsysim.Infrastructure.Grids.US_Avg,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>             mlsysim.Infrastructure.Grids.Poland]:</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> sustain.solve(</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        fleet<span class="op">=</span>mlsysim.Systems.Clusters.Research_256,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        duration_days<span class="op">=</span><span class="dv">30</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        datacenter<span class="op">=</span>grid</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    carbon_tons <span class="op">=</span> r.carbon_footprint.to(<span class="st">"metric_ton"</span>).magnitude</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>grid<span class="sc">.</span>name<span class="sc">:16s}</span><span class="ss">  </span><span class="sc">{</span>carbon_tons<span class="sc">:8.1f}</span><span class="ss"> tCO2e  "</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"PUE=</span><span class="sc">{</span>r<span class="sc">.</span>pue<span class="sc">:.2f}</span><span class="ss">  Water=</span><span class="sc">{</span>r<span class="sc">.</span>water_usage_liters<span class="sc">:,.0f}</span><span class="ss"> L"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Quebec (Hydro)         2.7 tCO2e  PUE=1.06  Water=0 L
 US Average            62.0 tCO2e  PUE=1.12  Water=232,243 L
@@ -1992,20 +1998,20 @@ Poland (Coal)        167.2 tCO2e  PUE=1.58  Water=232,243 L</code></pre>
 </section>
 <section id="reliability-of-a-30-day-training-run-on-256-gpus" class="level3">
 <h3 class="anchored" data-anchor-id="reliability-of-a-30-day-training-run-on-256-gpus">Reliability of a 30-day training run on 256 GPUs</h3>
-<div id="0a20c7c1" class="cell" data-execution_count="7">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> ReliabilityModel</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>rel <span class="op">=</span> ReliabilityModel()</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> rel.solve(</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    fleet<span class="op">=</span>mlsysim.Systems.Clusters.Research_256,</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    job_duration_hours<span class="op">=</span><span class="dv">720</span>,       <span class="co"># 30 days</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    checkpoint_time_s<span class="op">=</span><span class="fl">120.0</span>       <span class="co"># 2 minutes per checkpoint</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Fleet MTBF:              </span><span class="sc">{</span>result<span class="sc">.</span>fleet_mtbf<span class="sc">.</span>to(<span class="st">'hour'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"P(failure before done):  </span><span class="sc">{</span>result<span class="sc">.</span>failure_probability<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Optimal ckpt interval:   </span><span class="sc">{</span>result<span class="sc">.</span>optimal_checkpoint_interval<span class="sc">.</span>to(<span class="st">'minute'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Expected failures:       </span><span class="sc">{</span>result<span class="sc">.</span>expected_failures<span class="sc">:.1f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="8100ec8e" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> ReliabilityModel</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>rel <span class="op">=</span> ReliabilityModel()</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> rel.solve(</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    fleet<span class="op">=</span>mlsysim.Systems.Clusters.Research_256,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    job_duration_hours<span class="op">=</span><span class="dv">720</span>,       <span class="co"># 30 days</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    checkpoint_time_s<span class="op">=</span><span class="fl">120.0</span>       <span class="co"># 2 minutes per checkpoint</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Fleet MTBF:              </span><span class="sc">{</span>result<span class="sc">.</span>fleet_mtbf<span class="sc">.</span>to(<span class="st">'hour'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"P(failure before done):  </span><span class="sc">{</span>result<span class="sc">.</span>failure_probability<span class="sc">:.1%}</span><span class="ss">"</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Optimal ckpt interval:   </span><span class="sc">{</span>result<span class="sc">.</span>optimal_checkpoint_interval<span class="sc">.</span>to(<span class="st">'minute'</span>)<span class="sc">:</span><span class="op">~</span><span class="fl">.1</span><span class="er">f</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Expected failures:       </span><span class="sc">{</span>result<span class="sc">.</span>expected_failures<span class="sc">:.1f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Fleet MTBF:              146.5 h
 P(failure before done):  99.3%
@@ -2020,37 +2026,37 @@ Expected failures:       4.9</code></pre>
 <section id="writing-custom-solvers" class="level2">
 <h2 class="anchored" data-anchor-id="writing-custom-solvers">Writing Custom Solvers</h2>
 <p>This <code>ForwardModel</code> compares device specifications by dividing the peak compute rate by thermal design power (TDP). Only positive power ratings support that ratio.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pint</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pydantic <span class="im">import</span> BaseModel, ConfigDict</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.hardware.types <span class="im">import</span> HardwareNode</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> ForwardModel</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PowerEfficiencyResult(BaseModel):</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    model_config <span class="op">=</span> ConfigDict(frozen<span class="op">=</span><span class="va">True</span>, arbitrary_types_allowed<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    device: <span class="bu">str</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    flops_per_watt: pint.Quantity</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PowerEfficiencyModel(ForwardModel):</span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> solve(<span class="va">self</span>, hardware: HardwareNode) <span class="op">-&gt;</span> PowerEfficiencyResult:</span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> hardware.tdp <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> hardware.tdp.m_as(<span class="st">"W"</span>) <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"</span><span class="sc">{</span>hardware<span class="sc">.</span>name<span class="sc">}</span><span class="ss"> needs a positive TDP."</span>)</span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        flops_per_watt <span class="op">=</span> (hardware.compute.peak_flops <span class="op">/</span> hardware.tdp).to(<span class="st">"TFLOPs/s/W"</span>)</span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PowerEfficiencyResult(device<span class="op">=</span>hardware.name, flops_per_watt<span class="op">=</span>flops_per_watt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pint</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pydantic <span class="im">import</span> BaseModel, ConfigDict</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.hardware.types <span class="im">import</span> HardwareNode</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> ForwardModel</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PowerEfficiencyResult(BaseModel):</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    model_config <span class="op">=</span> ConfigDict(frozen<span class="op">=</span><span class="va">True</span>, arbitrary_types_allowed<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    device: <span class="bu">str</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    flops_per_watt: pint.Quantity</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> PowerEfficiencyModel(ForwardModel):</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> solve(<span class="va">self</span>, hardware: HardwareNode) <span class="op">-&gt;</span> PowerEfficiencyResult:</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> hardware.tdp <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> hardware.tdp.m_as(<span class="st">"W"</span>) <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"</span><span class="sc">{</span>hardware<span class="sc">.</span>name<span class="sc">}</span><span class="ss"> needs a positive TDP."</span>)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>        flops_per_watt <span class="op">=</span> (hardware.compute.peak_flops <span class="op">/</span> hardware.tdp).to(<span class="st">"TFLOPs/s/W"</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PowerEfficiencyResult(device<span class="op">=</span>hardware.name, flops_per_watt<span class="op">=</span>flops_per_watt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>See <a href="./solver-guide.html#writing-a-custom-solver">Writing a Custom Solver</a> for the full guide.</p>
 <hr>
 </section>
 <section id="type-safety" class="level2">
 <h2 class="anchored" data-anchor-id="type-safety">Type Safety</h2>
 <p>Times, bandwidths, and compute rates use <code>pint.Quantity</code>. The following example converts two hardware rates and attempts an incompatible conversion.</p>
-<div id="d0b77f73" class="cell" data-execution_count="8">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>hw <span class="op">=</span> mlsysim.Hardware.Cloud.A100</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw.compute.peak_flops.to(<span class="st">"TFLOPs/s"</span>))</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw.memory.bandwidth.to(<span class="st">"TB/s"</span>))</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    hw.memory.bandwidth.to(<span class="st">"second"</span>)</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> err:</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">type</span>(err)<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">: bytes per second can never become seconds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="98b52599" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mlsysim</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>hw <span class="op">=</span> mlsysim.Hardware.Cloud.A100</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw.compute.peak_flops.to(<span class="st">"TFLOPs/s"</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(hw.memory.bandwidth.to(<span class="st">"TB/s"</span>))</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    hw.memory.bandwidth.to(<span class="st">"second"</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> err:</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">type</span>(err)<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">: bytes per second can never become seconds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>312.0 TFLOPs/s
 2.039 TB/s
@@ -2058,16 +2064,16 @@ DimensionalityError: bytes per second can never become seconds</code></pre>
 </div>
 </div>
 <p>Pint catches <em>physical</em>-dimension mismatches (bytes per second can never become seconds). Since 2026-06, compute work also has its <strong>own pint dimension</strong>, so a bare <code>.to("flop/s")</code> on a bandwidth raises <code>DimensionalityError</code> directly, as does adding a FLOP rate to a memory bandwidth:</p>
-<div id="fd8ac8ab" class="cell" data-execution_count="9">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, attempt <span class="kw">in</span> [</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"FLOP rate + bandwidth"</span>, <span class="kw">lambda</span>: hw.compute.peak_flops <span class="op">+</span> hw.memory.bandwidth),</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"bandwidth -&gt; TFLOPs/s"</span>, <span class="kw">lambda</span>: hw.memory.bandwidth.to(<span class="st">"TFLOPs/s"</span>)),</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>]:</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        attempt()</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">: accepted (unexpected)"</span>)</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> err:</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">type</span>(err)<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="540247a3" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, attempt <span class="kw">in</span> [</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"FLOP rate + bandwidth"</span>, <span class="kw">lambda</span>: hw.compute.peak_flops <span class="op">+</span> hw.memory.bandwidth),</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"bandwidth -&gt; TFLOPs/s"</span>, <span class="kw">lambda</span>: hw.memory.bandwidth.to(<span class="st">"TFLOPs/s"</span>)),</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>]:</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        attempt()</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">: accepted (unexpected)"</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> err:</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">type</span>(err)<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>FLOP rate + bandwidth: DimensionalityError
 bandwidth -&gt; TFLOPs/s: DimensionalityError</code></pre>
