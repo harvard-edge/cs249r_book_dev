@@ -4346,7 +4346,7 @@ Related MLSysBook passages (teaching depth not assessed):
 - vol4: Spatial Memory — Belief state (`vol4.estimation.belief`)
 - vol4: Spatial Memory — Belief expiry (`vol4.estimation.expiry`)
 - vol4: Spatial Memory — Belief state (`vol4.estimation.belief`)
-- vol4: Engineering Physical AI — Observational indistinguishability (`vol4.limits.indistinguishability`)
+- vol4: Conclusion — Observational indistinguishability (`vol4.limits.indistinguishability`)
 - vol4: Spatial Memory — Estimator covariance (`vol4.estimation.covariance`)
 
 #### Motion planning &amp; control
