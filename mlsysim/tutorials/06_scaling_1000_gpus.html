@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Sweep from 8 to 1024 GPUs and discover which overhead actually dominates at scale. The answer is not what most engineers expect.">
+<meta name="description" content="Sweep from 8 to 1024 GPUs and compare the time lost to communication with the time lost to checkpoints and failures.">
 
 <title>Scaling to 1000 GPUs – MLSys·im</title>
 <style>
@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-5b059ffabbde805cf01d8d27ea7e8dd5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-2b8c6851b5cc5355a5c60f9efdc6b574.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a5785827ae360dbcae67ac456665aed2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-a4941ed1a3c3eeae98a8e0248ce64856.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-a5785827ae360dbcae67ac456665aed2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -499,6 +499,33 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <!--
+  aria-repair — correct two roles that Quarto writes into its HTML.
+
+  Navbar icons get role="img" without a name, although the link around them
+  already has one. References placed beside their citation keep the role
+  "listitem" but have left the list. Both confuse screen readers.
+-->
+<script>
+(function () {
+  'use strict';
+  function repairRoles() {
+    document.querySelectorAll('.navbar i.bi[role="img"]:not([aria-label])').forEach(function (icon) {
+      icon.removeAttribute('role');
+      icon.setAttribute('aria-hidden', 'true');
+    });
+    document.querySelectorAll('.csl-entry[role="listitem"]').forEach(function (entry) {
+      if (!entry.closest('[role="list"]')) entry.setAttribute('role', 'note');
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', repairRoles);
+  } else {
+    repairRoles();
+  }
+})();
+</script>
+
+<!--
   margin-figure-size — keep margin illustrations proportionate.
 
   Margin figures are authored narrow (about 120 pt wide) and stretched to
@@ -611,11 +638,11 @@ window.Quarto = {
 </script>
 
 <meta property="og:title" content="Scaling to 1000 GPUs – MLSys·im">
-<meta property="og:description" content="Sweep from 8 to 1024 GPUs and discover which overhead actually dominates at scale. The answer is not what most engineers expect.">
+<meta property="og:description" content="Sweep from 8 to 1024 GPUs and compare the time lost to communication with the time lost to checkpoints and failures.">
 <meta property="og:site_name" content="Machine Learning Systems">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="Scaling to 1000 GPUs – MLSys·im">
-<meta name="twitter:description" content="Sweep from 8 to 1024 GPUs and discover which overhead actually dominates at scale. The answer is not what most engineers expect.">
+<meta name="twitter:description" content="Sweep from 8 to 1024 GPUs and compare the time lost to communication with the time lost to checkpoints and failures.">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -836,14 +863,19 @@ window.Quarto = {
  <span class="dropdown-text">Getting Started</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../curriculum-map.html"><i class="bi bi-map" role="img">
+    <a class="dropdown-item" href="../guides/index.html"><i class="bi bi-signpost-split" role="img">
 </i> 
- <span class="dropdown-text">Textbook &amp; Chapter Map</span></a>
+ <span class="dropdown-text">Find Your Task</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../tutorials/index.html"><i class="bi bi-journal-code" role="img">
 </i> 
  <span class="dropdown-text">Tutorials</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../curriculum-map.html"><i class="bi bi-map" role="img">
+</i> 
+ <span class="dropdown-text">Textbook &amp; Chapter Map</span></a>
   </li>  
         <li><hr class="dropdown-divider"></li>
         <li>
@@ -1154,26 +1186,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../guides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Find your task</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../choosing-an-api.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Choosing a Python API</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../curriculum-map.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Textbook &amp; Chapter Map</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../for-students.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">For Students</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../for-instructors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">For Instructors</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1186,19 +1206,101 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Guides</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/size-a-deployment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Size a serving deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/cost-per-token.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Compare cost per token</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/training-layout.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Search a training layout under a deadline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/model-your-own.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Model your own hardware and LLM</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Can I Trust It?</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../accuracy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How accurate is it?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../equation-sources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where the Equations Come From</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../assumptions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Assumptions and limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../understanding-efficiency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Understanding the Efficiency Parameter</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../empirical-calibration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibration and validation scope</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../provenance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Provenance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../whats-changed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What changed</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
             <a href="../tutorials/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Tutorials</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Tutorials">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Tutorials</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Tutorials">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/00_hello_roofline.html" class="sidebar-item-text sidebar-link">
@@ -1227,10 +1329,10 @@ window.Quarto = {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-4-label">Optimization</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Optimization</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/04_starving_the_gpu.html" class="sidebar-item-text sidebar-link">
@@ -1247,10 +1349,10 @@ window.Quarto = {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-5-label">Scale &amp; Cost</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Scale &amp; Cost</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 show">  
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth2 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/distributed.html" class="sidebar-item-text sidebar-link">
@@ -1279,10 +1381,10 @@ window.Quarto = {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-6-label">Analysis</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Analysis</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/09_sensitivity.html" class="sidebar-item-text sidebar-link">
@@ -1317,10 +1419,10 @@ window.Quarto = {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-7-label">Extending MLSys·im</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Extending MLSys·im</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/01_pipeline_callbacks.html" class="sidebar-item-text sidebar-link">
@@ -1338,12 +1440,12 @@ window.Quarto = {
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../tutorial/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-8-label">Self-Paced Tutorial</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false" aria-label="Toggle section: Self-Paced Tutorial">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">Self-Paced Tutorial</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="false" aria-label="Toggle section: Self-Paced Tutorial">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorial/cheatsheet.html" class="sidebar-item-text sidebar-link">
@@ -1363,12 +1465,12 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../zoo/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-9-label">The Zoo</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false" aria-label="Toggle section: The Zoo">
+ <span class="menu-text" id="quarto-sidebar-section-11-label">The Zoo</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-controls="quarto-sidebar-section-11" aria-expanded="false" aria-label="Toggle section: The Zoo">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-11" aria-labelledby="quarto-sidebar-section-11-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../zoo/hardware.html" class="sidebar-item-text sidebar-link">
@@ -1452,18 +1554,18 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../api/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-10-label">API Reference</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="false" aria-label="Toggle section: API Reference">
+ <span class="menu-text" id="quarto-sidebar-section-12-label">API Reference</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-controls="quarto-sidebar-section-12" aria-expanded="false" aria-label="Toggle section: API Reference">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-12" aria-labelledby="quarto-sidebar-section-12-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-controls="quarto-sidebar-section-11" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-11-label">API Guides</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-controls="quarto-sidebar-section-13" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-13-label">API Guides</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-11" aria-labelledby="quarto-sidebar-section-11-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-13" aria-labelledby="quarto-sidebar-section-13-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../solver-guide.html" class="sidebar-item-text sidebar-link">
@@ -1499,12 +1601,12 @@ window.Quarto = {
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../api/scenario-domains.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-12-label">Calculation Scenarios</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-controls="quarto-sidebar-section-12" aria-expanded="false" aria-label="Toggle section: Calculation Scenarios">
+ <span class="menu-text" id="quarto-sidebar-section-14-label">Calculation Scenarios</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-controls="quarto-sidebar-section-14" aria-expanded="false" aria-label="Toggle section: Calculation Scenarios">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-12" aria-labelledby="quarto-sidebar-section-12-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-14" aria-labelledby="quarto-sidebar-section-14-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../api/scenario-domains.html" class="sidebar-item-text sidebar-link">
@@ -1521,10 +1623,10 @@ window.Quarto = {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-controls="quarto-sidebar-section-13" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-13-label">Physics formulas</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-controls="quarto-sidebar-section-15" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-15-label">Physics formulas</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-13" aria-labelledby="quarto-sidebar-section-13-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-15" aria-labelledby="quarto-sidebar-section-15-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../api/physics.performance.html" class="sidebar-item-text sidebar-link">
@@ -1663,10 +1765,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-controls="quarto-sidebar-section-14" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-14-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" aria-controls="quarto-sidebar-section-16" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-16-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-14" aria-labelledby="quarto-sidebar-section-14-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-16" aria-labelledby="quarto-sidebar-section-16-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../philosophy.html" class="sidebar-item-text sidebar-link">
@@ -1693,24 +1795,6 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../accuracy.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Accuracy &amp; Validation</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../understanding-efficiency.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Understanding the Efficiency Parameter</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../empirical-calibration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Calibration and validation scope</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="../api-stability.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">API stability</span></a>
   </div>
@@ -1725,10 +1809,36 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-controls="quarto-sidebar-section-15" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-15-label">Contribute</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" aria-controls="quarto-sidebar-section-17" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-17-label">With the Textbook</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-15" aria-labelledby="quarto-sidebar-section-15-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-17" aria-labelledby="quarto-sidebar-section-17-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../curriculum-map.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter Map</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../for-students.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">For Students</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../for-instructors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">For Instructors</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" aria-controls="quarto-sidebar-section-18" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-18-label">Contribute</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-18" aria-labelledby="quarto-sidebar-section-18-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../code-walkthrough.html" class="sidebar-item-text sidebar-link">
@@ -1745,12 +1855,6 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../extending-the-engine.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Extending the Engine</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../provenance.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Provenance</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1776,7 +1880,7 @@ window.Quarto = {
   <li><a href="#single-node-baseline" id="toc-single-node-baseline" class="nav-link" data-scroll-target="#single-node-baseline">2. Single-Node Baseline</a></li>
   <li><a href="#scale-sweep-8-to-1024-gpus" id="toc-scale-sweep-8-to-1024-gpus" class="nav-link" data-scroll-target="#scale-sweep-8-to-1024-gpus">3. Scale Sweep: 8 to 1024 GPUs</a></li>
   <li><a href="#the-reliability-reveal" id="toc-the-reliability-reveal" class="nav-link" data-scroll-target="#the-reliability-reveal">4. The Reliability Reveal</a></li>
-  <li><a href="#the-hidden-cost-communication-vs.-checkpoints" id="toc-the-hidden-cost-communication-vs.-checkpoints" class="nav-link" data-scroll-target="#the-hidden-cost-communication-vs.-checkpoints">5. The Hidden Cost: Communication vs.&nbsp;Checkpoints</a></li>
+  <li><a href="#communication-and-checkpoint-losses-compared" id="toc-communication-and-checkpoint-losses-compared" class="nav-link" data-scroll-target="#communication-and-checkpoint-losses-compared">5. Communication and Checkpoint Losses Compared</a></li>
   <li><a href="#the-checkpoint-size-problem" id="toc-the-checkpoint-size-problem" class="nav-link" data-scroll-target="#the-checkpoint-size-problem">6. The Checkpoint Size Problem</a></li>
   <li><a href="#where-this-clicks-in-the-textbook" id="toc-where-this-clicks-in-the-textbook" class="nav-link" data-scroll-target="#where-this-clicks-in-the-textbook">Where This Clicks in the Textbook</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next Steps</a></li>
@@ -1799,7 +1903,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Sweep from 8 to 1024 GPUs and discover which overhead actually dominates at scale. The answer is not what most engineers expect.
+    Sweep from 8 to 1024 GPUs and compare the time lost to communication with the time lost to checkpoints and failures.
   </div>
 </div>
 
@@ -1870,7 +1974,7 @@ window.Quarto = {
 </section>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">1. Setup</h2>
-<div id="2d193ae1" class="cell" data-execution_count="2">
+<div id="55d0dc19" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim <span class="im">import</span> Models, Systems</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> DistributedModel</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.systems.types <span class="im">import</span> Fleet</span>
@@ -1884,7 +1988,7 @@ window.Quarto = {
 <section id="single-node-baseline" class="level2">
 <h2 class="anchored" data-anchor-id="single-node-baseline">2. Single-Node Baseline</h2>
 <p>The simplest case is 8 GPUs in a single DGX H100 node (450 GB/s intra-node NVLink per direction), with no cross-node data-parallel traffic. We recompute activations during the backward pass to reduce the memory needed for training. Check that the per-GPU footprint fits before interpreting the timing estimates.</p>
-<div id="efef341f" class="cell" data-execution_count="3">
+<div id="0e004e57" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Single DGX H100 node: 8 GPUs, NVLink interconnect</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>single_node <span class="op">=</span> Fleet(</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">"Single Node"</span>,</span>
@@ -1926,7 +2030,7 @@ Scaling efficiency:  72.6%</code></pre>
 <section id="scale-sweep-8-to-1024-gpus" class="level2">
 <h2 class="anchored" data-anchor-id="scale-sweep-8-to-1024-gpus">3. Scale Sweep: 8 to 1024 GPUs</h2>
 <p>The sweep below covers cluster sizes from 8 to 1024 GPUs. At each scale, it estimates communication overhead (intra-node TP AllReduce plus inter-node DP AllReduce) and scaling efficiency.</p>
-<div id="248f9e3d" class="cell" data-execution_count="4">
+<div id="fb808186" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>gpu_counts <span class="op">=</span> [<span class="dv">8</span>, <span class="dv">32</span>, <span class="dv">64</span>, <span class="dv">128</span>, <span class="dv">256</span>, <span class="dv">512</span>, <span class="dv">1024</span>]</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
@@ -1975,7 +2079,7 @@ Scaling efficiency:  72.6%</code></pre>
 <section id="the-reliability-reveal" class="level2">
 <h2 class="anchored" data-anchor-id="the-reliability-reveal">4. The Reliability Reveal</h2>
 <p>A separate question is how often a 64-GPU, 512-GPU, or 1024-GPU cluster experiences a hardware failure. The <code>ReliabilityModel</code> computes cluster-level MTBF, expected failures, optimal checkpoint intervals, and steady-state goodput.</p>
-<div id="b608c557" class="cell" data-execution_count="5">
+<div id="05c31adc" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> ReliabilityModel, CheckpointModel</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>rel_solver <span class="op">=</span> ReliabilityModel()</span>
@@ -1995,7 +2099,7 @@ Scaling efficiency:  72.6%</code></pre>
 <span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        count<span class="op">=</span>n_nodes,</span>
 <span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>        fabric<span class="op">=</span>Systems.Fabrics.InfiniBand_NDR</span>
 <span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 30-day training run, using CheckpointModel's synchronous write time (~141 s)</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 30-day training run, using CheckpointModel's synchronous write time</span></span>
 <span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> rel_solver.solve(fleet<span class="op">=</span>fleet, job_duration_hours<span class="op">=</span><span class="dv">30</span><span class="op">*</span><span class="dv">24</span>, checkpoint_time_s<span class="op">=</span>ckpt_write_s)</span>
 <span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    rel_results[n_gpus] <span class="op">=</span> r</span>
 <span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    mtbf_h <span class="op">=</span> r.fleet_mtbf.to(<span class="st">"hour"</span>).magnitude</span>
@@ -2023,10 +2127,10 @@ Scaling efficiency:  72.6%</code></pre>
 <p>At 64 GPUs, the cluster MTBF is 585.9 h (1.2 expected failures over 30 days, 2.3 h optimal checkpoint interval, 99.6% steady-state goodput). At 512 GPUs, the cluster MTBF drops to 73.2 h (9.8 failures over 30 days, 0.8 h optimal checkpoint interval, 98.8% goodput). At 1024 GPUs, MTBF reaches 36.6 h, with 19.7 expected failures in 30 days, an optimal checkpoint interval of 0.6 h, and 98.2% steady-state goodput. Every checkpoint pauses training, and every failure rolls back to the last checkpoint, discarding all work in between.</p>
 <hr>
 </section>
-<section id="the-hidden-cost-communication-vs.-checkpoints" class="level2">
-<h2 class="anchored" data-anchor-id="the-hidden-cost-communication-vs.-checkpoints">5. The Hidden Cost: Communication vs.&nbsp;Checkpoints</h2>
+<section id="communication-and-checkpoint-losses-compared" class="level2">
+<h2 class="anchored" data-anchor-id="communication-and-checkpoint-losses-compared">5. Communication and Checkpoint Losses Compared</h2>
 <p>The comparison below tracks how total time lost over a 30-day (720-hour) training run evolves across cluster sizes for both unoverlapped communication overhead and synchronous checkpoint plus rollback overhead.</p>
-<div id="d0d3dda1" class="cell" data-execution_count="6">
+<div id="3a9bd29e" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> CheckpointModel</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>ckpt_solver <span class="op">=</span> CheckpointModel()</span>
@@ -2090,7 +2194,7 @@ Scaling efficiency:  72.6%</code></pre>
 <section id="the-checkpoint-size-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-checkpoint-size-problem">6. The Checkpoint Size Problem</h2>
 <p>Checkpoint overhead is costly because modern models produce large checkpoint files. The cell below computes the checkpoint size for Llama-3.1-8B with the Adam optimizer:</p>
-<div id="6009e50f" class="cell" data-execution_count="7">
+<div id="293f1a0a" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ckpt_result <span class="op">=</span> ckpt_solver.solve(</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    model<span class="op">=</span>model,</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    hardware<span class="op">=</span>Systems.Nodes.DGX_H100.accelerator,</span>
@@ -2706,7 +2810,7 @@ Storage bottleneck:  False</code></pre>
   Mirrors tinytorch/guide/assets/scripts/sidebar-subtitle.html so the two
   companion sites read the same way.
 
-  TEMPLATE (config/sidebar-brand.html.in): scripts/build_api.py stamps 0.3.3 from
+  TEMPLATE (config/sidebar-brand.html.in): scripts/build_api.py stamps 0.4.0 from
   mlsysim.__version__ into config/sidebar-brand.html on every render.
   Edit this file, not the generated one.
 -->
@@ -2731,7 +2835,7 @@ document.addEventListener('DOMContentLoaded', function () {
   chip.rel = 'noopener';
   chip.innerHTML = '<span class="mlsysim-version-dot"></span>' +
     '<span class="mlsysim-chip-label">MLSys·im&nbsp;</span>' +
-    '<span class="mlsysim-version-tag">v0.3.3</span>';
+    '<span class="mlsysim-version-tag">v0.4.0</span>';
   wrap.appendChild(chip);
   tagline.parentNode.insertBefore(wrap, tagline.nextSibling);
 

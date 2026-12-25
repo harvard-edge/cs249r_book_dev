@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Discover that the data pipeline, not the GPU, is often the binding constraint in training. Use DataModel and TransformationModel to find the crossover where CPU preprocessing stalls the accelerator.">
+<meta name="description" content="Discover that the data pipeline, not the GPU, is often the binding constraint in training. Use DataModel and TransformationModel to compare the CPU’s preparation time with the accelerator’s training step.">
 
 <title>Starving the GPU – MLSys·im</title>
 <style>
@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-5b059ffabbde805cf01d8d27ea7e8dd5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-2b8c6851b5cc5355a5c60f9efdc6b574.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-26ef36ac48e7139e2e7e2c5b73c11d44.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-a5785827ae360dbcae67ac456665aed2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-a4941ed1a3c3eeae98a8e0248ce64856.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-a5785827ae360dbcae67ac456665aed2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -499,6 +499,33 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <!--
+  aria-repair — correct two roles that Quarto writes into its HTML.
+
+  Navbar icons get role="img" without a name, although the link around them
+  already has one. References placed beside their citation keep the role
+  "listitem" but have left the list. Both confuse screen readers.
+-->
+<script>
+(function () {
+  'use strict';
+  function repairRoles() {
+    document.querySelectorAll('.navbar i.bi[role="img"]:not([aria-label])').forEach(function (icon) {
+      icon.removeAttribute('role');
+      icon.setAttribute('aria-hidden', 'true');
+    });
+    document.querySelectorAll('.csl-entry[role="listitem"]').forEach(function (entry) {
+      if (!entry.closest('[role="list"]')) entry.setAttribute('role', 'note');
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', repairRoles);
+  } else {
+    repairRoles();
+  }
+})();
+</script>
+
+<!--
   margin-figure-size — keep margin illustrations proportionate.
 
   Margin figures are authored narrow (about 120 pt wide) and stretched to
@@ -582,11 +609,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 <meta property="og:title" content="Starving the GPU – MLSys·im">
-<meta property="og:description" content="Discover that the data pipeline, not the GPU, is often the binding constraint in training. Use DataModel and TransformationModel to find the crossover where CPU preprocessing stalls the accelerator.">
+<meta property="og:description" content="Discover that the data pipeline, not the GPU, is often the binding constraint in training. Use DataModel and TransformationModel to compare the CPU’s preparation time with the accelerator’s training step.">
 <meta property="og:site_name" content="Machine Learning Systems">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="Starving the GPU – MLSys·im">
-<meta name="twitter:description" content="Discover that the data pipeline, not the GPU, is often the binding constraint in training. Use DataModel and TransformationModel to find the crossover where CPU preprocessing stalls the accelerator.">
+<meta name="twitter:description" content="Discover that the data pipeline, not the GPU, is often the binding constraint in training. Use DataModel and TransformationModel to compare the CPU’s preparation time with the accelerator’s training step.">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -807,14 +834,19 @@ document.addEventListener('DOMContentLoaded', function () {
  <span class="dropdown-text">Getting Started</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../curriculum-map.html"><i class="bi bi-map" role="img">
+    <a class="dropdown-item" href="../guides/index.html"><i class="bi bi-signpost-split" role="img">
 </i> 
- <span class="dropdown-text">Textbook &amp; Chapter Map</span></a>
+ <span class="dropdown-text">Find Your Task</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../tutorials/index.html"><i class="bi bi-journal-code" role="img">
 </i> 
  <span class="dropdown-text">Tutorials</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../curriculum-map.html"><i class="bi bi-map" role="img">
+</i> 
+ <span class="dropdown-text">Textbook &amp; Chapter Map</span></a>
   </li>  
         <li><hr class="dropdown-divider"></li>
         <li>
@@ -1125,26 +1157,14 @@ document.addEventListener('DOMContentLoaded', function () {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../guides/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Find your task</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../choosing-an-api.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Choosing a Python API</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../curriculum-map.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Textbook &amp; Chapter Map</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../for-students.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">For Students</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../for-instructors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">For Instructors</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1157,19 +1177,101 @@ document.addEventListener('DOMContentLoaded', function () {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Guides</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/size-a-deployment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Size a serving deployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/cost-per-token.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Compare cost per token</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/training-layout.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Search a training layout under a deadline</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/model-your-own.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Model your own hardware and LLM</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Can I Trust It?</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../accuracy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How accurate is it?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../equation-sources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where the Equations Come From</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../assumptions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Assumptions and limits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../understanding-efficiency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Understanding the Efficiency Parameter</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../empirical-calibration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Calibration and validation scope</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../provenance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Provenance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../whats-changed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What changed</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
             <a href="../tutorials/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Tutorials</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Tutorials">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Tutorials</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Tutorials">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Foundations</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/00_hello_roofline.html" class="sidebar-item-text sidebar-link">
@@ -1198,10 +1300,10 @@ document.addEventListener('DOMContentLoaded', function () {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-4-label">Optimization</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Optimization</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth2 show">  
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth2 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/04_starving_the_gpu.html" class="sidebar-item-text sidebar-link active">
@@ -1218,10 +1320,10 @@ document.addEventListener('DOMContentLoaded', function () {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-5-label">Scale &amp; Cost</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Scale &amp; Cost</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/distributed.html" class="sidebar-item-text sidebar-link">
@@ -1250,10 +1352,10 @@ document.addEventListener('DOMContentLoaded', function () {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-6-label">Analysis</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Analysis</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/09_sensitivity.html" class="sidebar-item-text sidebar-link">
@@ -1288,10 +1390,10 @@ document.addEventListener('DOMContentLoaded', function () {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-7-label">Extending MLSys·im</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Extending MLSys·im</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorials/01_pipeline_callbacks.html" class="sidebar-item-text sidebar-link">
@@ -1309,12 +1411,12 @@ document.addEventListener('DOMContentLoaded', function () {
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../tutorial/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-8-label">Self-Paced Tutorial</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false" aria-label="Toggle section: Self-Paced Tutorial">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">Self-Paced Tutorial</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="false" aria-label="Toggle section: Self-Paced Tutorial">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../tutorial/cheatsheet.html" class="sidebar-item-text sidebar-link">
@@ -1334,12 +1436,12 @@ document.addEventListener('DOMContentLoaded', function () {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../zoo/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-9-label">The Zoo</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false" aria-label="Toggle section: The Zoo">
+ <span class="menu-text" id="quarto-sidebar-section-11-label">The Zoo</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-controls="quarto-sidebar-section-11" aria-expanded="false" aria-label="Toggle section: The Zoo">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-11" aria-labelledby="quarto-sidebar-section-11-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../zoo/hardware.html" class="sidebar-item-text sidebar-link">
@@ -1423,18 +1525,18 @@ document.addEventListener('DOMContentLoaded', function () {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../api/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-10-label">API Reference</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="false" aria-label="Toggle section: API Reference">
+ <span class="menu-text" id="quarto-sidebar-section-12-label">API Reference</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-controls="quarto-sidebar-section-12" aria-expanded="false" aria-label="Toggle section: API Reference">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-12" aria-labelledby="quarto-sidebar-section-12-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-controls="quarto-sidebar-section-11" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-11-label">API Guides</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-controls="quarto-sidebar-section-13" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-13-label">API Guides</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-11" aria-labelledby="quarto-sidebar-section-11-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-13" aria-labelledby="quarto-sidebar-section-13-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../solver-guide.html" class="sidebar-item-text sidebar-link">
@@ -1470,12 +1572,12 @@ document.addEventListener('DOMContentLoaded', function () {
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../api/scenario-domains.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-12-label">Calculation Scenarios</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-controls="quarto-sidebar-section-12" aria-expanded="false" aria-label="Toggle section: Calculation Scenarios">
+ <span class="menu-text" id="quarto-sidebar-section-14-label">Calculation Scenarios</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-controls="quarto-sidebar-section-14" aria-expanded="false" aria-label="Toggle section: Calculation Scenarios">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-12" aria-labelledby="quarto-sidebar-section-12-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-14" aria-labelledby="quarto-sidebar-section-14-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../api/scenario-domains.html" class="sidebar-item-text sidebar-link">
@@ -1492,10 +1594,10 @@ document.addEventListener('DOMContentLoaded', function () {
   </li>
           <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-controls="quarto-sidebar-section-13" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-13-label">Physics formulas</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-controls="quarto-sidebar-section-15" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-15-label">Physics formulas</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-13" aria-labelledby="quarto-sidebar-section-13-label" class="collapse list-unstyled sidebar-section depth2 ">  
+      <ul id="quarto-sidebar-section-15" aria-labelledby="quarto-sidebar-section-15-label" class="collapse list-unstyled sidebar-section depth2 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../api/physics.performance.html" class="sidebar-item-text sidebar-link">
@@ -1634,10 +1736,10 @@ document.addEventListener('DOMContentLoaded', function () {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-controls="quarto-sidebar-section-14" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-14-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" aria-controls="quarto-sidebar-section-16" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-16-label">Concepts</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-14" aria-labelledby="quarto-sidebar-section-14-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-16" aria-labelledby="quarto-sidebar-section-16-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../philosophy.html" class="sidebar-item-text sidebar-link">
@@ -1664,24 +1766,6 @@ document.addEventListener('DOMContentLoaded', function () {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../accuracy.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Accuracy &amp; Validation</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../understanding-efficiency.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Understanding the Efficiency Parameter</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../empirical-calibration.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Calibration and validation scope</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="../api-stability.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">API stability</span></a>
   </div>
@@ -1696,10 +1780,36 @@ document.addEventListener('DOMContentLoaded', function () {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-controls="quarto-sidebar-section-15" aria-expanded="false">
- <span class="menu-text" id="quarto-sidebar-section-15-label">Contribute</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" aria-controls="quarto-sidebar-section-17" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-17-label">With the Textbook</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-15" aria-labelledby="quarto-sidebar-section-15-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-17" aria-labelledby="quarto-sidebar-section-17-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../curriculum-map.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Chapter Map</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../for-students.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">For Students</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../for-instructors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">For Instructors</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" aria-controls="quarto-sidebar-section-18" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-18-label">Contribute</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-18" aria-labelledby="quarto-sidebar-section-18-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../code-walkthrough.html" class="sidebar-item-text sidebar-link">
@@ -1716,12 +1826,6 @@ document.addEventListener('DOMContentLoaded', function () {
   <div class="sidebar-item-container"> 
   <a href="../extending-the-engine.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Extending the Engine</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../provenance.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Provenance</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1747,7 +1851,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <li><a href="#gpu-compute-time-the-apparent-ceiling" id="toc-gpu-compute-time-the-apparent-ceiling" class="nav-link" data-scroll-target="#gpu-compute-time-the-apparent-ceiling">2. GPU Compute Time: The Apparent Ceiling</a></li>
   <li><a href="#storage-io-check-disk-supply-vs.-demand" id="toc-storage-io-check-disk-supply-vs.-demand" class="nav-link" data-scroll-target="#storage-io-check-disk-supply-vs.-demand">3. Storage I/O Check: Disk Supply vs.&nbsp;Demand</a></li>
   <li><a href="#the-reveal-cpu-preprocessing-is-the-wall" id="toc-the-reveal-cpu-preprocessing-is-the-wall" class="nav-link" data-scroll-target="#the-reveal-cpu-preprocessing-is-the-wall">4. The Reveal: CPU Preprocessing Is the Wall</a></li>
-  <li><a href="#batch-size-sweep-watching-utilization-collapse" id="toc-batch-size-sweep-watching-utilization-collapse" class="nav-link" data-scroll-target="#batch-size-sweep-watching-utilization-collapse">5. Batch Size Sweep: Watching Utilization Collapse</a></li>
+  <li><a href="#a-larger-batch-does-not-help" id="toc-a-larger-batch-does-not-help" class="nav-link" data-scroll-target="#a-larger-batch-does-not-help">5. A Larger Batch Does Not Help</a></li>
   <li><a href="#the-fix-adding-cpu-workers" id="toc-the-fix-adding-cpu-workers" class="nav-link" data-scroll-target="#the-fix-adding-cpu-workers">6. The Fix: Adding CPU Workers</a></li>
   <li><a href="#where-this-clicks-in-the-textbook" id="toc-where-this-clicks-in-the-textbook" class="nav-link" data-scroll-target="#where-this-clicks-in-the-textbook">Where This Clicks in the Textbook</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next Steps</a></li>
@@ -1770,7 +1874,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div>
   <div class="description">
-    Discover that the data pipeline, not the GPU, is often the binding constraint in training. Use DataModel and TransformationModel to find the crossover where CPU preprocessing stalls the accelerator.
+    Discover that the data pipeline, not the GPU, is often the binding constraint in training. Use DataModel and TransformationModel to compare the CPU’s preparation time with the accelerator’s training step.
   </div>
 </div>
 
@@ -1789,8 +1893,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <section id="the-question" class="level2">
 <h2 class="anchored" data-anchor-id="the-question">The Question</h2>
-<p>An engineer launches ResNet-50 training on an NVIDIA A100 at batch size 256 and watches <code>nvidia-smi</code>. Active GPU duty cycle reads <strong>21.0%</strong>, far below full saturation. The model is compute-bound. The hardware is top-tier. <strong>Why is the GPU sitting idle 79.0% of the time?</strong></p>
-<p>The answer is almost never the model or the GPU. It is the invisible pipeline upstream: JPEG decoding, random cropping, color jitter, and normalization, all running on the CPU. When the CPU cannot prepare batches fast enough, the GPU starves.</p>
+<p>An engineer launches ResNet-50 training on an NVIDIA A100 at batch size 256 and watches <code>nvidia-smi</code>. GPU utilization reads <strong>47.3%</strong>, far below full saturation. The model is compute-bound. The hardware is top-tier. <strong>Why is the GPU sitting idle 52.7% of the time?</strong></p>
+<p>Look upstream. JPEG decoding, random cropping, color jitter, and normalization all run on the CPU. When the CPU cannot prepare batches as fast as the GPU trains on them, the GPU waits.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1817,7 +1921,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <ul>
 <li><strong>Measure</strong> the GPU’s step time in isolation using <code>SingleNodeModel</code></li>
 <li><strong>Calculate</strong> the data pipeline’s throughput using <code>DataModel</code> and <code>TransformationModel</code></li>
-<li><strong>Identify</strong> the batch size crossover where the CPU becomes the binding constraint</li>
+<li><strong>Explain</strong> why a larger batch does not remove a CPU bottleneck</li>
 <li><strong>Predict</strong> how many CPU workers are needed to eliminate the data bottleneck</li>
 </ul>
 </div>
@@ -1832,13 +1936,13 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Every training step has three sequential stages. The slowest one, not the GPU alone, determines actual throughput:</p>
+<p>Each batch passes through three stages. A data loader works ahead, so the stages overlap and the slowest one sets the throughput:</p>
 <ol type="1">
 <li><strong>Storage I/O</strong> (Wall 8): Read raw data from disk into CPU memory</li>
 <li><strong>CPU Preprocessing</strong> (Wall 9): Decode, resize, augment, normalize</li>
 <li><strong>Accelerator Compute</strong> (Wall 1): Forward pass, backward pass, weight update</li>
 </ol>
-<p>The GPU cannot start until stages 1 and 2 finish. If either is slower than the GPU, the accelerator duty cycle drops below 100%. This is the data pipeline bottleneck.</p>
+<p>If stage 1 or stage 2 takes longer than stage 3, the GPU finishes a batch before the next one is ready, and its utilization drops below 100%.</p>
 </div>
 </div>
 <hr>
@@ -1852,9 +1956,9 @@ document.addEventListener('DOMContentLoaded', function () {
 </section>
 <section id="gpu-compute-time-the-apparent-ceiling" class="level2">
 <h2 class="anchored" data-anchor-id="gpu-compute-time-the-apparent-ceiling">2. GPU Compute Time: The Apparent Ceiling</h2>
-<p>This tutorial switches from LLM serving (Tutorials 2–3) to <strong>CNN training</strong> because the data pipeline bottleneck is most visible there. LLM training on tokenized text has a tiny data footprint (~8 MB/s, as <a href="../tutorials/12_full_stack_audit.html">Tutorial 12</a> shows). Image training with JPEG decoding, resizing, and augmentation can demand 10–100× more CPU work per sample, and that is where the GPU starves.</p>
-<p>First, establish how fast the NVIDIA A100 processes a ResNet-50 forward pass at batch 256 in isolation (note: a full forward + backward training step takes ~3× longer on the GPU, yet is still far faster than CPU JPEG decoding), with no data loading and no preprocessing, only compute:</p>
-<div id="c214f0b5" class="cell" data-execution_count="2">
+<p>This tutorial switches from LLM serving (Tutorials 2–3) to <strong>CNN training</strong> because the data pipeline bottleneck is most visible there. LLM training on tokenized text needs a data rate of a few megabytes per second, as the <a href="../tutorials/12_full_stack_audit.html">full-stack audit</a> shows. Image training must also decode, resize, and augment every JPEG.</p>
+<p>First, establish how fast the NVIDIA A100 trains ResNet-50 at batch 256 when data is always ready. A training step runs the forward pass and a backward pass of about twice its cost:</p>
+<div id="25613119" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> SingleNodeModel</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.core.units <span class="im">import</span> Q_</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.show <span class="im">import</span> table, info</span>
@@ -1863,8 +1967,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>hardware <span class="op">=</span> mlsysim.Hardware.Cloud.A100</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>solver <span class="op">=</span> SingleNodeModel()</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Baseline: ResNet-50 on A100, batch 256, FP16</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> solver.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hardware, batch_size<span class="op">=</span><span class="dv">256</span>, precision<span class="op">=</span><span class="st">"fp16"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># One training step: ResNet-50 on A100, batch 256, FP16</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> solver.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hardware, batch_size<span class="op">=</span><span class="dv">256</span>, precision<span class="op">=</span><span class="st">"fp16"</span>, is_training<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>info(<span class="st">"GPU Compute Baseline"</span>,</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>     Model<span class="op">=</span>model.name,</span>
@@ -1878,76 +1982,78 @@ document.addEventListener('DOMContentLoaded', function () {
 Model:         ResNet-50
 Hardware:      NVIDIA A100
 Batch size:    256
-Step latency:  13.47 ms
-Throughput:    19003 img/s
+Step latency:  40.38 ms
+Throughput:    6339 img/s
 Bottleneck:    Compute</code></pre>
 </div>
 </div>
-<p>The GPU finishes this 256-image batch in <strong>13.47 ms</strong>, setting an accelerator compute ceiling of <strong>19,003 img/s</strong>. The next step checks whether the data pipeline can keep up.</p>
+<p>The GPU finishes this 256-image batch in <strong>40.38 ms</strong>, setting an accelerator compute ceiling of <strong>6,339 img/s</strong>. The next step checks whether the data pipeline can keep up.</p>
 <hr>
 </section>
 <section id="storage-io-check-disk-supply-vs.-demand" class="level2">
 <h2 class="anchored" data-anchor-id="storage-io-check-disk-supply-vs.-demand">3. Storage I/O Check: Disk Supply vs.&nbsp;Demand</h2>
-<p>ImageNet images average 500 KB each (JPEG compressed). At batch 256 (128 MB per step over 13.47 ms), the GPU demands 9.50 GB/s of raw image data, and the storage subsystem must supply it:</p>
-<div id="07d22796" class="cell" data-execution_count="3">
+<p>ImageNet images average 115 KB each (JPEG compressed). At batch 256 (30 MB per step over 40.38 ms), the GPU demands 0.73 GB/s of raw image data, and the storage subsystem must supply it:</p>
+<div id="f249b17d" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> DataModel</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>sample_size <span class="op">=</span> Q_(<span class="st">"500 KB"</span>)  <span class="co"># Average ImageNet JPEG</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>batch_size <span class="op">=</span> <span class="dv">256</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Data demand = batch_size x sample_size / step_time</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>step_time_s <span class="op">=</span> profile.latency.to(<span class="st">"s"</span>).magnitude</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>data_per_step <span class="op">=</span> (batch_size <span class="op">*</span> sample_size.to(<span class="st">"GB"</span>)).magnitude</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>demand_rate <span class="op">=</span> Q_(data_per_step <span class="op">/</span> step_time_s, <span class="st">"GB/s"</span>)</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>data_solver <span class="op">=</span> DataModel()</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>data_result <span class="op">=</span> data_solver.solve(workload_data_rate<span class="op">=</span>demand_rate, hardware<span class="op">=</span>hardware)</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>info(<span class="st">"Storage I/O Check"</span>,</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>     Data_demand<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>demand_rate<span class="sc">:.3f}</span><span class="ss">"</span>,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>     Storage_supply<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>data_result<span class="sc">.</span>supply_bw<span class="sc">:.2f}</span><span class="ss">"</span>,</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>     Utilization<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>data_result<span class="sc">.</span>utilization<span class="sc">:.1%}</span><span class="ss">"</span>,</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>     Is_stalled<span class="op">=</span>data_result.is_stalled)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The ImageNet training archive divided by its number of images</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>sample_size <span class="op">=</span> mlsysim.Datasets.ImageNet.mean_compressed_image_size.to(<span class="st">"KB"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>batch_size <span class="op">=</span> <span class="dv">256</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Data demand = batch_size x sample_size / step_time</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>step_time_s <span class="op">=</span> profile.latency.to(<span class="st">"s"</span>).magnitude</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>data_per_step <span class="op">=</span> (batch_size <span class="op">*</span> sample_size.to(<span class="st">"GB"</span>)).magnitude</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>demand_rate <span class="op">=</span> Q_(data_per_step <span class="op">/</span> step_time_s, <span class="st">"GB/s"</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>data_solver <span class="op">=</span> DataModel()</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>data_result <span class="op">=</span> data_solver.solve(workload_data_rate<span class="op">=</span>demand_rate, hardware<span class="op">=</span>hardware)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>info(<span class="st">"Storage I/O Check"</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>     Data_demand<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>demand_rate<span class="sc">:.3f}</span><span class="ss">"</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>     Storage_supply<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>data_result<span class="sc">.</span>supply_bw<span class="sc">:.2f}</span><span class="ss">"</span>,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>     Utilization<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>data_result<span class="sc">.</span>utilization<span class="sc">:.1%}</span><span class="ss">"</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>     Is_stalled<span class="op">=</span>data_result.is_stalled)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>── Storage I/O Check ───────────────────────
-Data demand:     9.502 GB / second
+Data demand:     0.732 GB / second
 Storage supply:  32.00 GB / second
-Utilization:     29.7%
+Utilization:     2.3%
 Is stalled:      False</code></pre>
 </div>
 </div>
-<p>Storage I/O is not the problem: the 9.50 GB/s demand consumes 29.7% of the 32.0 GB/s storage supply. The bottleneck is not reading the bytes. It is <em>transforming</em> them.</p>
+<p>Storage I/O is not the problem: the 0.73 GB/s demand consumes 2.3% of the 32.0 GB/s storage supply. The bottleneck is not reading the bytes. It is <em>transforming</em> them.</p>
 <hr>
 </section>
 <section id="the-reveal-cpu-preprocessing-is-the-wall" class="level2">
 <h2 class="anchored" data-anchor-id="the-reveal-cpu-preprocessing-is-the-wall">4. The Reveal: CPU Preprocessing Is the Wall</h2>
-<p>Even with fast storage, the CPU must decode JPEGs, apply random crops, color jitter, and normalization. A typical CPU worker processes ImageNet images at 250 MB/s. With 8 workers, total CPU ingestion throughput is 2 GB/s (4,000 img/s at 500 KB per image):</p>
-<div id="98a24174" class="cell" data-execution_count="4">
+<p>Even with fast storage, the CPU must decode JPEGs, apply random crops, color jitter, and normalization. This tutorial assumes that one CPU worker prepares 375 images per second. Real rates depend on the processor, the image size, and the augmentations, so measure your own loader. With 8 workers the CPU supplies 3,000 img/s:</p>
+<div id="faaf77d6" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> TransformationModel</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>transform_solver <span class="op">=</span> TransformationModel()</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>cpu_throughput <span class="op">=</span> Q_(<span class="st">"2 GB/s"</span>)  <span class="co"># 8 workers x 250 MB/s each</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> transform_solver.solve(</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    batch_size<span class="op">=</span><span class="dv">256</span>,</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    sample_size_bytes<span class="op">=</span>sample_size,</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    cpu_throughput<span class="op">=</span>cpu_throughput,</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    accelerator_step_time<span class="op">=</span>profile.latency</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>info(<span class="st">"CPU vs GPU Pipeline"</span>,</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>     CPU_transform_time<span class="op">=</span>t.transform_time,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>     GPU_step_time<span class="op">=</span>t.accelerator_step_time,</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>     CPU_is_bottleneck<span class="op">=</span>t.is_bottleneck,</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>     GPU_utilization<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>t<span class="sc">.</span>accelerator_utilization<span class="sc">:.1%}</span><span class="ss">"</span>,</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>     Slowdown_factor<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>t<span class="sc">.</span>slowdown_factor<span class="sc">:.2f}</span><span class="ss">x"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>images_per_worker <span class="op">=</span> <span class="dv">375</span>  <span class="co"># assumed: images one CPU worker decodes and augments per second</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>cpu_throughput <span class="op">=</span> <span class="dv">8</span> <span class="op">*</span> images_per_worker <span class="op">*</span> sample_size <span class="op">/</span> Q_(<span class="st">"1 s"</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> transform_solver.solve(</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    batch_size<span class="op">=</span><span class="dv">256</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    sample_size_bytes<span class="op">=</span>sample_size,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    cpu_throughput<span class="op">=</span>cpu_throughput,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    accelerator_step_time<span class="op">=</span>profile.latency</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>info(<span class="st">"CPU vs GPU Pipeline"</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>     CPU_transform_time<span class="op">=</span>t.transform_time,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>     GPU_step_time<span class="op">=</span>t.accelerator_step_time,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>     CPU_is_bottleneck<span class="op">=</span>t.is_bottleneck,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>     GPU_utilization<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>t<span class="sc">.</span>accelerator_utilization<span class="sc">:.1%}</span><span class="ss">"</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>     Slowdown_factor<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>t<span class="sc">.</span>slowdown_factor<span class="sc">:.2f}</span><span class="ss">x"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>── CPU vs GPU Pipeline ─────────────────────
-CPU transform time:  64 ms
-GPU step time:       13.47 ms
+CPU transform time:  85.33 ms
+GPU step time:       40.38 ms
 CPU is bottleneck:   True
-GPU utilization:     21.0%
-Slowdown factor:     4.75x</code></pre>
+GPU utilization:     47.3%
+Slowdown factor:     2.11x</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -1960,18 +2066,18 @@ Slowdown factor:     4.75x</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>The binding constraint is not silicon but JPEG decoding on the CPU.</strong> The data pipeline (Wall 9: Transformation) becomes the bottleneck before the GPU (Wall 1: Compute). The two step times above show that the NVIDIA A100 finishes a 256-image batch in <strong>13.47 ms</strong> (19,003 img/s ceiling), whereas the 8 CPU workers require <strong>64.0 ms</strong> (4,000 img/s ceiling), a <strong>4.75×</strong> slowdown. The GPU is active for only <strong>21.0%</strong> of each step and sits idle for <strong>79.0%</strong> waiting for data. This is why production training pipelines use GPU-accelerated preprocessing (NVIDIA DALI), pre-decoded datasets, or aggressive prefetching.</p>
+<p><strong>The CPU, not the GPU, limits this training run.</strong> The data pipeline (Wall 9: Transformation) binds before the GPU (Wall 1: Compute). The two step times above show that the NVIDIA A100 finishes a 256-image batch in <strong>40.38 ms</strong> (6,339 img/s ceiling), whereas the 8 CPU workers require <strong>85.3 ms</strong> (3,000 img/s ceiling), a <strong>2.11×</strong> slowdown. The GPU is active for only <strong>47.3%</strong> of each step and sits idle for <strong>52.7%</strong> waiting for data. This is why production training pipelines use GPU-accelerated preprocessing (NVIDIA DALI), pre-decoded datasets, or aggressive prefetching.</p>
 </div>
 </div>
 <hr>
 </section>
-<section id="batch-size-sweep-watching-utilization-collapse" class="level2">
-<h2 class="anchored" data-anchor-id="batch-size-sweep-watching-utilization-collapse">5. Batch Size Sweep: Watching Utilization Collapse</h2>
-<p>A sweep over batch sizes shows how CPU transformation dominates across the entire operating range. Even at batch size 1, decoding a 500 KB JPEG at 2 GB/s takes longer than the A100’s single-image pass, and as larger batches amortize GPU weight loads and dispatch overhead, the GPU finishes each image faster while the CPU scales linearly:</p>
-<div id="9e9e5899" class="cell" data-execution_count="5">
+<section id="a-larger-batch-does-not-help" class="level2">
+<h2 class="anchored" data-anchor-id="a-larger-batch-does-not-help">5. A Larger Batch Does Not Help</h2>
+<p>Larger batches often raise GPU utilization, so it is tempting to try one here. Before running the sweep, predict what happens to each column when the batch doubles:</p>
+<div id="a40e6c5c" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> bs <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">32</span>, <span class="dv">64</span>, <span class="dv">128</span>, <span class="dv">256</span>, <span class="dv">512</span>, <span class="dv">1024</span>]:</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> solver.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hardware, batch_size<span class="op">=</span>bs, precision<span class="op">=</span><span class="st">"fp16"</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> solver.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hardware, batch_size<span class="op">=</span>bs, precision<span class="op">=</span><span class="st">"fp16"</span>, is_training<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> transform_solver.solve(</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        batch_size<span class="op">=</span>bs,</span>
@@ -1989,40 +2095,35 @@ Slowdown factor:     4.75x</code></pre>
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span>t<span class="sc">.</span>accelerator_utilization<span class="sc">:.1%}</span><span class="ss">"</span></span>
 <span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    ])</span>
 <span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>table([<span class="st">"Batch"</span>, <span class="st">"GPU Step"</span>, <span class="st">"CPU Xform"</span>, <span class="st">"Binding"</span>, <span class="st">"GPU Util"</span>], rows)</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>crossover <span class="op">=</span> <span class="bu">next</span>(r[<span class="dv">0</span>] <span class="cf">for</span> r <span class="kw">in</span> rows <span class="cf">if</span> r[<span class="dv">3</span>] <span class="op">==</span> <span class="st">"Transformation"</span>)</span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>info(<span class="st">"Crossover"</span>, First_CPU_bound_batch<span class="op">=</span>crossover)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>table([<span class="st">"Batch"</span>, <span class="st">"GPU Step"</span>, <span class="st">"CPU Xform"</span>, <span class="st">"Binding"</span>, <span class="st">"GPU Util"</span>], rows)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Batch  GPU Step  CPU Xform         Binding  GPU Util
-────────────────────────────────────────────────────
-1       0.07 ms    0.25 ms  Transformation     27.0%
-2       0.12 ms    0.50 ms  Transformation     24.0%
-4       0.23 ms    1.00 ms  Transformation     22.5%
-8       0.44 ms    2.00 ms  Transformation     21.8%
-16      0.86 ms    4.00 ms  Transformation     21.4%
-32      1.70 ms    8.00 ms  Transformation     21.2%
-64      3.38 ms   16.00 ms  Transformation     21.1%
-128     6.74 ms   32.00 ms  Transformation     21.1%
-256    13.47 ms   64.00 ms  Transformation     21.0%
-512    26.93 ms  128.00 ms  Transformation     21.0%
-1024   53.84 ms  256.00 ms  Transformation     21.0%
-── Crossover ───────────────────────────────
-First CPU bound batch:  1</code></pre>
+<pre><code>Batch   GPU Step  CPU Xform         Binding  GPU Util
+─────────────────────────────────────────────────────
+1        0.17 ms    0.33 ms  Transformation     51.8%
+2        0.33 ms    0.67 ms  Transformation     49.6%
+4        0.65 ms    1.33 ms  Transformation     48.4%
+8        1.28 ms    2.67 ms  Transformation     47.9%
+16       2.54 ms    5.33 ms  Transformation     47.6%
+32       5.06 ms   10.67 ms  Transformation     47.4%
+64      10.11 ms   21.33 ms  Transformation     47.4%
+128     20.20 ms   42.67 ms  Transformation     47.3%
+256     40.38 ms   85.33 ms  Transformation     47.3%
+512     80.75 ms  170.67 ms  Transformation     47.3%
+1024   161.49 ms  341.33 ms  Transformation     47.3%</code></pre>
 </div>
 </div>
-<p>Wall 9 binds immediately at batch size <strong>1</strong>. At batch size 1 (0.07 ms GPU step including dispatch overhead vs.&nbsp;0.25 ms CPU transform), the GPU already sits at 27% duty cycle because HBM weight loading and hardware dispatch briefly slow the GPU per image. Once larger batches amortize those fixed costs and push ResNet-50 onto the A100’s compute ceiling, both GPU and CPU times grow linearly with batch size, so the GPU duty cycle settles near 21.0% (at batch 1024: 53.84 ms GPU step vs.&nbsp;256.0 ms CPU transform).</p>
+<p>The CPU binds at every batch size. Both times grow in proportion to the batch, so their ratio barely moves: GPU utilization is 52% at batch 1 and 47% at batch 1024. The small difference comes from the fixed dispatch time of each GPU step, which matters less as the batch grows. A larger batch spreads fixed costs over more images. It does nothing for a cost that every image pays.</p>
 <hr>
 </section>
 <section id="the-fix-adding-cpu-workers" class="level2">
 <h2 class="anchored" data-anchor-id="the-fix-adding-cpu-workers">6. The Fix: Adding CPU Workers</h2>
 <p>The simplest fix for a CPU bottleneck is more workers. The sweep below compares 8, 16, and 32 workers at batch size 512:</p>
-<div id="108283cd" class="cell" data-execution_count="6">
+<div id="36505351" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n_workers <span class="kw">in</span> [<span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">32</span>]:</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    cpu_tp <span class="op">=</span> Q_(<span class="ss">f"</span><span class="sc">{</span>n_workers <span class="op">*</span> <span class="dv">250</span><span class="sc">}</span><span class="ss"> MB/s"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    cpu_tp <span class="op">=</span> (n_workers <span class="op">*</span> images_per_worker <span class="op">*</span> sample_size <span class="op">/</span> Q_(<span class="st">"1 s"</span>)).to(<span class="st">"MB/s"</span>)</span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> solver.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hardware, batch_size<span class="op">=</span><span class="dv">512</span>, precision<span class="op">=</span><span class="st">"fp16"</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> solver.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hardware, batch_size<span class="op">=</span><span class="dv">512</span>, precision<span class="op">=</span><span class="st">"fp16"</span>, is_training<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> transform_solver.solve(</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        batch_size<span class="op">=</span><span class="dv">512</span>,</span>
@@ -2031,18 +2132,18 @@ First CPU bound batch:  1</code></pre>
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        accelerator_step_time<span class="op">=</span>p.latency</span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    rows.append([n_workers, cpu_tp.to(<span class="st">'GB/s'</span>), <span class="ss">f"</span><span class="sc">{</span>t<span class="sc">.</span>accelerator_utilization<span class="sc">:.1%}</span><span class="ss">"</span>])</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    rows.append([n_workers, <span class="ss">f"</span><span class="sc">{</span>n_workers <span class="op">*</span> images_per_worker<span class="sc">:,}</span><span class="ss"> img/s"</span>, <span class="ss">f"</span><span class="sc">{</span>t<span class="sc">.</span>accelerator_utilization<span class="sc">:.1%}</span><span class="ss">"</span>])</span>
 <span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>table([<span class="st">"Workers"</span>, <span class="st">"Throughput"</span>, <span class="st">"GPU Util @ bs=512"</span>], rows)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Workers  Throughput  GPU Util @ bs=512
-──────────────────────────────────────
-8            2 GB/s              21.0%
-16           4 GB/s              42.1%
-32           8 GB/s              84.1%</code></pre>
+<pre><code>Workers    Throughput  GPU Util @ bs=512
+────────────────────────────────────────
+8         3,000 img/s              47.3%
+16        6,000 img/s              94.6%
+32       12,000 img/s             100.0%</code></pre>
 </div>
 </div>
-<p>Doubling workers from 8 to 16 doubles active GPU duty cycle from 21.0% to 42.1%, and 32 workers (<code>8 GB/s</code>) raise it to 84.1%, before the pipeline eventually hits either storage I/O limits (Wall 8) or PCIe bandwidth. The lesson is to check <em>all three stages</em> of the pipeline every time.</p>
+<p>Going from 8 to 16 workers doubles GPU utilization, from 47.3% to 94.6%. Going from 16 to 32 adds almost nothing, because at 17 workers the CPU already matches the GPU’s 6,339 img/s. Past that point the GPU is the constraint, and more workers sit idle. This estimate assumes that workers scale perfectly and that the server has that many free cores.</p>
 <hr>
 </section>
 <section id="where-this-clicks-in-the-textbook" class="level2">
@@ -2050,7 +2151,7 @@ First CPU bound batch:  1</code></pre>
 <div class="sim-curr-wrap">
 <div class="sim-curr-grid">
 <div class="sim-curr-card"><div class="sim-curr-meta"><span class="sim-vol-pill sim-vol-vol1">Vol I · Ch 4</span><span class="sim-curr-role">Single Node</span></div><div class="sim-curr-title"><a href="../../vol1/04_data_engineering/04_data_engineering.html">Data Engineering</a></div><p class="sim-curr-why">Analyzes storage ingestion, CPU decoding/augmentation pipelines, and host-to-device PCIe bottlenecks.</p><div class="sim-curr-actions"><a href="../../vol1/04_data_engineering/04_data_engineering.html">Read Chapter →</a><span class="sim-curr-dot">·</span><a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol1_data_engineering_studysheet.pdf">Study Sheet</a><span class="sim-curr-dot">·</span><a href="../../slides/vol1.html#ch-04">Slides</a></div></div>
-<div class="sim-curr-card"><div class="sim-curr-meta"><span class="sim-vol-pill sim-vol-vol2">Vol II · Ch 4</span><span class="sim-curr-role">At Scale</span></div><div class="sim-curr-title"><a href="../../vol2/04_data_storage/04_data_storage.html">Data Storage</a></div><p class="sim-curr-why">Scales dataset streaming, distributed caching, and checkpoint I/O bandwidth across multi-node clusters.</p><div class="sim-curr-actions"><a href="../../vol2/04_data_storage/04_data_storage.html">Read Chapter →</a><span class="sim-curr-dot">·</span><a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol2_data_storage_studysheet.pdf">Study Sheet</a><span class="sim-curr-dot">·</span><a href="../../slides/vol2.html#ch-04">Slides</a></div></div>
+<div class="sim-curr-card"><div class="sim-curr-meta"><span class="sim-vol-pill sim-vol-vol2">Vol II · Ch 4</span><span class="sim-curr-role">At Scale</span></div><div class="sim-curr-title"><a href="../../vol2/04_data_storage/04_data_storage.html">Storage Systems</a></div><p class="sim-curr-why">Scales dataset streaming, distributed caching, and checkpoint I/O bandwidth across multi-node clusters.</p><div class="sim-curr-actions"><a href="../../vol2/04_data_storage/04_data_storage.html">Read Chapter →</a><span class="sim-curr-dot">·</span><a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-latest/vol2_data_storage_studysheet.pdf">Study Sheet</a><span class="sim-curr-dot">·</span><a href="../../slides/vol2.html#ch-04">Slides</a></div></div>
 <div class="sim-curr-card mls-unreleased"><div class="sim-curr-meta"><span class="sim-vol-pill sim-vol-vol4">Vol IV · Ch 5</span><span class="sim-curr-role">Physical AI</span></div><div class="sim-curr-title"><a href="../../vol4/05_data/05_data.html">Physical Data</a></div><p class="sim-curr-why">Applies ingestion and replay-bandwidth accounting to multi-modal robot sensor logs.</p><div class="sim-curr-actions"><a href="../../vol4/05_data/05_data.html">Read Chapter →</a><span class="sim-curr-dot">·</span><a href="https://github.com/harvard-edge/cs249r_book/releases/download/studysheets-dev/vol4_data_studysheet.pdf">Study Sheet</a><span class="sim-curr-dot">·</span><a href="../../slides/vol4.html#ch-05">Slides</a></div></div>
 </div>
 <p class="sim-curr-footer">See how these constraints connect across the full series in the <a href="../curriculum-map.html">Cross-Volume Textbook Map →</a></p>
@@ -2634,7 +2735,7 @@ First CPU bound batch:  1</code></pre>
   Mirrors tinytorch/guide/assets/scripts/sidebar-subtitle.html so the two
   companion sites read the same way.
 
-  TEMPLATE (config/sidebar-brand.html.in): scripts/build_api.py stamps 0.3.3 from
+  TEMPLATE (config/sidebar-brand.html.in): scripts/build_api.py stamps 0.4.0 from
   mlsysim.__version__ into config/sidebar-brand.html on every render.
   Edit this file, not the generated one.
 -->
@@ -2659,7 +2760,7 @@ document.addEventListener('DOMContentLoaded', function () {
   chip.rel = 'noopener';
   chip.innerHTML = '<span class="mlsysim-version-dot"></span>' +
     '<span class="mlsysim-chip-label">MLSys·im&nbsp;</span>' +
-    '<span class="mlsysim-version-tag">v0.3.3</span>';
+    '<span class="mlsysim-version-tag">v0.4.0</span>';
   wrap.appendChild(chip);
   tagline.parentNode.insertBefore(wrap, tagline.nextSibling);
 
