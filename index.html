@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-3a5a6a75d27db2de218120413e815a4b.css?v=3a5a6a75" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js?v=e2b09c06"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css?v=886da841" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-f9105514a07ebcc94dca64393120a9b0.min.css?v=f9105514" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-81ce30c2cce93212c609121b4c752345.min.css?v=81ce30c2" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-f9105514a07ebcc94dca64393120a9b0.min.css?v=f9105514" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-b793c29f129e88db7543f1bd56e60b03.min.css?v=b793c29f" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9ba0b0411c59336b94d708508458a0e2.min.css?v=9ba0b041" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-b793c29f129e88db7543f1bd56e60b03.min.css?v=b793c29f" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -96,6 +96,9 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -106,9 +109,11 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -179,7 +184,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -230,12 +241,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -572,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 <link rel="stylesheet" href="landing.css?v=4217861d">
-<link rel="stylesheet" href="landing-v3.css?v=314f4f89">
+<link rel="stylesheet" href="landing-v3.css?v=9030cf6f">
 <meta property="og:title" content="Machine Learning Systems: The AI Engineering Textbook">
 <meta property="og:description" content="An open textbook series on machine learning systems: Introduction to Machine Learning Systems and Scaling Machine Learning Systems.">
 <meta property="og:image" content="vol1/covers/cover-hardcover-book-vol1.png">
@@ -1062,10 +1072,10 @@ document.addEventListener('DOMContentLoaded', function () {
             <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
-  <div id="quarto-announcement" data-announcement-id="99446b2181008cbbc483593ddf017f6b" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">1b4959c1</code> • 2026-12-25 09:59 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
-<p><span class="mls-ann-line"><strong>Machine Learning Systems</strong>: an open-access textbook series on the engineering of intelligent systems.</span> <span class="mls-ann-line"><strong>The books:</strong> <a href="vol1/">Introduction to Machine Learning Systems</a> · <a href="vol2/">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="vol3/">Agentic Machine Learning Systems</a> (draft) · <a href="vol4/">Physical AI</a> (draft)</span>. All are open access.</span> <span class="mls-ann-line mls-ann-siblings"><strong>Companion resources:</strong> <a href="tinytorch/">TinyTorch</a> (build) · <a href="kits/">Hardware Kits</a> (deploy) · <a href="mlsysim/">MLSys·im</a> (model) · <a href="./studysheets/">Study Sheets</a> (review) · <a href="slides/">Lecture Slides</a> (teach) · <a href="instructors/">Instructor Hub</a> (teach) · <a href="staffml/">StaffML</a> (practice) · <a href="newsletter/">Newsletter</a></span></p>
-</div><i class="bi bi-x-lg quarto-announcement-action" style="display: none;"></i></div>
+  <div id="quarto-announcement" data-announcement-id="6709bb3b22ea9800e9c04d51a15792b8" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">05ebe986</code> • 2026-12-25 12:18 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><strong>Machine Learning Systems</strong> <span class="mls-ctx-blurb">An open-access textbook series on the engineering of intelligent systems</span></span><span class="mls-ctx-next" role="navigation" aria-label="Volumes"><a class="mls-ctx-pill no-external" href="vol1/">Vol I</a><a class="mls-ctx-pill no-external" href="vol2/">Vol II</a><span class="mls-unreleased"><a class="mls-ctx-pill no-external" href="vol3/">Vol III</a></span><span class="mls-unreleased"><a class="mls-ctx-pill no-external" href="vol4/">Vol IV</a></span></span></span></p>
+</div></div>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
@@ -1117,6 +1127,12 @@ document.addEventListener('DOMContentLoaded', function () {
     <h1 class="mls-hero-title">Machine Learning<br>Systems.</h1>
     <p class="mls-hero-tagline">The physics of AI engineering.</p>
     <p class="mls-hero-intro">The series explains, from first principles, how ML systems are built, optimized, and deployed on single machines <span class="mls-unreleased">and across fleets, in autonomous agents, and in physical robots</span><span class="mls-live-only">and at distributed scale</span>.</p>
+    <!-- 2026-12-25: the hero had no primary action. One button for the reader
+         the site serves first, then a door for each of the other two. -->
+    <div class="mls-hero-actions">
+      <a class="mls-hero-start" href="vol1/">Start reading Volume I</a>
+      <p class="mls-hero-doors"><a href="#curriculum">See the whole curriculum</a><a href="instructors/">I teach</a><a href="staffml/">I am preparing for interviews</a></p>
+    </div>
     <div class="mls-hero-meta">
       <p class="mls-hero-badge">Harvard University</p>
       <p class="mls-hero-edition">
@@ -1229,11 +1245,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <div class="mls-rich-grid">
 
-    <!-- Row label: Learn -->
-    <p class="mls-row-label">Learn</p>
+    <!-- Row label: Learn. The four cards are numbered by CSS (landing-v3.css,
+         .mls-step) so the row reads as a path that starts from a chapter. -->
+    <p class="mls-row-label">Learn <span class="mls-row-note">Read a chapter, then build, model, review, and practice.</span></p>
 
     <!-- TinyTorch -->
-    <a href="tinytorch/" class="mls-rich-card" data-accent="build">
+    <a href="tinytorch/" class="mls-rich-card mls-step" data-accent="build">
       <div class="mls-rich-card-info">
         <p class="mls-cur-verb">BUILD</p>
         <h3 class="mls-cur-name anchored">TinyTorch</h3>
@@ -1273,7 +1290,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </a>
 
     <!-- MLSys-im -->
-    <a href="mlsysim/" class="mls-rich-card" data-accent="model">
+    <a href="mlsysim/" class="mls-rich-card mls-step" data-accent="model">
       <div class="mls-rich-card-info">
         <p class="mls-cur-verb">MODEL</p>
         <h3 class="mls-cur-name anchored">MLSys·im</h3>
@@ -1314,27 +1331,53 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
     </a>
 
-    <!-- Hardware Kits -->
-    <a href="kits/" class="mls-rich-card" data-accent="deploy">
+    <!-- Study Sheets -->
+    <a href="./studysheets/" class="mls-rich-card mls-step" data-accent="explore">
       <div class="mls-rich-card-info">
-        <p class="mls-cur-verb">DEPLOY</p>
-        <h3 class="mls-cur-name anchored">Hardware Kits</h3>
-        <p class="mls-cur-desc">Labs that deploy ML models to Arduino, Seeed, Grove, and Raspberry Pi boards.</p>
+        <p class="mls-cur-verb">REVIEW</p>
+        <h3 class="mls-cur-name anchored">Study Sheets</h3>
+        <p class="mls-cur-desc">Two-page printable summaries of each chapter, with key concepts, formulas, and practice.</p>
       </div>
       <div class="mls-rich-card-demo">
         <svg viewbox="0 0 260 140" xmlns="http://www.w3.org/2000/svg" preserveaspectratio="xMidYMid slice">
-          <rect width="260" height="140" fill="#c8ebe3"></rect>
-          <!-- Header banner -->
-          <rect width="260" height="22" fill="#148F77"></rect>
-          <text x="10" y="15" font-size="8" fill="#fff" font-weight="700" font-family="Inter,sans-serif">Arduino · Seeed · Grove · Raspberry Pi</text>
-          <!-- Board image area -->
-          <image href="assets/nicla-vision-both-transparent.png" x="30" y="28" width="200" height="106" preserveaspectratio="xMidYMid meet"></image>
+          <rect width="260" height="140" fill="#eef2f7"></rect>
+          <!-- Header bar -->
+          <rect width="260" height="22" fill="#2d6da3"></rect>
+          <text x="10" y="14.5" font-size="7.5" fill="#fff" font-weight="700" font-family="Inter,Helvetica,sans-serif">Chapter Study Sheet · 2-Page Print</text>
+          <rect x="208" y="5" width="44" height="12" rx="6" fill="#fff" opacity="0.2"></rect>
+          <text x="230" y="13.5" font-size="6.2" fill="#fff" text-anchor="middle" font-weight="600" font-family="Inter,Helvetica,sans-serif">PDF</text>
+          <!-- Left page: Front (Key Ideas & Equations) -->
+          <rect x="12" y="30" width="112" height="100" rx="3" fill="#fff" stroke="#cbd5e1" stroke-width="0.9"></rect>
+          <rect x="12" y="30" width="112" height="14" rx="3" fill="#dce6f0"></rect>
+          <text x="18" y="40" font-size="6.5" fill="#1e4d7b" font-weight="700" font-family="Inter,Helvetica,sans-serif">PAGE 1 · KEY IDEAS</text>
+          <text x="18" y="54" font-size="6.5" fill="#1e293b" font-weight="700" font-family="Inter,Helvetica,sans-serif">Roofline &amp; Iron Law</text>
+          <rect x="18" y="59" width="100" height="14" rx="2" fill="#f1f5f9"></rect>
+          <text x="68" y="69" font-size="6.5" fill="#0f172a" text-anchor="middle" font-family="monospace" font-weight="600">T = D/BW + O/(R·η) + L</text>
+          <circle cx="21" cy="83" r="1.8" fill="#2d6da3"></circle>
+          <text x="27" y="85.5" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">Arithmetic intensity ridge</text>
+          <circle cx="21" cy="94" r="1.8" fill="#2d6da3"></circle>
+          <text x="27" y="96.5" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">Memory vs compute limits</text>
+          <circle cx="21" cy="105" r="1.8" fill="#2d6da3"></circle>
+          <text x="27" y="107.5" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">Batch size scaling curve</text>
+          <line x1="18" y1="115" x2="118" y2="115" stroke="#e2e8f0" stroke-width="0.8"></line>
+          <text x="18" y="124" font-size="5.5" fill="#64748b" font-family="Inter,Helvetica,sans-serif">One sheet per chapter</text>
+          <!-- Right page: Back (Check Yourself + Answers) -->
+          <rect x="136" y="30" width="112" height="100" rx="3" fill="#fff" stroke="#cbd5e1" stroke-width="0.9"></rect>
+          <rect x="136" y="30" width="112" height="14" rx="3" fill="#e2f1ea"></rect>
+          <text x="142" y="40" font-size="6.5" fill="#1e6b45" font-weight="700" font-family="Inter,Helvetica,sans-serif">PAGE 2 · PRACTICE</text>
+          <text x="142" y="54" font-size="6.5" fill="#1e293b" font-weight="700" font-family="Inter,Helvetica,sans-serif">Check Yourself</text>
+          <text x="142" y="65" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">1. Compute ridge point</text>
+          <text x="142" y="76" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">2. Compare FP16 vs INT8</text>
+          <text x="142" y="87" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">3. Diagnose low utilization</text>
+          <line x1="142" y1="100" x2="242" y2="100" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="2.5,2"></line>
+          <rect x="142" y="105" width="100" height="19" rx="2" fill="#f8fafc"></rect>
+          <text x="192" y="117" font-size="5.8" fill="#64748b" text-anchor="middle" font-family="Inter,Helvetica,sans-serif">Answers printed at foot</text>
         </svg>
       </div>
     </a>
 
     <!-- StaffML -->
-    <a href="staffml/" class="mls-rich-card" data-accent="practice">
+    <a href="staffml/" class="mls-rich-card mls-step" data-accent="practice">
       <div class="mls-rich-card-info">
         <p class="mls-cur-verb">PRACTICE</p>
         <h3 class="mls-cur-name anchored">StaffML</h3>
@@ -1371,8 +1414,27 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
     </a>
 
-    <!-- Row label: Teach -->
-    <p class="mls-row-label">Teach</p>
+    <!-- Row label: Deploy, teach, follow -->
+    <p class="mls-row-label">Deploy, teach, follow</p>
+
+    <!-- Hardware Kits -->
+    <a href="kits/" class="mls-rich-card" data-accent="deploy">
+      <div class="mls-rich-card-info">
+        <p class="mls-cur-verb">DEPLOY</p>
+        <h3 class="mls-cur-name anchored">Hardware Kits</h3>
+        <p class="mls-cur-desc">Labs that deploy ML models to Arduino, Seeed, Grove, and Raspberry Pi boards.</p>
+      </div>
+      <div class="mls-rich-card-demo">
+        <svg viewbox="0 0 260 140" xmlns="http://www.w3.org/2000/svg" preserveaspectratio="xMidYMid slice">
+          <rect width="260" height="140" fill="#c8ebe3"></rect>
+          <!-- Header banner -->
+          <rect width="260" height="22" fill="#148F77"></rect>
+          <text x="10" y="15" font-size="8" fill="#fff" font-weight="700" font-family="Inter,sans-serif">Arduino · Seeed · Grove · Raspberry Pi</text>
+          <!-- Board image area -->
+          <image href="assets/nicla-vision-both-transparent.png" x="30" y="28" width="200" height="106" preserveaspectratio="xMidYMid meet"></image>
+        </svg>
+      </div>
+    </a>
 
     <!-- Lecture Slides -->
     <a href="slides/" class="mls-rich-card" data-accent="teach">
@@ -1448,53 +1510,6 @@ document.addEventListener('DOMContentLoaded', function () {
           <!-- Stamp -->
           <rect x="185" y="104" width="60" height="24" rx="4" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.4" transform="rotate(-5,215,116)"></rect>
           <text x="215" y="119" font-size="8" fill="#6366f1" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif" opacity="0.4" transform="rotate(-5,215,119)">READY</text>
-        </svg>
-      </div>
-    </a>
-
-    <!-- Row 4 -->
-
-    <!-- Study Sheets -->
-    <a href="./studysheets/" class="mls-rich-card" data-accent="explore">
-      <div class="mls-rich-card-info">
-        <p class="mls-cur-verb">REVIEW</p>
-        <h3 class="mls-cur-name anchored">Study Sheets</h3>
-        <p class="mls-cur-desc">Two-page printable summaries of each chapter, with key concepts, formulas, and practice.</p>
-      </div>
-      <div class="mls-rich-card-demo">
-        <svg viewbox="0 0 260 140" xmlns="http://www.w3.org/2000/svg" preserveaspectratio="xMidYMid slice">
-          <rect width="260" height="140" fill="#eef2f7"></rect>
-          <!-- Header bar -->
-          <rect width="260" height="22" fill="#2d6da3"></rect>
-          <text x="10" y="14.5" font-size="7.5" fill="#fff" font-weight="700" font-family="Inter,Helvetica,sans-serif">Chapter Study Sheet · 2-Page Print</text>
-          <rect x="208" y="5" width="44" height="12" rx="6" fill="#fff" opacity="0.2"></rect>
-          <text x="230" y="13.5" font-size="6.2" fill="#fff" text-anchor="middle" font-weight="600" font-family="Inter,Helvetica,sans-serif">PDF</text>
-          <!-- Left page: Front (Key Ideas & Equations) -->
-          <rect x="12" y="30" width="112" height="100" rx="3" fill="#fff" stroke="#cbd5e1" stroke-width="0.9"></rect>
-          <rect x="12" y="30" width="112" height="14" rx="3" fill="#dce6f0"></rect>
-          <text x="18" y="40" font-size="6.5" fill="#1e4d7b" font-weight="700" font-family="Inter,Helvetica,sans-serif">PAGE 1 · KEY IDEAS</text>
-          <text x="18" y="54" font-size="6.5" fill="#1e293b" font-weight="700" font-family="Inter,Helvetica,sans-serif">Roofline &amp; Iron Law</text>
-          <rect x="18" y="59" width="100" height="14" rx="2" fill="#f1f5f9"></rect>
-          <text x="68" y="69" font-size="6.5" fill="#0f172a" text-anchor="middle" font-family="monospace" font-weight="600">T = D/BW + O/(R·η) + L</text>
-          <circle cx="21" cy="83" r="1.8" fill="#2d6da3"></circle>
-          <text x="27" y="85.5" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">Arithmetic intensity ridge</text>
-          <circle cx="21" cy="94" r="1.8" fill="#2d6da3"></circle>
-          <text x="27" y="96.5" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">Memory vs compute limits</text>
-          <circle cx="21" cy="105" r="1.8" fill="#2d6da3"></circle>
-          <text x="27" y="107.5" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">Batch size scaling curve</text>
-          <line x1="18" y1="115" x2="118" y2="115" stroke="#e2e8f0" stroke-width="0.8"></line>
-          <text x="18" y="124" font-size="5.5" fill="#64748b" font-family="Inter,Helvetica,sans-serif">One sheet per chapter</text>
-          <!-- Right page: Back (Check Yourself + Answers) -->
-          <rect x="136" y="30" width="112" height="100" rx="3" fill="#fff" stroke="#cbd5e1" stroke-width="0.9"></rect>
-          <rect x="136" y="30" width="112" height="14" rx="3" fill="#e2f1ea"></rect>
-          <text x="142" y="40" font-size="6.5" fill="#1e6b45" font-weight="700" font-family="Inter,Helvetica,sans-serif">PAGE 2 · PRACTICE</text>
-          <text x="142" y="54" font-size="6.5" fill="#1e293b" font-weight="700" font-family="Inter,Helvetica,sans-serif">Check Yourself</text>
-          <text x="142" y="65" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">1. Compute ridge point</text>
-          <text x="142" y="76" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">2. Compare FP16 vs INT8</text>
-          <text x="142" y="87" font-size="6" fill="#475569" font-family="Inter,Helvetica,sans-serif">3. Diagnose low utilization</text>
-          <line x1="142" y1="100" x2="242" y2="100" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="2.5,2"></line>
-          <rect x="142" y="105" width="100" height="19" rx="2" fill="#f8fafc"></rect>
-          <text x="192" y="117" font-size="5.8" fill="#64748b" text-anchor="middle" font-family="Inter,Helvetica,sans-serif">Answers printed at foot</text>
         </svg>
       </div>
     </a>
