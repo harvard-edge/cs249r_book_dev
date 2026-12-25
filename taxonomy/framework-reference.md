@@ -353,9 +353,9 @@ Secondary concept connections (not additional homes):
 
 Related MLSysBook passages (teaching depth not assessed):
 
-- vol2: Data Storage — Durable checkpoint (`vol2.storage.durable-checkpoint`)
+- vol2: Storage Systems — Durable checkpoint (`vol2.storage.durable-checkpoint`)
 - vol3: Durable Execution — Recovery checkpoint (`vol3.checkpoint`)
-- vol2: Data Storage — Versioned artifact (`vol2.storage.versioned-artifact`)
+- vol2: Storage Systems — Versioned artifact (`vol2.storage.versioned-artifact`)
 - vol4: Deployment Release — Release manifest (`vol4.assurance.manifest`)
 
 ### Quantitative system models
@@ -986,8 +986,8 @@ Secondary concept connections (not additional homes):
 Related MLSysBook passages (teaching depth not assessed):
 
 - vol1: Data Engineering — Input pipeline (`vol1.data.pipeline`)
-- vol2: Data Storage — Input pipeline (`vol2.storage.input-pipeline`)
-- vol2: Data Storage — Prefetching (`vol2.storage.prefetch`)
+- vol2: Storage Systems — Input pipeline (`vol2.storage.input-pipeline`)
+- vol2: Storage Systems — Prefetching (`vol2.storage.prefetch`)
 
 #### Numerical formats &amp; precision
 
@@ -1209,7 +1209,7 @@ Secondary concept connections (not additional homes):
 
 Related MLSysBook passages (teaching depth not assessed):
 
-- vol2: Data Storage — Durable checkpoint (`vol2.storage.durable-checkpoint`)
+- vol2: Storage Systems — Durable checkpoint (`vol2.storage.durable-checkpoint`)
 - vol3: Durable Execution — Recovery checkpoint (`vol3.checkpoint`)
 - vol2: Fault Tolerance — Consistent checkpoint cut (`vol2.reliability.consistent-cut`)
 - vol3: Tool Calling — Operation identity (`vol3.operation`)
@@ -1409,10 +1409,10 @@ Secondary concept connections (not additional homes):
 
 Related MLSysBook passages (teaching depth not assessed):
 
-- vol2: Data Storage — Durable checkpoint (`vol2.storage.durable-checkpoint`)
+- vol2: Storage Systems — Durable checkpoint (`vol2.storage.durable-checkpoint`)
 - vol3: Durable Execution — Recovery checkpoint (`vol3.checkpoint`)
 - vol1: Data Engineering — Input pipeline (`vol1.data.pipeline`)
-- vol2: Data Storage — Input pipeline (`vol2.storage.input-pipeline`)
+- vol2: Storage Systems — Input pipeline (`vol2.storage.input-pipeline`)
 
 #### Cluster scheduling &amp; orchestration
 
@@ -1452,7 +1452,7 @@ Secondary concept connections (not additional homes):
 Related MLSysBook passages (teaching depth not assessed):
 
 - vol1: Model Serving — Utilization (`vol1.serving.utilization`)
-- vol2: Data Storage — Durable checkpoint (`vol2.storage.durable-checkpoint`)
+- vol2: Storage Systems — Durable checkpoint (`vol2.storage.durable-checkpoint`)
 - vol3: Durable Execution — Recovery checkpoint (`vol3.checkpoint`)
 - vol2: Fleet Orchestration — Gang scheduling (`vol2.scheduling.gang`)
 - vol2: Fleet Orchestration — Gang scheduling (`vol2.scheduling.gang`)
@@ -1670,7 +1670,7 @@ Secondary concept connections (not additional homes):
 Related MLSysBook passages (teaching depth not assessed):
 
 - vol1: Data Engineering — Input pipeline (`vol1.data.pipeline`)
-- vol2: Data Storage — Input pipeline (`vol2.storage.input-pipeline`)
+- vol2: Storage Systems — Input pipeline (`vol2.storage.input-pipeline`)
 
 #### Data contracts, versioning &amp; lineage
 
@@ -1708,7 +1708,7 @@ Secondary concept connections (not additional homes):
 Related MLSysBook passages (teaching depth not assessed):
 
 - vol3: Long-Term Memory — Source provenance (`vol3.provenance`)
-- vol2: Data Storage — Versioned artifact (`vol2.storage.versioned-artifact`)
+- vol2: Storage Systems — Versioned artifact (`vol2.storage.versioned-artifact`)
 - vol4: Deployment Release — Release manifest (`vol4.assurance.manifest`)
 - vol1: ML Lifecycle — Stage interface contract (`vol1.lifecycle.contract`)
 
@@ -1892,7 +1892,7 @@ Related MLSysBook passages (teaching depth not assessed):
 - vol1: System Paradigms — Memory capacity (`vol1.system.capacity`)
 - vol2: Compute Infrastructure — Memory capacity (`vol2.hardware.memory-capacity`)
 - vol2: Distributed Training — Training-state sharding (`vol2.training.state-sharding`)
-- vol2: Data Storage — Durable checkpoint (`vol2.storage.durable-checkpoint`)
+- vol2: Storage Systems — Durable checkpoint (`vol2.storage.durable-checkpoint`)
 - vol3: Durable Execution — Recovery checkpoint (`vol3.checkpoint`)
 
 #### Hyperparameter search &amp; experiment management
@@ -2741,7 +2741,7 @@ Secondary concept connections (not additional homes):
 
 Related MLSysBook passages (teaching depth not assessed):
 
-- vol2: Data Storage — Versioned artifact (`vol2.storage.versioned-artifact`)
+- vol2: Storage Systems — Versioned artifact (`vol2.storage.versioned-artifact`)
 - vol4: Deployment Release — Release manifest (`vol4.assurance.manifest`)
 - vol2: ML Operations at Scale — Staged rollout (`vol2.operations.rollout`)
 - vol3: Operating Agents — Staged release (`vol3.release`)
@@ -3262,7 +3262,7 @@ Secondary concept connections (not additional homes):
 Related MLSysBook passages (teaching depth not assessed):
 
 - vol1: Neural Computation — Training state (`vol1.computation.state`)
-- vol2: Data Storage — Durable checkpoint (`vol2.storage.durable-checkpoint`)
+- vol2: Storage Systems — Durable checkpoint (`vol2.storage.durable-checkpoint`)
 - vol3: Durable Execution — Recovery checkpoint (`vol3.checkpoint`)
 - vol2: Fault Tolerance — Consistent checkpoint cut (`vol2.reliability.consistent-cut`)
 - vol2: Fleet Efficiency — Runtime goodput (`vol2.goodput.runtime`)
@@ -3697,7 +3697,7 @@ Secondary concept connections (not additional homes):
 
 Related MLSysBook passages (teaching depth not assessed):
 
-- vol2: Data Storage — Versioned artifact (`vol2.storage.versioned-artifact`)
+- vol2: Storage Systems — Versioned artifact (`vol2.storage.versioned-artifact`)
 - vol4: Deployment Release — Release manifest (`vol4.assurance.manifest`)
 - vol2: ML Operations at Scale — Staged rollout (`vol2.operations.rollout`)
 - vol3: Operating Agents — Staged release (`vol3.release`)
@@ -4205,7 +4205,7 @@ Secondary concept connections (not additional homes):
 
 Related MLSysBook passages (teaching depth not assessed):
 
-- vol2: Data Storage — Durable checkpoint (`vol2.storage.durable-checkpoint`)
+- vol2: Storage Systems — Durable checkpoint (`vol2.storage.durable-checkpoint`)
 - vol3: Durable Execution — Recovery checkpoint (`vol3.checkpoint`)
 - vol3: Tool Calling — Operation identity (`vol3.operation`)
 - vol3: Failure Recovery — Semantic compensation (`vol3.compensation`)
