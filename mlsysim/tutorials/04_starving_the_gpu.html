@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-5b059ffabbde805cf01d8d27ea7e8dd5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-a5785827ae360dbcae67ac456665aed2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-a4941ed1a3c3eeae98a8e0248ce64856.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-a5785827ae360dbcae67ac456665aed2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c0aea260741c8cc8896f64fbee1f54e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-1bfa4a5831e29e81adfdf440956a95c4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-c0aea260741c8cc8896f64fbee1f54e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -124,6 +124,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -134,9 +137,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -207,7 +212,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -258,12 +269,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -1123,6 +1133,10 @@ document.addEventListener('DOMContentLoaded', function () {
         </a>
     </div>
   </nav>
+  <div id="quarto-announcement" data-announcement-id="f38fdec4d69c06593a4ba9fbc5bc0487" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">fc7330e5</code> • 2026-12-25 13:48 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Build</span> <strong>MLSys·im</strong> <span class="mls-ctx-blurb">Model the performance of ML training and inference</span></span><span class="mls-ctx-next" role="navigation" aria-label="Build"><a class="mls-ctx-pill no-external" href="../../tinytorch/">TinyTorch</a><a class="mls-ctx-pill is-current no-external" aria-current="true" href="../">MLSys·im</a><a class="mls-ctx-pill no-external" href="../../kits/">Hardware Kits</a></span></span></p>
+</div></div>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
@@ -1958,7 +1972,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <h2 class="anchored" data-anchor-id="gpu-compute-time-the-apparent-ceiling">2. GPU Compute Time: The Apparent Ceiling</h2>
 <p>This tutorial switches from LLM serving (Tutorials 2–3) to <strong>CNN training</strong> because the data pipeline bottleneck is most visible there. LLM training on tokenized text needs a data rate of a few megabytes per second, as the <a href="../tutorials/12_full_stack_audit.html">full-stack audit</a> shows. Image training must also decode, resize, and augment every JPEG.</p>
 <p>First, establish how fast the NVIDIA A100 trains ResNet-50 at batch 256 when data is always ready. A training step runs the forward pass and a backward pass of about twice its cost:</p>
-<div id="25613119" class="cell" data-execution_count="2">
+<div id="ab4219ef" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> SingleNodeModel</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.core.units <span class="im">import</span> Q_</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.show <span class="im">import</span> table, info</span>
@@ -1993,7 +2007,7 @@ Bottleneck:    Compute</code></pre>
 <section id="storage-io-check-disk-supply-vs.-demand" class="level2">
 <h2 class="anchored" data-anchor-id="storage-io-check-disk-supply-vs.-demand">3. Storage I/O Check: Disk Supply vs.&nbsp;Demand</h2>
 <p>ImageNet images average 115 KB each (JPEG compressed). At batch 256 (30 MB per step over 40.38 ms), the GPU demands 0.73 GB/s of raw image data, and the storage subsystem must supply it:</p>
-<div id="f249b17d" class="cell" data-execution_count="3">
+<div id="6148b884" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> DataModel</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The ImageNet training archive divided by its number of images</span></span>
@@ -2027,7 +2041,7 @@ Is stalled:      False</code></pre>
 <section id="the-reveal-cpu-preprocessing-is-the-wall" class="level2">
 <h2 class="anchored" data-anchor-id="the-reveal-cpu-preprocessing-is-the-wall">4. The Reveal: CPU Preprocessing Is the Wall</h2>
 <p>Even with fast storage, the CPU must decode JPEGs, apply random crops, color jitter, and normalization. This tutorial assumes that one CPU worker prepares 375 images per second. Real rates depend on the processor, the image size, and the augmentations, so measure your own loader. With 8 workers the CPU supplies 3,000 img/s:</p>
-<div id="faaf77d6" class="cell" data-execution_count="4">
+<div id="5e28d389" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mlsysim.solvers <span class="im">import</span> TransformationModel</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>transform_solver <span class="op">=</span> TransformationModel()</span>
@@ -2074,7 +2088,7 @@ Slowdown factor:     2.11x</code></pre>
 <section id="a-larger-batch-does-not-help" class="level2">
 <h2 class="anchored" data-anchor-id="a-larger-batch-does-not-help">5. A Larger Batch Does Not Help</h2>
 <p>Larger batches often raise GPU utilization, so it is tempting to try one here. Before running the sweep, predict what happens to each column when the batch doubles:</p>
-<div id="a40e6c5c" class="cell" data-execution_count="5">
+<div id="167ef02e" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> bs <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">32</span>, <span class="dv">64</span>, <span class="dv">128</span>, <span class="dv">256</span>, <span class="dv">512</span>, <span class="dv">1024</span>]:</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> solver.solve(model<span class="op">=</span>model, hardware<span class="op">=</span>hardware, batch_size<span class="op">=</span>bs, precision<span class="op">=</span><span class="st">"fp16"</span>, is_training<span class="op">=</span><span class="va">True</span>)</span>
@@ -2118,7 +2132,7 @@ Slowdown factor:     2.11x</code></pre>
 <section id="the-fix-adding-cpu-workers" class="level2">
 <h2 class="anchored" data-anchor-id="the-fix-adding-cpu-workers">6. The Fix: Adding CPU Workers</h2>
 <p>The simplest fix for a CPU bottleneck is more workers. The sweep below compares 8, 16, and 32 workers at batch size 512:</p>
-<div id="36505351" class="cell" data-execution_count="6">
+<div id="386b3910" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n_workers <span class="kw">in</span> [<span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">32</span>]:</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    cpu_tp <span class="op">=</span> (n_workers <span class="op">*</span> images_per_worker <span class="op">*</span> sample_size <span class="op">/</span> Q_(<span class="st">"1 s"</span>)).to(<span class="st">"MB/s"</span>)</span>

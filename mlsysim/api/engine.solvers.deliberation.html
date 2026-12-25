@@ -82,9 +82,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-5b059ffabbde805cf01d8d27ea7e8dd5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-a5785827ae360dbcae67ac456665aed2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-a4941ed1a3c3eeae98a8e0248ce64856.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-a5785827ae360dbcae67ac456665aed2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c0aea260741c8cc8896f64fbee1f54e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-1bfa4a5831e29e81adfdf440956a95c4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-c0aea260741c8cc8896f64fbee1f54e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -121,6 +121,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -131,9 +134,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -204,7 +209,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -255,12 +266,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -1120,6 +1130,10 @@ document.addEventListener('DOMContentLoaded', function () {
         </a>
     </div>
   </nav>
+  <div id="quarto-announcement" data-announcement-id="f38fdec4d69c06593a4ba9fbc5bc0487" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">fc7330e5</code> • 2026-12-25 13:48 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Build</span> <strong>MLSys·im</strong> <span class="mls-ctx-blurb">Model the performance of ML training and inference</span></span><span class="mls-ctx-next" role="navigation" aria-label="Build"><a class="mls-ctx-pill no-external" href="../../tinytorch/">TinyTorch</a><a class="mls-ctx-pill is-current no-external" aria-current="true" href="../">MLSys·im</a><a class="mls-ctx-pill no-external" href="../../kits/">Hardware Kits</a></span></span></p>
+</div></div>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
@@ -2881,8 +2895,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <p>Time and token charges for complete samples and beam search.</p>
 <p><strong>The question.</strong> Does dropping weak starts save enough generation to pay for reading and scoring the surviving prefixes again?</p>
 <p><strong>The method.</strong> Flat sampling writes each answer to completion. A beam keeps a limited set of partial answers. Each proposes extensions, then scoring decides which survive. Count batches of work that fit in the available slots separately at each stage. A free slot cannot start the next stage before the scores arrive.</p>
-<p><strong>A worked case.</strong> Compare 8 answers of 2 segments each with a beam that keeps 2 prefixes and tries 2 extensions per prefix. At 10 tokens per segment and a 5-token prompt, output falls from 160 to 60 tokens. Prompt and prefix input rises from 40 to 70 tokens. The scorer reads another 100 tokens.</p>
-<p>The break-even share scales the extra input charge until it equals the output savings after scoring. Cached prefixes can change that balance. The model does not predict which search gives better answers.</p>
+<p><strong>A worked case.</strong> Compare 8 answers of 2 segments each with a beam that keeps 2 prefixes and tries 2 extensions per prefix. At 10 tokens per segment and a 5-token prompt, output falls from 160 to 60 tokens. Prompt and prefix input rises from 40 to 70 tokens. The scorer reads another 130 tokens across the prompt and extended prefixes.</p>
+<p>The break-even share scales the combined extra generator input and scorer input charges until they equal the output savings. Cached prefixes can change that balance. The model does not predict which search gives better answers.</p>
 <section id="methods-7" class="level4">
 <h4 class="anchored" data-anchor-id="methods-7">Methods</h4>
 <table class="caption-top table">
@@ -3055,7 +3069,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </section>
 <section id="references-7" class="level6 doc-section doc-section-references">
 <h6 class="doc-section doc-section-references anchored" data-anchor-id="references-7">References</h6>
-<p>Derivation: Flat sampling generates complete answers. Each beam extension resends the task prompt and old prefix. The scorer reads the prefix and new segment without the prompt. Count parallel generation in waves, then add scoring and final tests. The break- even multiplier scales the input price until extra prompt charges consume the output savings left after scoring.</p>
+<p>Derivation: Flat sampling generates complete answers. Each beam extension resends the task prompt and old prefix. The process reward scorer reads the task prompt, old prefix, and new segment. Count parallel generation in waves, then add scoring and final tests. The break-even multiplier scales both the extra generator input charge and the scorer input charge together until their sum equals the output savings.</p>
 </section>
 <section id="examples-7" class="level6 doc-section doc-section-examples">
 <h6 class="doc-section doc-section-examples anchored" data-anchor-id="examples-7">Examples</h6>
