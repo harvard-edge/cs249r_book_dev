@@ -1133,7 +1133,7 @@ Absent observations whose pattern and treatment can change learned behavior.
 
 Identity: `mlsys.leakage`
 
-Information unavailable at the intended prediction boundary entering development or evaluation.
+Use of held-out information or observations unavailable at prediction time in development or prediction, including reuse of test results to select a model or pipeline and judge that choice.
 
 ### Point-in-time correctness
 
@@ -1151,7 +1151,7 @@ Recorded dependencies that identify the sources and transformations of a dataset
 
 Identity: `mlsys.train-serve-skew`
 
-A mismatch between the data transformations or feature semantics used in training and serving.
+A mismatch in feature logic, semantics, or state that can give the model different inputs during training and serving for the same raw example.
 
 ### Data selection
 
@@ -1673,7 +1673,7 @@ Returning to a previously accepted deployment configuration with compatible stat
 
 Identity: `mlsys.concept-drift`
 
-Change over time in the relationship between inputs and targets, so the same input warrants a different prediction.
+A change over time in the distribution of outcomes for a given input. A change in how common each class is can cause it, so a team checks that first.
 
 ### Delayed outcomes
 
@@ -2363,7 +2363,7 @@ Choosing model size and training data quantity to minimize loss under a fixed tr
 
 Identity: `mlsys.training-compute-estimate`
 
-Approximating dense transformer training compute as roughly six floating-point operations per parameter per training token.
+An estimate of dense transformer training work that counts roughly six floating-point operations per parameter per token processed when learned matrix products dominate.
 
 ### Systolic array
 
@@ -2657,7 +2657,7 @@ Selecting a single coordinator among replicas, typically through consensus and l
 
 Identity: `mlsys.bounded-staleness`
 
-A consistency model in which workers may compute on parameters up to a fixed number of updates old, trading freshness for less waiting.
+A consistency model that bounds how far a worker can lag in parameter updates or how far ahead it can run in iterations, allowing progress with some stale state.
 
 ### Federated averaging
 
@@ -5255,7 +5255,7 @@ Summarizing a latency distribution by percentiles such as p50, p95, and p99, so 
 
 Identity: `mlsys.cache-aware-routing`
 
-Sending each request to the replica that already holds a reusable prefix or KV cache for it, trading load balance against cache reuse.
+A policy for choosing a serving replica that weighs the time saved by reusing a compatible cached prefix or KV state against the extra wait at that replica.
 
 ### Distributed job launch and process groups
 
@@ -6209,7 +6209,7 @@ Feedback control that tracks a target contact force or shapes the relationship b
 
 Identity: `mlsys.in-doubt-action`
 
-An external action whose outcome is unknown after dispatch, requiring reconciliation or retry-safe endpoint semantics before recovery chooses whether to repeat or skip it.
+An admitted external action whose outcome remains unknown, even if dispatch itself is uncertain, so recovery must reconcile the evidence or establish that repeating the action is safe.
 
 ### Model bandwidth utilization
 

@@ -518,7 +518,7 @@ Candidate home concepts:
 
 - **Empirical scaling laws** (`mlsys.scaling-laws`): Fitted relationships between resources, data, model size, and observed model performance.
 - **Compute-optimal allocation** (`mlsys.compute-optimal-allocation`): Choosing model size and training data quantity to minimize loss under a fixed training compute budget, using fitted scaling laws.
-- **Training compute estimate** (`mlsys.training-compute-estimate`): Approximating dense transformer training compute as roughly six floating-point operations per parameter per training token.
+- **Training compute estimate** (`mlsys.training-compute-estimate`): An estimate of dense transformer training work that counts roughly six floating-point operations per parameter per token processed when learned matrix products dominate.
 
 Secondary concept connections (not additional homes):
 
@@ -1196,7 +1196,7 @@ Candidate home concepts:
 - **Fencing** (`mlsys.fencing`): Rejecting effects from an actor whose epoch or authority is stale.
 - **Lease** (`mlsys.lease`): A time-bounded grant of authority or cached state that expires unless renewed, letting a system recover from failed holders without explicit release.
 - **Leader election** (`mlsys.leader-election`): Selecting a single coordinator among replicas, typically through consensus and leases, so control decisions have one authoritative source.
-- **Bounded staleness** (`mlsys.bounded-staleness`): A consistency model in which workers may compute on parameters up to a fixed number of updates old, trading freshness for less waiting.
+- **Bounded staleness** (`mlsys.bounded-staleness`): A consistency model that bounds how far a worker can lag in parameter updates or how far ahead it can run in iterations, allowing progress with some stale state.
 - **Consistency-availability trade-off** (`mlsys.cap-tradeoff`): If a network partition can persist indefinitely, a replicated read/write service cannot guarantee both linearizability and eventual completion of every request at a nonfailed replica.
 - **Read-your-writes consistency** (`mlsys.read-your-writes`): A session guarantee that each successful read uses a state that includes the session’s prior committed writes, even if later updates have replaced their values.
 - **Atomic conditional update** (`mlsys.conditional-update`): A write that tests the current state and applies the change only if the test succeeds, in one atomic operation that prevents an intervening update.
@@ -1716,14 +1716,14 @@ Related MLSysBook passages (teaching depth not assessed):
 
 Identity: `data-leakage-skew`
 
-Ensuring examples use only information available at prediction time and that training and serving compute features identically and equally fresh.
+Keeping evaluation independent of model selection, respecting prediction-time information limits, and matching feature computation and freshness across training and serving.
 
 - **Activities:** Acquire and prepare data; Learn and adapt; Evaluate and assure; Deploy and integrate.
 - **Layers:** Application and workflow; Model and algorithm.
 - **Concerns:** Task and predictive quality; Reliability and recovery.
 - **Contexts:** Classical ML; Streaming systems.
 
-Includes: Point-in-time joins and temporal leakage.; Feature staleness and skew between offline and online paths..
+Includes: Point-in-time joins and temporal leakage.; Reuse of test results for selection and final assessment.; Feature staleness and skew between offline and online paths..
 
 Excludes: Deployment distribution change (Drift, feedback loops &amp; retraining).
 
@@ -1731,9 +1731,9 @@ Design warrants: `rules`, `debt`.
 
 Candidate home concepts:
 
-- **Data leakage** (`mlsys.leakage`): Information unavailable at the intended prediction boundary entering development or evaluation.
+- **Data leakage** (`mlsys.leakage`): Use of held-out information or observations unavailable at prediction time in development or prediction, including reuse of test results to select a model or pipeline and judge that choice.
 - **Point-in-time correctness** (`mlsys.point-in-time`): Constructing examples using only information available at their stated prediction time.
-- **Training-serving skew** (`mlsys.train-serve-skew`): A mismatch between the data transformations or feature semantics used in training and serving.
+- **Training-serving skew** (`mlsys.train-serve-skew`): A mismatch in feature logic, semantics, or state that can give the model different inputs during training and serving for the same raw example.
 - **Feature freshness** (`mlsys.feature-freshness`): Feature freshness describes the recency of a value at prediction time relative to training assumptions and helps identify stale inputs that may miss changes in the underlying signal.
 - **Online and offline feature consistency** (`mlsys.online-feature-consistency`): Keeping the feature values materialized in the low-latency online store consistent with the offline values used for training, as features are recomputed, backfilled, and updated.
 
@@ -2449,7 +2449,7 @@ Candidate home concepts:
 - **Request load balancing** (`mlsys.load-balancing`): Distributing requests across replicas according to load, locality, or cached state.
 - **Model cold start** (`mlsys.cold-start`): Delay before a newly started replica can serve, from provisioning, loading weights, and warming runtime state.
 - **LLM request scheduling and preemption** (`mlsys.llm-request-scheduling`): Ordering, prioritizing, and preempting in-flight generation requests at iteration granularity, swapping or recomputing their KV state, to meet latency targets and fairness goals.
-- **Cache-aware request routing** (`mlsys.cache-aware-routing`): Sending each request to the replica that already holds a reusable prefix or KV cache for it, trading load balance against cache reuse.
+- **Cache-aware request routing** (`mlsys.cache-aware-routing`): A policy for choosing a serving replica that weighs the time saved by reusing a compatible cached prefix or KV state against the extra wait at that replica.
 - **Fidelity-adaptive serving** (`mlsys.fidelity-adaptive-serving`): Meeting a latency target under rising load by switching requests to a cheaper variant of the same model, such as a lower-precision copy, a pruned subnetwork, or fewer layers, so capacity is bought with controlled quality loss instead of queueing or rejection.
 - **Dynamic batching** (`mlsys.dynamic-batching`): A serving policy that forms each batch from available requests before dispatch, allowing the batch size to vary with traffic and optionally waiting for a size target or a timeout.
 
@@ -2815,7 +2815,7 @@ Design warrants: `debt`, `dmls`.
 Candidate home concepts:
 
 - **Distribution shift** (`mlsys.distribution-shift`): A difference in the distribution of data across populations or time periods, such as a change between training and deployment that can affect model performance.
-- **Concept drift** (`mlsys.concept-drift`): Change over time in the relationship between inputs and targets, so the same input warrants a different prediction.
+- **Concept drift** (`mlsys.concept-drift`): A change over time in the distribution of outcomes for a given input. A change in how common each class is can cause it, so a team checks that first.
 - **Delayed outcomes** (`mlsys.delayed-outcomes`): Target outcomes that become observable some time after a prediction, delaying evaluation and the use of labeled examples for retraining.
 - **Deployment feedback loop** (`mlsys.feedback-loop`): A deployed system's outputs changing the data or behavior encountered by future learning or evaluation.
 - **Retraining** (`mlsys.retraining`): Training a replacement version of a deployed model on updated or revised data, with timing and data chosen to balance staleness against training and validation cost.
@@ -3201,7 +3201,7 @@ Candidate home concepts:
 - **Health checks and readiness probes** (`mlsys.health-checks`): Periodic checks that gate traffic on replica readiness and can trigger a restart on persistent liveness failure, with startup probes allowing time for model loading.
 - **Metastable failure** (`mlsys.metastable-failure`): A state in which a transient trigger, such as a load spike or slowdown, starts a self-sustaining loop of retries, cache misses, or timeouts that keeps a system overloaded after the trigger is gone.
 - **Timeouts and deadline propagation** (`mlsys.request-timeout`): A caller's time limit propagated to dependencies so they can stop work after the remaining budget expires, bounding caller wait and reducing abandoned work when cancellation is enforced.
-- **In-doubt action** (`mlsys.in-doubt-action`): An external action whose outcome is unknown after dispatch, requiring reconciliation or retry-safe endpoint semantics before recovery chooses whether to repeat or skip it.
+- **In-doubt action** (`mlsys.in-doubt-action`): An admitted external action whose outcome remains unknown, even if dispatch itself is uncertain, so recovery must reconcile the evidence or establish that repeating the action is safe.
 - **Resource deadlock** (`mlsys.resource-deadlock`): A set of tasks or queues stops making progress because each holds resources and needs others that only a blocked member of the set can release.
 - **Saga** (`mlsys.saga`): A sequence of separately committed transactions whose intermediate effects may be visible to others, with a plan to compensate for abandoned work or retry steps that must finish.
 - **Series reliability model** (`mlsys.series-reliability`): A model in which every required component or step must succeed, so independent success probabilities multiply to give the chance of completing the task without failure.
