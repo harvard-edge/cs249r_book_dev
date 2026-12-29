@@ -53,7 +53,7 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../../">
+<meta name="quarto:offset" content="../../">
 <link href="assumptions.html" rel="next">
 <link href="reliability.html" rel="prev">
 <link href="../../shared/assets/images/icons/favicon.png" rel="icon" type="image/png">
@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-300cd2ebec3d32404a30b63866215404.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-a6ef64766011813df5c10aae1b82096f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-4a41a4bebb8ea0623bc2c83da1ca5889.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-a6ef64766011813df5c10aae1b82096f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c7c8108450cddf516a0443e1be1db240.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-77cf6fec7406aa094c0782c9443526e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c7c8108450cddf516a0443e1be1db240.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../../site_libs/quarto-contrib/foldbox/foldbox.css" rel="stylesheet">
 <script src="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
 <link href="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
@@ -122,6 +122,9 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -132,9 +135,11 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -205,7 +210,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -256,12 +267,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -861,7 +871,7 @@ $$
 \newcommand{\ActiveContactIndex}{k}
 \newcommand{\ActiveControlTorque}{\mathbf{u}_{\text{active}}}
 \newcommand{\ActiveInferencePower}{P_{\text{active}}}
-\newcommand{\ActiveLeaseCount}{N_{\text{active}}}
+\newcommand{\ActiveLeaseCount}{N_{\text{lease}}}
 \newcommand{\ActiveMotionDuration}{T_{\text{motion}}}
 \newcommand{\ActiveParameterCount}{P_{\text{model}}}
 \newcommand{\ActivePrefillRequestSet}{\mathcal{P}_{\text{active}}}
@@ -947,7 +957,7 @@ $$
 \newcommand{\AisleWidth}{w}
 \newcommand{\AlertCheckCount}{N_{\text{tests}}}
 \newcommand{\AlertFalsePositiveRate}{\alpha_{\text{fp}}}
-\newcommand{\AlgorithmTaxonomyAxis}{\mathsf{Algorithm}}
+\newcommand{\AlgorithmTaxonomyAxis}{\text{A}}
 \newcommand{\AliasedVibrationFrequency}{f_{\text{alias}}}
 \newcommand{\AliasingHarmonicIndex}{k}
 \newcommand{\AllGatherCompletionTime}{T_{\text{allgather}}}
@@ -1338,7 +1348,6 @@ $$
 \newcommand{\CallPreparationTime}{T_{\text{prep}}}
 \newcommand{\CallTailProbability}{p_{\text{tail}}}
 \newcommand{\CallUsefulWorkTime}{W}
-\newcommand{\CameraCenterArcPosition}{x_{\text{rot}}}
 \newcommand{\CameraExtrinsicRotation}{\mathbf{R}_{bc}}
 \newcommand{\CameraExtrinsicTransform}{\mathbf{T}_{bc}}
 \newcommand{\CameraExtrinsicTranslation}{\mathbf{p}_{bc}}
@@ -1547,7 +1556,7 @@ $$
 \newcommand{\ClockConversionBound}{\epsilon_{\text{sync}}}
 \newcommand{\ClockConversionIntercept}{b_{\text{clk}}}
 \newcommand{\ClockConversionSlope}{a}
-\newcommand{\ClockFrequency}{f}
+\newcommand{\ClockFrequency}{f_{\text{clk}}}
 \newcommand{\ClockOffset}{\theta_{\text{offset}}}
 \newcommand{\ClockPeriod}{T_{\text{clk}}}
 \newcommand{\ClockSynchronizationSkew}{\delta_{\text{skew}}}
@@ -1827,7 +1836,6 @@ $$
 \newcommand{\CountedFailureIndicator}{e}
 \newcommand{\CovariateDriftBound}{\mathcal{O}(S^2 \epsilon)}
 \newcommand{\CoverageFactor}{k}
-\newcommand{\CpuEnergy}{E_{\text{CPU}}}
 \newcommand{\CredibleBrakingDeceleration}{a_{\text{brake}}}
 \newcommand{\CreditWindowCapacity}{N_{\text{win}}}
 \newcommand{\CriticActionReturnEstimate}{Q_{\phi}}
@@ -1900,13 +1908,13 @@ $$
 \newcommand{\DataStallFraction}{f_{\text{stall}}}
 \newcommand{\DataStorageCost}{C_{\text{store}}}
 \newcommand{\DataSupplyRate}{R_{\text{data}}}
-\newcommand{\DataTaxonomyAxis}{\mathsf{Data}}
+\newcommand{\DataTaxonomyAxis}{\text{D}}
 \newcommand{\DataVolume}{D_{\text{vol}}}
 \newcommand{\DatasetQuery}{f}
 \newcommand{\DatasetQueryResult}{v}
 \newcommand{\DatasetShardCount}{K_{\text{shards}}}
 \newcommand{\DatasetSize}{D}
-\newcommand{\DatasetTransferTime}{T}
+\newcommand{\DatasetTransferTime}{T_{\text{xfer}}}
 \newcommand{\DcBusBulkCapacitance}{C_{\text{bus}}}
 \newcommand{\DcBusOvervoltageThreshold}{V_{\text{max\_safe}}}
 \newcommand{\DcBusVoltage}{V_{\text{bus}}}
@@ -2251,7 +2259,7 @@ $$
 \newcommand{\ErasureDataFragmentCount}{d}
 \newcommand{\ErasureParityFragmentCount}{m}
 \newcommand{\ErroneousPredictionCost}{C_{\text{error}}}
-\newcommand{\ErrorBudgetConsumption}{B}
+\newcommand{\ErrorBudgetConsumption}{B_{\text{err}}}
 \newcommand{\ErrorCovarianceDerivative}{\dot{\mathbf{P}}}
 \newcommand{\ErrorFeedbackResidual}{\mathbf{e}}
 \newcommand{\ErrorFeedbackResidualElement}{e}
@@ -2662,7 +2670,6 @@ $$
 \newcommand{\GpdCumulativeDistribution}{F_{\text{GPD}}}
 \newcommand{\GpdScaleParameter}{\tilde{\sigma}}
 \newcommand{\GpuAvailability}{A_{\text{GPU}}}
-\newcommand{\GpuEnergy}{E_{\text{GPU}}}
 \newcommand{\GpuFailureRate}{\lambda_{\text{GPU}}}
 \newcommand{\GpuMttf}{\text{MTTF}_{\text{GPU}}}
 \newcommand{\GpuTopologicalDistance}{d}
@@ -2902,7 +2909,7 @@ $$
 \newcommand{\InputChannelCount}{C_{\text{in}}}
 \newcommand{\InputChannelIndex}{c}
 \newcommand{\InputColumnLieDerivativeOperator}{L_{\mathbf{g}_j}}
-\newcommand{\InputConsumerAcceleratorCount}{N_{\text{GPU}}}
+\newcommand{\InputConsumerAcceleratorCount}{N_{\text{in}}}
 \newcommand{\InputCoordinateCount}{d}
 \newcommand{\InputDistribution}{p(x)}
 \newcommand{\InputFeatureIndex}{i}
@@ -3138,7 +3145,6 @@ $$
 \newcommand{\LatencyQuantileFunction}{Q_p}
 \newcommand{\LatencyRewardExponent}{\beta_{\text{lat}}}
 \newcommand{\LatencySlo}{L_{\text{lat,SLO}}}
-\newcommand{\LatentActionComponent}{u}
 \newcommand{\LatentComponentMean}{\mu_{\phi, j}}
 \newcommand{\LatentComponentStandardDeviation}{\sigma_{\phi, j}}
 \newcommand{\LatentDimension}{d_z}
@@ -3309,7 +3315,7 @@ $$
 \newcommand{\LyapunovPositivityMargin}{\epsilon_{\text{pos}}}
 \newcommand{\LyapunovSublevelSet}{\Omega_c}
 \newcommand{\MacAccumulator}{\text{acc}}
-\newcommand{\MachineTaxonomyAxis}{\mathsf{Machine}}
+\newcommand{\MachineTaxonomyAxis}{\text{M}}
 \newcommand{\MahalanobisDistance}{d_M}
 \newcommand{\ManifestTrackIndex}{k}
 \newcommand{\ManipulatorBaseFrame}{\mathcal{F}_{\text{base}}}
@@ -3411,7 +3417,6 @@ $$
 \newcommand{\MeasurementWindowStart}{t_{\text{start}}}
 \newcommand{\MechanicalEnergy}{E_{\text{mech}}}
 \newcommand{\MechanicalEnergyDerivative}{\dot{E}_{\text{mech}}}
-\newcommand{\MechanicalImpedanceMap}{Z}
 \newcommand{\MechanicalPlantState}{\mathbf{x}}
 \newcommand{\MechanicalWork}{W}
 \newcommand{\MechanismAcceptanceProbability}{p'_{\text{acc}}}
@@ -3426,7 +3431,6 @@ $$
 \newcommand{\MemoryEntryDeathGeneration}{g_{\text{death}}}
 \newcommand{\MemoryHierarchyLevelCount}{N_{\text{mem}}}
 \newcommand{\MemoryHoldDuringWait}{O_{\text{mem}}}
-\newcommand{\MemorySubsystemEnergy}{E_{\text{memory}}}
 \newcommand{\MergedAttentionOutput}{\mathbf{O}^{\text{new}}}
 \newcommand{\MergedSoftmaxMaximum}{m^{\text{new}}}
 \newcommand{\MergedSoftmaxNormalizer}{z^{\text{new}}}
@@ -3893,7 +3897,6 @@ $$
 \newcommand{\PerWorkerBatchSize}{B_{\text{per-worker}}}
 \newcommand{\PerceptionDepthCovariance}{\boldsymbol{\Sigma}_{\text{depth}}}
 \newcommand{\PerceptionDispatchTime}{t_{\text{IPC}}}
-\newcommand{\PerceptionErrorScale}{\epsilon_{\text{scale}}}
 \newcommand{\PeriodicPeakWindingTemperature}{T_{\text{peak}}}
 \newcommand{\PeriodicTaskCount}{n}
 \newcommand{\PermanentMagnetFluxLinkage}{\lambda_{\text{pm}}}
@@ -3984,7 +3987,6 @@ $$
 \newcommand{\PolicyEnsembleCovariance}{\boldsymbol{\Sigma}_{\pi}}
 \newcommand{\PolicyEntropy}{\mathcal{H}}
 \newcommand{\PolicyGaussianMean}{\boldsymbol{\mu}_{\theta}}
-\newcommand{\PolicyGaussianMeanComponent}{\mu^{\pi}}
 \newcommand{\PolicyGaussianStandardDeviation}{\boldsymbol{\sigma}_{\theta}}
 \newcommand{\PolicyGradientBaseline}{b}
 \newcommand{\PolicyGradientEstimate}{\widehat{g}}
@@ -4176,7 +4178,7 @@ $$
 \newcommand{\ProposedGripperCommandSequence}{\mathbf{g}_{1:H}}
 \newcommand{\ProposedJointPositionSequence}{\mathbf{Q}_{1:H}}
 \newcommand{\ProposedJointVelocitySequence}{\dot{\mathbf{Q}}_{1:H}}
-\newcommand{\ProposedOperation}{o}
+\newcommand{\ProposedOperation}{o_{\text{prop}}}
 \newcommand{\ProposerConfidenceScore}{\hat{p}}
 \newcommand{\ProposerEvaluationRate}{f}
 \newcommand{\ProposerInferenceTime}{t_{\text{infer}}}
@@ -4259,7 +4261,6 @@ $$
 \newcommand{\QueueingLatency}{L_{\text{lat,queue}}}
 \newcommand{\QuiescentJunctionTemperature}{T_{\text{j},\text{target}}}
 \newcommand{\QuiescentSocPower}{P_{\text{base}}}
-\newcommand{\QuinticBlendCoefficient}{\mathbf{a}}
 \newcommand{\QuotaReductionSensitivity}{\gamma_{\text{rate}}}
 \newcommand{\RadarChirpSweepSpan}{\text{BW}_{\text{chirp}}}
 \newcommand{\RadarRangeResolution}{\Delta R}
@@ -4361,7 +4362,6 @@ $$
 \newcommand{\ReferenceJointPosition}{q_{\text{reference}}}
 \newcommand{\ReferenceJointPositions}{\mathbf{q}^{\text{ref}}}
 \newcommand{\ReferenceJointVelocities}{\dot{\mathbf{q}}^{\text{ref}}}
-\newcommand{\ReferenceLogProbabilitySum}{\Delta_{\text{ref}}}
 \newcommand{\ReferenceMixingProbability}{\lambda}
 \newcommand{\ReferenceNextTokenDistribution}{q}
 \newcommand{\ReferencePolicy}{\pi_{\text{ref}}}
@@ -4682,7 +4682,6 @@ $$
 \newcommand{\SeamActualAccelerations}{\ddot{\mathbf{q}}_{\text{actual}}}
 \newcommand{\SeamActualConfiguration}{\mathbf{q}_{\text{actual}}}
 \newcommand{\SeamActualVelocities}{\dot{\mathbf{q}}_{\text{actual}}}
-\newcommand{\SeamBlendReference}{\mathbf{s}}
 \newcommand{\SeamBridgeDuration}{T_{\text{blend}}}
 \newcommand{\SeamBridgePosition}{q_{\text{blend}}}
 \newcommand{\SeamInstant}{t_{\text{seam}}}
@@ -4839,7 +4838,6 @@ $$
 \newcommand{\SisaShardCount}{K}
 \newcommand{\SisaTrainingShard}{S}
 \newcommand{\SixthHarmonicTorqueRipple}{\tau_{\text{ripple}}}
-\newcommand{\SkewDisplacementEnvelope}{d_{\text{skew}}}
 \newcommand{\SkillSelectionDistribution}{p_{\text{skill}}}
 \newcommand{\SlaveDriveCount}{S}
 \newcommand{\SlaveDriveIndex}{s}
@@ -4921,7 +4919,6 @@ $$
 \newcommand{\SquareGemmDimension}{N}
 \newcommand{\SquaredGaussianSumQuantile}{\chi}
 \newcommand{\SquaredRadiusSubstitution}{u}
-\newcommand{\SquashedActionComponent}{a_{\text{sq}}}
 \newcommand{\SramCapacity}{M_{\text{SRAM}}}
 \newcommand{\StabilizationErrorThreshold}{\epsilon_{\text{stable}}}
 \newcommand{\StabilizationSlewCeiling}{j_{\text{stable}}}
@@ -5302,7 +5299,7 @@ $$
 \newcommand{\TokenVocabulary}{\mathcal{V}}
 \newcommand{\TokenizationTime}{T_{\text{tokenize}}}
 \newcommand{\ToleranceEllipsoidMatrix}{\mathbf{E}}
-\newcommand{\ToleratedFailureProbability}{\epsilon}
+\newcommand{\ToleratedFailureProbability}{\epsilon_{\text{fail}}}
 \newcommand{\ToleratedPositionError}{\epsilon_{\text{pos}}}
 \newcommand{\TombstonedNodeSet}{V_{\text{tomb}}}
 \newcommand{\TombstonedRecordFraction}{\rho_{\text{dead}}}
@@ -5561,12 +5558,10 @@ $$
 \newcommand{\UnloadedTickExecutionTime}{t_{\text{unloaded}}}
 \newcommand{\UnmitigatedHardwareFaultRate}{\lambda_{\text{unmitigated}}}
 \newcommand{\UnmodeledCommandPathDelay}{\Delta t_{\text{bus}}}
-\newcommand{\UnobservableForceOffset}{\Delta}
 \newcommand{\UnobservedUnknownSpace}{\mathcal{M}_{\text{unknown}}}
 \newcommand{\UnprojectionJacobian}{\mathbf{J}_{\text{unproj}}}
 \newcommand{\UnreservedStopDelay}{\delta}
 \newcommand{\UnshardedLocalExecutionTime}{T_{\text{compute}}}
-\newcommand{\UnsquashedLatentAction}{\mathbf{u}}
 \newcommand{\UntilPrefixTime}{t''}
 \newcommand{\UpdatedErrorCovariance}{\mathbf{P}_{k|k}}
 \newcommand{\UpdatedModelParameters}{\theta_{\text{new}}}
@@ -5610,8 +5605,7 @@ $$
 \newcommand{\VerifierFalseRejectionRate}{\epsilon_{\text{FR}}}
 \newcommand{\VerifierPassProbability}{q}
 \newcommand{\VerifierPrecision}{\Pi_{V}}
-\newcommand{\VerifierTimeout}{T_{\text{out}}}
-\newcommand{\VerifierTrueAcceptanceRate}{u}
+\newcommand{\VerifierTimeout}{T_{\text{ver}}}
 \newcommand{\VersionSkewBound}{k_{\text{skew}}}
 \newcommand{\VertexSlotTime}{d}
 \newcommand{\VerticalFocalLength}{f_y}
@@ -5633,7 +5627,6 @@ $$
 \newcommand{\VoxelBlockCoordinate}{\mathbf{b}}
 \newcommand{\VoxelBlockEdgeLength}{L_{\text{blk}}}
 \newcommand{\VoxelCenterPosition}{\mathbf{p}_{\text{vox}}}
-\newcommand{\VoxelIndex}{i_{\text{vox}}}
 \newcommand{\VoxelOccupancyState}{m}
 \newcommand{\VoxelPitch}{r}
 \newcommand{\VoxelStorageSize}{s_{\text{voxel}}}
@@ -5940,114 +5933,6 @@ $$
 <script src="../../shared/assets/scripts/version-link.js" defer=""></script>
 <script src="../../shared/assets/scripts/subscribe-modal.js" defer=""></script>
 <style>
-.callout-quiz-question {
-  --color1: #F0F0F8;
-  --color2: #5B4B8A;
-  --border-color: #5B4B8A;
-  --background-color: rgba(91, 75, 138, 0.04);
-  --title-background-color: rgba(91, 75, 138, 0.04);
-  --dark-background-color: rgba(91, 75, 138, 0.12);
-  --dark-title-background-color: rgba(91, 75, 138, 0.12);
-}
-.callout-theorem {
-  --color1: #F5F0FA;
-  --color2: #6B46C1;
-  --border-color: #6B46C1;
-  --background-color: rgba(107, 70, 193, 0.04);
-  --title-background-color: rgba(107, 70, 193, 0.04);
-  --dark-background-color: rgba(107, 70, 193, 0.12);
-  --dark-title-background-color: rgba(107, 70, 193, 0.12);
-}
-.callout-warning {
-  --color1: #FEF2F2;
-  --color2: #DC2626;
-  --border-color: #DC2626;
-  --background-color: rgba(220, 38, 38, 0.04);
-  --title-background-color: rgba(220, 38, 38, 0.04);
-  --dark-background-color: rgba(220, 38, 38, 0.12);
-  --dark-title-background-color: rgba(220, 38, 38, 0.12);
-}
-.callout-notebook {
-  --color1: #F4F7FA;
-  --color2: #3F6077;
-  --border-color: #3F6077;
-  --background-color: rgba(63, 96, 119, 0.04);
-  --title-background-color: rgba(63, 96, 119, 0.04);
-  --dark-background-color: rgba(63, 96, 119, 0.12);
-  --dark-title-background-color: rgba(63, 96, 119, 0.12);
-}
-.callout-example {
-  --color1: #F0F8F6;
-  --color2: #148F77;
-  --border-color: #148F77;
-  --background-color: rgba(20, 143, 119, 0.04);
-  --title-background-color: rgba(20, 143, 119, 0.04);
-  --dark-background-color: rgba(20, 143, 119, 0.12);
-  --dark-title-background-color: rgba(20, 143, 119, 0.12);
-}
-.callout-resource-slides {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-checkpoint {
-  --color1: #F7FEE7;
-  --color2: #4D7C0F;
-  --border-color: #4D7C0F;
-  --background-color: rgba(77, 124, 15, 0.04);
-  --title-background-color: rgba(77, 124, 15, 0.04);
-  --dark-background-color: rgba(77, 124, 15, 0.12);
-  --dark-title-background-color: rgba(77, 124, 15, 0.12);
-}
-.callout-colab {
-  --color1: #FFF5E6;
-  --color2: #FF6B35;
-  --border-color: #FF6B35;
-  --background-color: rgba(255, 107, 53, 0.04);
-  --title-background-color: rgba(255, 107, 53, 0.04);
-  --dark-background-color: rgba(255, 107, 53, 0.12);
-  --dark-title-background-color: rgba(255, 107, 53, 0.12);
-}
-.callout-code {
-  --color1: #F2F4F8;
-  --color2: #3C4858;
-  --border-color: #3C4858;
-  --background-color: rgba(60, 72, 88, 0.04);
-  --title-background-color: rgba(60, 72, 88, 0.04);
-  --dark-background-color: rgba(60, 72, 88, 0.12);
-  --dark-title-background-color: rgba(60, 72, 88, 0.12);
-}
-.callout-learning-objectives {
-  --color1: #E8F2EA;
-  --color2: #4A7C59;
-  --border-color: #4A7C59;
-  --background-color: rgba(74, 124, 89, 0.04);
-  --title-background-color: rgba(74, 124, 89, 0.04);
-  --dark-background-color: rgba(74, 124, 89, 0.12);
-  --dark-title-background-color: rgba(74, 124, 89, 0.12);
-}
-.callout-perspective {
-  --color1: #F7F8FA;
-  --color2: #4A5568;
-  --border-color: #4A5568;
-  --background-color: rgba(74, 85, 104, 0.04);
-  --title-background-color: rgba(74, 85, 104, 0.04);
-  --dark-background-color: rgba(74, 85, 104, 0.12);
-  --dark-title-background-color: rgba(74, 85, 104, 0.12);
-}
-.callout-takeaways {
-  --color1: #FCF4F8;
-  --color2: #9D3C72;
-  --border-color: #9D3C72;
-  --background-color: rgba(157, 60, 114, 0.04);
-  --title-background-color: rgba(157, 60, 114, 0.04);
-  --dark-background-color: rgba(157, 60, 114, 0.12);
-  --dark-title-background-color: rgba(157, 60, 114, 0.12);
-}
 .callout-research-questions {
   --color1: #F0F0F8;
   --color2: #5B4B8A;
@@ -6057,14 +5942,14 @@ $$
   --dark-background-color: rgba(91, 75, 138, 0.12);
   --dark-title-background-color: rgba(91, 75, 138, 0.12);
 }
-.callout-resource-exercises {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+.callout-quiz-question {
+  --color1: #F0F0F8;
+  --color2: #5B4B8A;
+  --border-color: #5B4B8A;
+  --background-color: rgba(91, 75, 138, 0.04);
+  --title-background-color: rgba(91, 75, 138, 0.04);
+  --dark-background-color: rgba(91, 75, 138, 0.12);
+  --dark-title-background-color: rgba(91, 75, 138, 0.12);
 }
 .callout-chapter-connection {
   --color1: #F1F5F9;
@@ -6075,32 +5960,50 @@ $$
   --dark-background-color: rgba(100, 116, 139, 0.12);
   --dark-title-background-color: rgba(100, 116, 139, 0.12);
 }
-.callout-lighthouse {
-  --color1: #FDF8E6;
-  --color2: #B8860B;
-  --border-color: #B8860B;
-  --background-color: rgba(184, 134, 11, 0.04);
-  --title-background-color: rgba(184, 134, 11, 0.04);
-  --dark-background-color: rgba(184, 134, 11, 0.12);
-  --dark-title-background-color: rgba(184, 134, 11, 0.12);
+.callout-notebook {
+  --color1: #F4F7FA;
+  --color2: #3F6077;
+  --border-color: #3F6077;
+  --background-color: rgba(63, 96, 119, 0.04);
+  --title-background-color: rgba(63, 96, 119, 0.04);
+  --dark-background-color: rgba(63, 96, 119, 0.12);
+  --dark-title-background-color: rgba(63, 96, 119, 0.12);
 }
-.callout-principle {
-  --color1: #F3F2FA;
-  --color2: #3D3B8E;
-  --border-color: #3D3B8E;
-  --background-color: rgba(61, 59, 142, 0.04);
-  --title-background-color: rgba(61, 59, 142, 0.04);
-  --dark-background-color: rgba(61, 59, 142, 0.12);
-  --dark-title-background-color: rgba(61, 59, 142, 0.12);
+.callout-takeaways {
+  --color1: #FCF4F8;
+  --color2: #9D3C72;
+  --border-color: #9D3C72;
+  --background-color: rgba(157, 60, 114, 0.04);
+  --title-background-color: rgba(157, 60, 114, 0.04);
+  --dark-background-color: rgba(157, 60, 114, 0.12);
+  --dark-title-background-color: rgba(157, 60, 114, 0.12);
 }
-.callout-caution {
-  --color1: #FFFBEB;
-  --color2: #D97706;
-  --border-color: #D97706;
-  --background-color: rgba(217, 119, 6, 0.04);
-  --title-background-color: rgba(217, 119, 6, 0.04);
-  --dark-background-color: rgba(217, 119, 6, 0.12);
-  --dark-title-background-color: rgba(217, 119, 6, 0.12);
+.callout-warning {
+  --color1: #FEF2F2;
+  --color2: #DC2626;
+  --border-color: #DC2626;
+  --background-color: rgba(220, 38, 38, 0.04);
+  --title-background-color: rgba(220, 38, 38, 0.04);
+  --dark-background-color: rgba(220, 38, 38, 0.12);
+  --dark-title-background-color: rgba(220, 38, 38, 0.12);
+}
+.callout-example {
+  --color1: #F0F8F6;
+  --color2: #148F77;
+  --border-color: #148F77;
+  --background-color: rgba(20, 143, 119, 0.04);
+  --title-background-color: rgba(20, 143, 119, 0.04);
+  --dark-background-color: rgba(20, 143, 119, 0.12);
+  --dark-title-background-color: rgba(20, 143, 119, 0.12);
+}
+.callout-resource-videos {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
 }
 .callout-case-study {
   --color1: #FEF2F2;
@@ -6120,7 +6023,61 @@ $$
   --dark-background-color: rgba(197, 48, 48, 0.12);
   --dark-title-background-color: rgba(197, 48, 48, 0.12);
 }
-.callout-resource-videos {
+.callout-principle {
+  --color1: #F3F2FA;
+  --color2: #3D3B8E;
+  --border-color: #3D3B8E;
+  --background-color: rgba(61, 59, 142, 0.04);
+  --title-background-color: rgba(61, 59, 142, 0.04);
+  --dark-background-color: rgba(61, 59, 142, 0.12);
+  --dark-title-background-color: rgba(61, 59, 142, 0.12);
+}
+.callout-caution {
+  --color1: #FFFBEB;
+  --color2: #D97706;
+  --border-color: #D97706;
+  --background-color: rgba(217, 119, 6, 0.04);
+  --title-background-color: rgba(217, 119, 6, 0.04);
+  --dark-background-color: rgba(217, 119, 6, 0.12);
+  --dark-title-background-color: rgba(217, 119, 6, 0.12);
+}
+.callout-checkpoint {
+  --color1: #F7FEE7;
+  --color2: #4D7C0F;
+  --border-color: #4D7C0F;
+  --background-color: rgba(77, 124, 15, 0.04);
+  --title-background-color: rgba(77, 124, 15, 0.04);
+  --dark-background-color: rgba(77, 124, 15, 0.12);
+  --dark-title-background-color: rgba(77, 124, 15, 0.12);
+}
+.callout-lighthouse {
+  --color1: #FDF8E6;
+  --color2: #B8860B;
+  --border-color: #B8860B;
+  --background-color: rgba(184, 134, 11, 0.04);
+  --title-background-color: rgba(184, 134, 11, 0.04);
+  --dark-background-color: rgba(184, 134, 11, 0.12);
+  --dark-title-background-color: rgba(184, 134, 11, 0.12);
+}
+.callout-colab {
+  --color1: #FFF5E6;
+  --color2: #FF6B35;
+  --border-color: #FF6B35;
+  --background-color: rgba(255, 107, 53, 0.04);
+  --title-background-color: rgba(255, 107, 53, 0.04);
+  --dark-background-color: rgba(255, 107, 53, 0.12);
+  --dark-title-background-color: rgba(255, 107, 53, 0.12);
+}
+.callout-learning-objectives {
+  --color1: #E8F2EA;
+  --color2: #4A7C59;
+  --border-color: #4A7C59;
+  --background-color: rgba(74, 124, 89, 0.04);
+  --title-background-color: rgba(74, 124, 89, 0.04);
+  --dark-background-color: rgba(74, 124, 89, 0.12);
+  --dark-title-background-color: rgba(74, 124, 89, 0.12);
+}
+.callout-resource-slides {
   --color1: #E0F2F1;
   --color2: #20B2AA;
   --border-color: #20B2AA;
@@ -6128,6 +6085,15 @@ $$
   --title-background-color: rgba(32, 178, 170, 0.04);
   --dark-background-color: rgba(32, 178, 170, 0.12);
   --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-code {
+  --color1: #F2F4F8;
+  --color2: #3C4858;
+  --border-color: #3C4858;
+  --background-color: rgba(60, 72, 88, 0.04);
+  --title-background-color: rgba(60, 72, 88, 0.04);
+  --dark-background-color: rgba(60, 72, 88, 0.12);
+  --dark-title-background-color: rgba(60, 72, 88, 0.12);
 }
 .callout-definition {
   --color1: #F2F7FA;
@@ -6138,177 +6104,36 @@ $$
   --dark-background-color: rgba(79, 115, 150, 0.12);
   --dark-title-background-color: rgba(79, 115, 150, 0.12);
 }
+.callout-resource-exercises {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-theorem {
+  --color1: #F5F0FA;
+  --color2: #6B46C1;
+  --border-color: #6B46C1;
+  --background-color: rgba(107, 70, 193, 0.04);
+  --title-background-color: rgba(107, 70, 193, 0.04);
+  --dark-background-color: rgba(107, 70, 193, 0.12);
+  --dark-title-background-color: rgba(107, 70, 193, 0.12);
+}
+.callout-perspective {
+  --color1: #F7F8FA;
+  --color2: #4A5568;
+  --border-color: #4A5568;
+  --background-color: rgba(74, 85, 104, 0.04);
+  --title-background-color: rgba(74, 85, 104, 0.04);
+  --dark-background-color: rgba(74, 85, 104, 0.12);
+  --dark-title-background-color: rgba(74, 85, 104, 0.12);
+}
 </style>
 <style>
 @media (prefers-color-scheme: dark) {
-  details.callout-quiz-question {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-  details.callout-quiz-question summary,
-  details.callout-quiz-question summary strong,
-  details.callout-quiz-question > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-quiz-question code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-theorem {
-    --text-color: #e6e6e6;
-    --background-color: rgba(107, 70, 193, 0.12);
-    --title-background-color: rgba(107, 70, 193, 0.12);
-    border-color: #6B46C1;
-  }
-  details.callout-theorem summary,
-  details.callout-theorem summary strong,
-  details.callout-theorem > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-theorem code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-warning {
-    --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
-  }
-  details.callout-warning summary,
-  details.callout-warning summary strong,
-  details.callout-warning > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-  details.callout-notebook summary,
-  details.callout-notebook summary strong,
-  details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-  details.callout-example summary,
-  details.callout-example summary strong,
-  details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-resource-slides {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-  details.callout-resource-slides summary,
-  details.callout-resource-slides summary strong,
-  details.callout-resource-slides > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-resource-slides code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-  details.callout-checkpoint summary,
-  details.callout-checkpoint summary strong,
-  details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-checkpoint code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-colab {
-    --text-color: #e6e6e6;
-    --background-color: rgba(255, 107, 53, 0.12);
-    --title-background-color: rgba(255, 107, 53, 0.12);
-    border-color: #FF6B35;
-  }
-  details.callout-colab summary,
-  details.callout-colab summary strong,
-  details.callout-colab > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-colab code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-  details.callout-code summary,
-  details.callout-code summary strong,
-  details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-  details.callout-learning-objectives summary,
-  details.callout-learning-objectives summary strong,
-  details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-  details.callout-perspective summary,
-  details.callout-perspective summary strong,
-  details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-  details.callout-takeaways summary,
-  details.callout-takeaways summary strong,
-  details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-takeaways code {
-    color: #e6e6e6 !important;
-  }
   details.callout-research-questions {
     --text-color: #e6e6e6;
     --background-color: rgba(91, 75, 138, 0.12);
@@ -6323,18 +6148,18 @@ $$
   details.callout-research-questions code {
     color: #e6e6e6 !important;
   }
-  details.callout-resource-exercises {
+  details.callout-quiz-question {
     --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
   }
-  details.callout-resource-exercises summary,
-  details.callout-resource-exercises summary strong,
-  details.callout-resource-exercises > summary {
+  details.callout-quiz-question summary,
+  details.callout-quiz-question summary strong,
+  details.callout-quiz-question > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-resource-exercises code {
+  details.callout-quiz-question code {
     color: #e6e6e6 !important;
   }
   details.callout-chapter-connection {
@@ -6351,46 +6176,74 @@ $$
   details.callout-chapter-connection code {
     color: #e6e6e6 !important;
   }
-  details.callout-lighthouse {
+  details.callout-notebook {
     --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
   }
-  details.callout-lighthouse summary,
-  details.callout-lighthouse summary strong,
-  details.callout-lighthouse > summary {
+  details.callout-notebook summary,
+  details.callout-notebook summary strong,
+  details.callout-notebook > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-lighthouse code {
+  details.callout-notebook code {
     color: #e6e6e6 !important;
   }
-  details.callout-principle {
+  details.callout-takeaways {
     --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
   }
-  details.callout-principle summary,
-  details.callout-principle summary strong,
-  details.callout-principle > summary {
+  details.callout-takeaways summary,
+  details.callout-takeaways summary strong,
+  details.callout-takeaways > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-principle code {
+  details.callout-takeaways code {
     color: #e6e6e6 !important;
   }
-  details.callout-caution {
+  details.callout-warning {
     --text-color: #e6e6e6;
-    --background-color: rgba(217, 119, 6, 0.12);
-    --title-background-color: rgba(217, 119, 6, 0.12);
-    border-color: #D97706;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
   }
-  details.callout-caution summary,
-  details.callout-caution summary strong,
-  details.callout-caution > summary {
+  details.callout-warning summary,
+  details.callout-warning summary strong,
+  details.callout-warning > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-caution code {
+  details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+  details.callout-example summary,
+  details.callout-example summary strong,
+  details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-example code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+  details.callout-resource-videos summary,
+  details.callout-resource-videos summary strong,
+  details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-resource-videos code {
     color: #e6e6e6 !important;
   }
   details.callout-case-study {
@@ -6421,18 +6274,116 @@ $$
   details.callout-war-story code {
     color: #e6e6e6 !important;
   }
-  details.callout-resource-videos {
+  details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+  details.callout-principle summary,
+  details.callout-principle summary strong,
+  details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-caution {
+    --text-color: #e6e6e6;
+    --background-color: rgba(217, 119, 6, 0.12);
+    --title-background-color: rgba(217, 119, 6, 0.12);
+    border-color: #D97706;
+  }
+  details.callout-caution summary,
+  details.callout-caution summary strong,
+  details.callout-caution > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-caution code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+  details.callout-checkpoint summary,
+  details.callout-checkpoint summary strong,
+  details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+  details.callout-lighthouse summary,
+  details.callout-lighthouse summary strong,
+  details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-colab {
+    --text-color: #e6e6e6;
+    --background-color: rgba(255, 107, 53, 0.12);
+    --title-background-color: rgba(255, 107, 53, 0.12);
+    border-color: #FF6B35;
+  }
+  details.callout-colab summary,
+  details.callout-colab summary strong,
+  details.callout-colab > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-colab code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+  details.callout-learning-objectives summary,
+  details.callout-learning-objectives summary strong,
+  details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-slides {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
     --title-background-color: rgba(32, 178, 170, 0.12);
     border-color: #20B2AA;
   }
-  details.callout-resource-videos summary,
-  details.callout-resource-videos summary strong,
-  details.callout-resource-videos > summary {
+  details.callout-resource-slides summary,
+  details.callout-resource-slides summary strong,
+  details.callout-resource-slides > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-resource-videos code {
+  details.callout-resource-slides code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+  details.callout-code summary,
+  details.callout-code summary strong,
+  details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-code code {
     color: #e6e6e6 !important;
   }
   details.callout-definition {
@@ -6449,175 +6400,49 @@ $$
   details.callout-definition code {
     color: #e6e6e6 !important;
   }
-}
-body.quarto-dark details.callout-quiz-question {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-body.quarto-dark details.callout-quiz-question summary,
-body.quarto-dark details.callout-quiz-question summary strong,
-body.quarto-dark details.callout-quiz-question > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-quiz-question code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-theorem {
-    --text-color: #e6e6e6;
-    --background-color: rgba(107, 70, 193, 0.12);
-    --title-background-color: rgba(107, 70, 193, 0.12);
-    border-color: #6B46C1;
-  }
-body.quarto-dark details.callout-theorem summary,
-body.quarto-dark details.callout-theorem summary strong,
-body.quarto-dark details.callout-theorem > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-theorem code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-warning {
-    --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
-  }
-body.quarto-dark details.callout-warning summary,
-body.quarto-dark details.callout-warning summary strong,
-body.quarto-dark details.callout-warning > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-body.quarto-dark details.callout-notebook summary,
-body.quarto-dark details.callout-notebook summary strong,
-body.quarto-dark details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-body.quarto-dark details.callout-example summary,
-body.quarto-dark details.callout-example summary strong,
-body.quarto-dark details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-resource-slides {
+  details.callout-resource-exercises {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
     --title-background-color: rgba(32, 178, 170, 0.12);
     border-color: #20B2AA;
   }
-body.quarto-dark details.callout-resource-slides summary,
-body.quarto-dark details.callout-resource-slides summary strong,
-body.quarto-dark details.callout-resource-slides > summary {
+  details.callout-resource-exercises summary,
+  details.callout-resource-exercises summary strong,
+  details.callout-resource-exercises > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-resource-slides code {
+  details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-checkpoint {
+  details.callout-theorem {
     --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
+    --background-color: rgba(107, 70, 193, 0.12);
+    --title-background-color: rgba(107, 70, 193, 0.12);
+    border-color: #6B46C1;
   }
-body.quarto-dark details.callout-checkpoint summary,
-body.quarto-dark details.callout-checkpoint summary strong,
-body.quarto-dark details.callout-checkpoint > summary {
+  details.callout-theorem summary,
+  details.callout-theorem summary strong,
+  details.callout-theorem > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-checkpoint code {
+  details.callout-theorem code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-colab {
-    --text-color: #e6e6e6;
-    --background-color: rgba(255, 107, 53, 0.12);
-    --title-background-color: rgba(255, 107, 53, 0.12);
-    border-color: #FF6B35;
-  }
-body.quarto-dark details.callout-colab summary,
-body.quarto-dark details.callout-colab summary strong,
-body.quarto-dark details.callout-colab > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-colab code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-body.quarto-dark details.callout-code summary,
-body.quarto-dark details.callout-code summary strong,
-body.quarto-dark details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-body.quarto-dark details.callout-learning-objectives summary,
-body.quarto-dark details.callout-learning-objectives summary strong,
-body.quarto-dark details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-perspective {
+  details.callout-perspective {
     --text-color: #e6e6e6;
     --background-color: rgba(74, 85, 104, 0.12);
     --title-background-color: rgba(74, 85, 104, 0.12);
     border-color: #4A5568;
   }
-body.quarto-dark details.callout-perspective summary,
-body.quarto-dark details.callout-perspective summary strong,
-body.quarto-dark details.callout-perspective > summary {
+  details.callout-perspective summary,
+  details.callout-perspective summary strong,
+  details.callout-perspective > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-perspective code {
+  details.callout-perspective code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-body.quarto-dark details.callout-takeaways summary,
-body.quarto-dark details.callout-takeaways summary strong,
-body.quarto-dark details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-takeaways code {
-    color: #e6e6e6 !important;
-  }
+}
 body.quarto-dark details.callout-research-questions {
     --text-color: #e6e6e6;
     --background-color: rgba(91, 75, 138, 0.12);
@@ -6632,18 +6457,18 @@ body.quarto-dark details.callout-research-questions > summary {
 body.quarto-dark details.callout-research-questions code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-resource-exercises {
+body.quarto-dark details.callout-quiz-question {
     --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
   }
-body.quarto-dark details.callout-resource-exercises summary,
-body.quarto-dark details.callout-resource-exercises summary strong,
-body.quarto-dark details.callout-resource-exercises > summary {
+body.quarto-dark details.callout-quiz-question summary,
+body.quarto-dark details.callout-quiz-question summary strong,
+body.quarto-dark details.callout-quiz-question > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-resource-exercises code {
+body.quarto-dark details.callout-quiz-question code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-chapter-connection {
@@ -6660,46 +6485,74 @@ body.quarto-dark details.callout-chapter-connection > summary {
 body.quarto-dark details.callout-chapter-connection code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-lighthouse {
+body.quarto-dark details.callout-notebook {
     --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
   }
-body.quarto-dark details.callout-lighthouse summary,
-body.quarto-dark details.callout-lighthouse summary strong,
-body.quarto-dark details.callout-lighthouse > summary {
+body.quarto-dark details.callout-notebook summary,
+body.quarto-dark details.callout-notebook summary strong,
+body.quarto-dark details.callout-notebook > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-lighthouse code {
+body.quarto-dark details.callout-notebook code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-principle {
+body.quarto-dark details.callout-takeaways {
     --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
   }
-body.quarto-dark details.callout-principle summary,
-body.quarto-dark details.callout-principle summary strong,
-body.quarto-dark details.callout-principle > summary {
+body.quarto-dark details.callout-takeaways summary,
+body.quarto-dark details.callout-takeaways summary strong,
+body.quarto-dark details.callout-takeaways > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-principle code {
+body.quarto-dark details.callout-takeaways code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-caution {
+body.quarto-dark details.callout-warning {
     --text-color: #e6e6e6;
-    --background-color: rgba(217, 119, 6, 0.12);
-    --title-background-color: rgba(217, 119, 6, 0.12);
-    border-color: #D97706;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
   }
-body.quarto-dark details.callout-caution summary,
-body.quarto-dark details.callout-caution summary strong,
-body.quarto-dark details.callout-caution > summary {
+body.quarto-dark details.callout-warning summary,
+body.quarto-dark details.callout-warning summary strong,
+body.quarto-dark details.callout-warning > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-caution code {
+body.quarto-dark details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+body.quarto-dark details.callout-example summary,
+body.quarto-dark details.callout-example summary strong,
+body.quarto-dark details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-example code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-videos summary,
+body.quarto-dark details.callout-resource-videos summary strong,
+body.quarto-dark details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-videos code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-case-study {
@@ -6730,18 +6583,116 @@ body.quarto-dark details.callout-war-story > summary {
 body.quarto-dark details.callout-war-story code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-resource-videos {
+body.quarto-dark details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+body.quarto-dark details.callout-principle summary,
+body.quarto-dark details.callout-principle summary strong,
+body.quarto-dark details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-caution {
+    --text-color: #e6e6e6;
+    --background-color: rgba(217, 119, 6, 0.12);
+    --title-background-color: rgba(217, 119, 6, 0.12);
+    border-color: #D97706;
+  }
+body.quarto-dark details.callout-caution summary,
+body.quarto-dark details.callout-caution summary strong,
+body.quarto-dark details.callout-caution > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-caution code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+body.quarto-dark details.callout-checkpoint summary,
+body.quarto-dark details.callout-checkpoint summary strong,
+body.quarto-dark details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+body.quarto-dark details.callout-lighthouse summary,
+body.quarto-dark details.callout-lighthouse summary strong,
+body.quarto-dark details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-colab {
+    --text-color: #e6e6e6;
+    --background-color: rgba(255, 107, 53, 0.12);
+    --title-background-color: rgba(255, 107, 53, 0.12);
+    border-color: #FF6B35;
+  }
+body.quarto-dark details.callout-colab summary,
+body.quarto-dark details.callout-colab summary strong,
+body.quarto-dark details.callout-colab > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-colab code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+body.quarto-dark details.callout-learning-objectives summary,
+body.quarto-dark details.callout-learning-objectives summary strong,
+body.quarto-dark details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-slides {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
     --title-background-color: rgba(32, 178, 170, 0.12);
     border-color: #20B2AA;
   }
-body.quarto-dark details.callout-resource-videos summary,
-body.quarto-dark details.callout-resource-videos summary strong,
-body.quarto-dark details.callout-resource-videos > summary {
+body.quarto-dark details.callout-resource-slides summary,
+body.quarto-dark details.callout-resource-slides summary strong,
+body.quarto-dark details.callout-resource-slides > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-resource-videos code {
+body.quarto-dark details.callout-resource-slides code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+body.quarto-dark details.callout-code summary,
+body.quarto-dark details.callout-code summary strong,
+body.quarto-dark details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-code code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-definition {
@@ -6758,61 +6709,73 @@ body.quarto-dark details.callout-definition > summary {
 body.quarto-dark details.callout-definition code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-resource-exercises {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-exercises summary,
+body.quarto-dark details.callout-resource-exercises summary strong,
+body.quarto-dark details.callout-resource-exercises > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-exercises code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-theorem {
+    --text-color: #e6e6e6;
+    --background-color: rgba(107, 70, 193, 0.12);
+    --title-background-color: rgba(107, 70, 193, 0.12);
+    border-color: #6B46C1;
+  }
+body.quarto-dark details.callout-theorem summary,
+body.quarto-dark details.callout-theorem summary strong,
+body.quarto-dark details.callout-theorem > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-theorem code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+body.quarto-dark details.callout-perspective summary,
+body.quarto-dark details.callout-perspective summary strong,
+body.quarto-dark details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-perspective code {
+    color: #e6e6e6 !important;
+  }
 </style>
 <style>
-details.callout-quiz-question > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
-}
-details.callout-theorem > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_theorem.png");
-}
-details.callout-warning > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
-}
-details.callout-notebook > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
-}
-details.callout-example > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
-}
-details.callout-resource-slides > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
-}
-details.callout-checkpoint > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
-}
-details.callout-colab > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_colab.png");
-}
-details.callout-code > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
-}
-details.callout-learning-objectives > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
-}
-details.callout-perspective > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
-}
-details.callout-takeaways > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
-}
 details.callout-research-questions > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
 }
-details.callout-resource-exercises > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
+details.callout-quiz-question > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
 }
 details.callout-chapter-connection > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
 }
-details.callout-lighthouse > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
+details.callout-notebook > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
 }
-details.callout-principle > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
+details.callout-takeaways > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
 }
-details.callout-caution > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
+details.callout-warning > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
+}
+details.callout-example > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
+}
+details.callout-resource-videos > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
 }
 details.callout-case-study > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
@@ -6820,11 +6783,41 @@ details.callout-case-study > summary::before {
 details.callout-war-story > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
 }
-details.callout-resource-videos > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
+details.callout-principle > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
+}
+details.callout-caution > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
+}
+details.callout-checkpoint > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
+}
+details.callout-lighthouse > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
+}
+details.callout-colab > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_colab.png");
+}
+details.callout-learning-objectives > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
+}
+details.callout-resource-slides > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
+}
+details.callout-code > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
 }
 details.callout-definition > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_definition.png");
+}
+details.callout-resource-exercises > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
+}
+details.callout-theorem > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_theorem.png");
+}
+details.callout-perspective > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
 }
 </style>
     <style type="text/css">
@@ -6931,6 +6924,11 @@ window.Quarto = {
     <a class="dropdown-item" href="https://mlsysbook.ai/tinytorch/"><i class="bi bi-fire" role="img">
 </i> 
  <span class="dropdown-text">TinyTorch (Standalone Book)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://mlsysbook.ai/about/editions.html"><i class="bi bi-book" role="img">
+</i> 
+ <span class="dropdown-text">Volume I in Print (MIT Press)</span></a>
   </li>  
     </ul>
   </li>
@@ -7137,10 +7135,10 @@ window.Quarto = {
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e28d357ff29e90b64786fba0880b27f7" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">88573b72</code> • 2026-12-25 07:34 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
-<p><span class="mls-ann-line"><strong>Scaling Machine Learning Systems (Volume II)</strong>: the preview edition, on distributed training, fleet operations, and responsible deployment.</span> <span class="mls-ann-line"><strong>The books:</strong> <a href="../../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../../">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="../../../vol3/">Agentic Machine Learning Systems</a> (draft) · <a href="../../../vol4/">Physical AI</a> (draft)</span>. All are open access.</span> <span class="mls-ann-line mls-ann-siblings"><strong>Companion resources:</strong> <a href="https://mlsysbook.ai/tinytorch/">TinyTorch</a> (build) · <a href="https://mlsysbook.ai/kits/">Hardware Kits</a> (deploy) · <a href="https://mlsysbook.ai/mlsysim/">MLSys·im</a> (model) · <a href="https://mlsysbook.ai/studysheets/#vol2">Study Sheets</a> (review) · <a href="https://mlsysbook.ai/slides/">Lecture Slides</a> (teach) · <a href="https://mlsysbook.ai/instructors/">Instructor Hub</a> (teach) · <a href="https://mlsysbook.ai/staffml/">StaffML</a> (practice) · <a href="https://mlsysbook.ai/newsletter/">Newsletter</a></span></p>
-</div><i class="bi bi-x-lg quarto-announcement-action" style="display: none;"></i></div>
+  <div id="quarto-announcement" data-announcement-id="bb7d7601c51a7d8004e4e52b431c1fcc" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">59338ebc</code> • 2026-12-29 01:59 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Read</span> <strong>Volume II</strong> <span class="mls-ctx-blurb">Scaling Machine Learning Systems</span> <span class="mls-ctx-status">preview</span></span><span class="mls-ctx-next" role="navigation" aria-label="Volumes"><a class="mls-ctx-link no-external" href="../../../vol1/">Vol I</a><a class="mls-ctx-link is-current no-external" aria-current="true" href="../../">Vol II</a><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../../vol3/">Vol III</a></span><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../../vol4/">Vol IV</a></span></span></span></p>
+</div></div>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
@@ -7438,7 +7436,7 @@ window.Quarto = {
   <li><a href="#sec-appdx-inference-scale-mgck-queue-model-gpu-serving-c4c4" id="toc-sec-appdx-inference-scale-mgck-queue-model-gpu-serving-c4c4" class="nav-link" data-scroll-target="#sec-appdx-inference-scale-mgck-queue-model-gpu-serving-c4c4">Queuing notation and batched service rate</a></li>
   <li><a href="#sec-appdx-inference-scale-response-time-analysis-ffc3" id="toc-sec-appdx-inference-scale-response-time-analysis-ffc3" class="nav-link" data-scroll-target="#sec-appdx-inference-scale-response-time-analysis-ffc3">Response time analysis</a></li>
   <li><a href="#sec-appdx-inference-scale-optimal-batch-size-derivation-3a3c" id="toc-sec-appdx-inference-scale-optimal-batch-size-derivation-3a3c" class="nav-link" data-scroll-target="#sec-appdx-inference-scale-optimal-batch-size-derivation-3a3c">Optimal batch size derivation</a></li>
-  <li><a href="#sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf" id="toc-sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf" class="nav-link" data-scroll-target="#sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf">GPT-3 serving at 100 QPS</a></li>
+  <li><a href="#sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf" id="toc-sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf" class="nav-link" data-scroll-target="#sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf">Batched single-pass serving</a></li>
   <li><a href="#sec-appdx-inference-scale-decision-framework-batch-size-selection-given-sla-8e4e" id="toc-sec-appdx-inference-scale-decision-framework-batch-size-selection-given-sla-8e4e" class="nav-link" data-scroll-target="#sec-appdx-inference-scale-decision-framework-batch-size-selection-given-sla-8e4e">Batch size selection framework given an SLO</a></li>
   <li><a href="#sec-appdx-inference-scale-tradeoff-curves-visualizing-operating-region-9f95" id="toc-sec-appdx-inference-scale-tradeoff-curves-visualizing-operating-region-9f95" class="nav-link" data-scroll-target="#sec-appdx-inference-scale-tradeoff-curves-visualizing-operating-region-9f95">Trade-off curves for visualizing the operating region</a></li>
   </ul></li>
@@ -7470,7 +7468,7 @@ window.Quarto = {
 </section>
 <section id="sec-appdx-appendix-inference-serving" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="sec-appdx-appendix-inference-serving">Serving Performance Analysis</h2>
-<p>When a GPT-3 serving replica accepts a sustained load of 100 queries per second, an aggressive batch size can saturate high-bandwidth memory with key-value states while a conservative batch size causes the arrival queue to grow without bound. Serving performance analysis therefore has two coupled layers. The queue determines how requests wait, batch, and shed under stochastic arrivals; the key-value cache determines how much live state the accelerator can hold while meeting the latency budget. Because a replica must both keep its arrival queue stable and hold the key-value cache of every actively executing request in device memory, sizing it requires solving the queuing delay curve and then bounding the number of concurrently executing requests against cache capacity.</p>
+<p>When a serving replica accepts a sustained load of 100 queries per second, too small a batch size leaves fixed per-batch overhead unamortized so the arrival queue grows without bound, while too large a batch size inflates batch-formation delay and, for autoregressive models, can exhaust high-bandwidth memory with key-value states. Serving performance analysis therefore has two coupled layers. The queue determines how requests wait, batch, and shed under stochastic arrivals; the key-value cache determines how much live state the accelerator can hold while meeting the latency budget. Because a replica must both keep its arrival queue stable and hold the key-value cache of every actively executing request in device memory, sizing it requires solving the queuing delay curve and then bounding the number of concurrently executing requests against cache capacity.</p>
 <section id="sec-appdx-inference-scale-queuing-theory-batched-inference-bbf0" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="sec-appdx-inference-scale-queuing-theory-batched-inference-bbf0">Queuing theory for batched inference</h3>
 <p>Processing requests one at a time can leave GPU tensor cores starved for work, yet waiting to accumulate a batch of 64 requests can add tens to hundreds of milliseconds of collection delay, depending on the arrival rate, before the first kernel even launches. Batching trades waiting time for throughput, and production systems require quantitative analysis to choose batch sizes under stochastic arrival patterns. Queuing theory provides the mathematical framework to derive these operating points and to explain why certain batch sizes outperform others under specific load conditions.</p>
@@ -7496,7 +7494,7 @@ Jain, R. 1991. <em>The Art of Computer Systems Performance Analysis: <span>Techn
 Erlang, Agner Krarup. 1909. <span>“The Theory of Probabilities and Telephone Conversations.”</span> <em>Nyt Tidsskrift for Matematik B</em> 20: 33–39.
 </div></div><p>For a batched inference system with batch size <span class="math inline">\(\BatchSize\)</span>, service time becomes a function of batch size. Let <span class="math inline">\(\BatchServiceTime(\BatchSize)\)</span> denote the time to process a batch of <span class="math inline">\(\BatchSize\)</span> requests. From the physics of batching (<strong><a href="../../10_inference/10_inference.html#sec-inference-scale-batching-strategies-scale-6733">Batching Strategies at Scale</a></strong>), <a href="#eq-service-time-batch" class="quarto-xref">equation&nbsp;1</a> models this as:</p>
 <p><span id="eq-service-time-batch"><span class="math display">\[\BatchServiceTime(\BatchSize) = \BatchFixedOverheadTime+ \MarginalRequestServiceTime\cdot \BatchSize \tag{1}\]</span></span></p>
-<p>where <span class="math inline">\(\BatchFixedOverheadTime\)</span> represents fixed service overhead (kernel launch, weight loading from high-bandwidth memory (HBM)) and <span class="math inline">\(\MarginalRequestServiceTime\)</span> represents marginal per-request computation time. This linear model captures the first-order behavior observed in production systems, though actual service times may grow faster than linearly when memory bandwidth saturates at large batch sizes.</p>
+<p>where <span class="math inline">\(\BatchFixedOverheadTime\)</span> represents fixed service overhead (kernel launch, weight loading from high-bandwidth memory (HBM)) and <span class="math inline">\(\MarginalRequestServiceTime\)</span> represents marginal per-request computation time. This linear model captures the first-order behavior observed in production systems, though actual service times depart from this line once compute saturates or KV-cache and memory-hierarchy contention grow at large batch sizes.</p>
 <p>The <strong>effective service rate</strong> for batched processing divides the batch size by the batch execution time. That ratio determines the maximum sustained request throughput at a given batch size:</p>
 <p><span class="math display">\[\EffectiveServiceRate(\BatchSize) = \frac{\BatchSize}{\BatchServiceTime(\BatchSize)} = \frac{\BatchSize}{\BatchFixedOverheadTime+ \MarginalRequestServiceTime\cdot \BatchSize}\]</span></p>
 <p>The effective rate increases with batch size, approaching the asymptotic limit <span class="math inline">\(1/\MarginalRequestServiceTime\)</span> as <span class="math inline">\(\BatchSize\to \infty\)</span>. Once fixed launch and weight-loading overheads are amortized, marginal per-request work sets the throughput ceiling.</p>
@@ -7531,11 +7529,13 @@ Erlang, Agner Krarup. 1909. <span>“The Theory of Probabilities and Telephone C
 <p>The constraint ensures system stability so that the effective service rate strictly exceeds the arrival rate. Without that margin, a queue with unlimited capacity grows without bound under stochastic arrivals.</p>
 <p>For a high-traffic regime in which batches of size <span class="math inline">\(\BatchSize\)</span> reliably fill before timeout, substituting the response time components gives a closed-form objective. Each term in the sum responds differently as <span class="math inline">\(\BatchSize\)</span> increases:</p>
 <p><span class="math display">\[\mathbb{E}[\RequestResponseTime(\BatchSize)] = \QueueWaitTime(\BatchSize) + \frac{\BatchSize-1}{2\ArrivalRate} + \BatchServiceTime(\BatchSize)\]</span></p>
-<p>For a tractable waiting-time estimate, use an M/G/1 surrogate that treats batches as Poisson “super-requests.” If the request arrival rate is <span class="math inline">\(\ArrivalRate\)</span> and the average batch size is <span class="math inline">\(\BatchSize\)</span>, this surrogate uses batch arrival rate <span class="math inline">\(\BatchArrivalRate=\ArrivalRate/\BatchSize\)</span>. That Poisson-batch approximation is not the exact process produced by grouping Poisson request arrivals, because fixed-size grouping yields Erlang inter-batch times; finite <span class="math inline">\(\QueueSystemCapacity\)</span> or <span class="math inline">\(\QueueServerCount&gt;1\)</span> requires a bulk-service model or simulation. Within the explicit surrogate, the Pollaczek-Khinchine formula gives:</p>
+<p>For a tractable waiting-time estimate, use an M/G/1 surrogate that treats batches as Poisson “super-requests.” If the request arrival rate is <span class="math inline">\(\ArrivalRate\)</span> and the average batch size is <span class="math inline">\(\BatchSize\)</span>, this surrogate uses batch arrival rate <span class="math inline">\(\BatchArrivalRate=\ArrivalRate/\BatchSize\)</span>. That Poisson-batch approximation is not the exact process produced by grouping Poisson request arrivals, because fixed-size grouping yields Erlang-<span class="math inline">\(\BatchSize\)</span> inter-batch times with squared coefficient of variation <span class="math inline">\(\InterarrivalVariationCoefficient^2 = 1/\BatchSize \ll 1\)</span> rather than <span class="math inline">\(\InterarrivalVariationCoefficient^2 = 1\)</span>; finite <span class="math inline">\(\QueueSystemCapacity\)</span> or <span class="math inline">\(\QueueServerCount&gt;1\)</span> likewise requires a bulk-service model or simulation. Under Kingman’s G/G/1 approximation (which recovers the waiting-time model in <strong><a href="../../08_fleet_orchestration/08_fleet_orchestration.html#sec-fleet-orchestration-objectives">Scheduling Objectives and Their Conflicts</a></strong> for Poisson arrivals), expected queuing wait scales with the sum of arrival and service squared coefficients of variation:</p>
+<p><span class="math display">\[\QueueWaitTime \approx \frac{\ServingUtilization}{1 - \ServingUtilization} \cdot \frac{\InterarrivalVariationCoefficient^2 + \ServiceTimeVariationCoefficient^2}{2} \cdot \mathbb{E}[\BatchServiceTime]\]</span></p>
+<p>where <span class="math inline">\(\ServingUtilization = \BatchArrivalRate\cdot \mathbb{E}[\BatchServiceTime] = \ArrivalRate \cdot \mathbb{E}[\BatchServiceTime]/\BatchSize\)</span> is the server utilization and <span class="math inline">\(\ServiceTimeVariationCoefficient\)</span> is the coefficient of variation of batch service time. Setting <span class="math inline">\(\InterarrivalVariationCoefficient^2 = 1\)</span> (the Poisson-super-request surrogate) recovers the Pollaczek-Khinchine formula:</p>
 <p><span class="math display">\[\QueueWaitTime = \frac{\BatchArrivalRate\cdot \mathbb{E}[\BatchServiceTime^2]}{2(1 - \ServingUtilization)}\]</span></p>
-<p>where <span class="math inline">\(\ServingUtilization = \BatchArrivalRate\cdot \mathbb{E}[\BatchServiceTime] = \ArrivalRate \cdot \mathbb{E}[\BatchServiceTime]/\BatchSize\)</span> is the server utilization. The second moment <span class="math inline">\(\mathbb{E}[\BatchServiceTime^2]\)</span> captures service time variability.</p>
-<p>For the linear service time model with deterministic service in this surrogate, the second moment simplifies to <span class="math inline">\(\BatchServiceTime(\BatchSize)^2\)</span>. Substituting that deterministic service time into the Pollaczek-Khinchine relation gives the explicit waiting-time curve:</p>
+<p>where the second moment <span class="math inline">\(\mathbb{E}[\BatchServiceTime^2]\)</span> captures service time variability. For deterministic service (<span class="math inline">\(\ServiceTimeVariationCoefficient = 0\)</span>), <span class="math inline">\(\mathbb{E}[\BatchServiceTime^2] = \BatchServiceTime(\BatchSize)^2\)</span>, giving the explicit M/D/1 super-request surrogate:</p>
 <p><span class="math display">\[\QueueWaitTime(\BatchSize) = \frac{\ArrivalRate \cdot \BatchServiceTime(\BatchSize)^2}{2\BatchSize(1 - \ArrivalRate \cdot \BatchServiceTime(\BatchSize)/\BatchSize)}\]</span></p>
+<p>Because grouping <span class="math inline">\(\BatchSize\)</span> Poisson arrivals cuts arrival variance by <span class="math inline">\(\InterarrivalVariationCoefficient^2 = 1/\BatchSize\)</span>, this M/D/1 super-request formula is a <strong>strongly conservative upper bound</strong> on true Erlang-<span class="math inline">\(\BatchSize\)</span>/D/1 waiting time under smooth Poisson arrivals and deterministic service—overstating exact Erlang-<span class="math inline">\(\BatchSize\)</span>/D/1 queue wait by more than an order of magnitude at moderate batch sizes, as the worked example below quantifies. Conversely, bursty arrivals (<span class="math inline">\(\InterarrivalVariationCoefficient^2 &gt; 1/\BatchSize\)</span>) or variable batch execution times (<span class="math inline">\(\ServiceTimeVariationCoefficient^2 &gt; 0\)</span>) push actual wait back toward or above the M/D/1 curve.</p>
 <p>For production sizing, teams often first enforce a utilization headroom target rather than solving the full latency minimization problem. With <span class="math inline">\(\BatchServiceTime(\BatchSize)=\BatchFixedOverheadTime+\MarginalRequestServiceTime \BatchSize\)</span>, the constraint <span class="math inline">\(\ServingUtilization=\ArrivalRate \BatchServiceTime(\BatchSize)/\BatchSize\leq \TargetServingUtilization\)</span> yields the target-utilization batch bound (<a href="#eq-optimal-batch-approx" class="quarto-xref">equation&nbsp;2</a>):</p>
 <p><span id="eq-optimal-batch-approx"><span class="math display">\[\TargetUtilizationBatchSize(\TargetServingUtilization) = \frac{\ArrivalRate \BatchFixedOverheadTime}{\TargetServingUtilization- \ArrivalRate \MarginalRequestServiceTime} \tag{2}\]</span></span></p>
 <p>where <span class="math inline">\(\TargetServingUtilization\)</span> is the target utilization (typically 0.7–0.8 for production systems to maintain latency headroom) and <span class="math inline">\(\TargetServingUtilization&gt; \ArrivalRate \MarginalRequestServiceTime\)</span>. Setting <span class="math inline">\(\TargetServingUtilization = 1\)</span> gives the continuous stability boundary <span class="math inline">\(\MinimumStableBatchSize = \ArrivalRate\BatchFixedOverheadTime / (1 - \ArrivalRate\MarginalRequestServiceTime)\)</span>, which sets the feasibility floor for SLO-based batch selection in <a href="#sec-appdx-inference-scale-decision-framework-batch-size-selection-given-sla-8e4e" class="quarto-xref">section&nbsp;1.1.1.5</a>.</p>
@@ -7551,24 +7551,24 @@ Erlang, Agner Krarup. 1909. <span>“The Theory of Probabilities and Telephone C
 </div>
 </section>
 <section id="sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf" class="level4 page-columns page-full">
-<h4 class="anchored" data-anchor-id="sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf">GPT-3 serving at 100 QPS</h4>
-<p>Consider a hypothetical prefill-stage sizing exercise for a GPT-3 class model (175B parameters). The following assumed service-time coefficients illustrate the queuing calculation; they are not a measured GPT-3 benchmark:</p>
+<h4 class="anchored" data-anchor-id="sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf">Batched single-pass serving</h4>
+<p>Consider a memory-bandwidth-amortized single-pass inference service—such as a fixed-shape batched decode step or a large batched vision or embedding scoring service—running on one 8<span class="math inline">\(\times\)</span> A100 node where streaming model weights once per batch dominates the step (<span class="math inline">\(\BatchFixedOverheadTime \gg \MarginalRequestServiceTime\)</span>). Compute-bound LLM prefill behaves in the opposite regime: on 8<span class="math inline">\(\times\)</span> A100 GPUs, prefilling a single 2,048-token prompt for 175B-parameter GPT-3 executes <span class="math inline">\(2\Parameters\SequenceLength\)</span> FLOPs and takes 287.2 ms even at 100 percent peak FP16 (about 574.4 ms at 50 percent model FLOPs utilization (MFU)), so <span class="math inline">\(\MarginalRequestServiceTime \gg \BatchFixedOverheadTime\)</span> and batching multiple long prompts amortizes almost nothing. Streaming 350 GB of FP16 weights for one decode step, by contrast, has an ideal HBM floor of 21.5 ms (roughly 50 ms at realistic memory-bandwidth utilization) plus a small marginal cost per sequence, which is the physical regime where batching delivers steep throughput gains. The following illustrative single-pass parameters demonstrate the queuing calculation:</p>
 <ul>
 <li>Arrival rate: <span class="math inline">\(\ArrivalRate =\)</span> 100 requests/second</li>
 <li>Hardware: 8<span class="math inline">\(\times\)</span> A100 GPUs (one DGX A100 node) with tensor parallelism</li>
-<li>Fixed prefill-stage service overhead: <span class="math inline">\(\BatchFixedOverheadTime=\)</span> 50 ms</li>
-<li>Marginal prefill-stage service time: <span class="math inline">\(\MarginalRequestServiceTime=\)</span> 0.5 ms per request</li>
+<li>Fixed per-batch service overhead: <span class="math inline">\(\BatchFixedOverheadTime=\)</span> 50 ms (weight streaming and launch)</li>
+<li>Marginal per-request service time: <span class="math inline">\(\MarginalRequestServiceTime=\)</span> 0.5 ms per request</li>
 <li>Target utilization: <span class="math inline">\(\TargetServingUtilization=\)</span> 0.75</li>
 </ul>
-<p>For the prefill phase (processing the input prompt), service time follows the linear batch model of <a href="#eq-service-time-batch" class="quarto-xref">equation&nbsp;1</a>. Substituting the fixed 50 ms overhead and 0.5 ms marginal cost gives the per-batch execution time:</p>
+<p>For this single-pass weight-streaming workload, service time follows the linear batch model of <a href="#eq-service-time-batch" class="quarto-xref">equation&nbsp;1</a>. Substituting the fixed 50 ms overhead and 0.5 ms marginal cost gives the per-batch execution time:</p>
 <p><span class="math display">\[\BatchServiceTime(\BatchSize) = 50 + 0.5 \cdot \BatchSize \text{ ms}\]</span></p>
 <p>Applying <a href="#eq-optimal-batch-approx" class="quarto-xref">equation&nbsp;2</a> yields the minimum batch size that meets the 75 percent target utilization while leaving 25 percent headroom. The numerator captures the fixed overhead rate and the denominator captures the available utilization margin:</p>
 <p><span class="math display">\[\TargetUtilizationBatchSize \approx \frac{100 \times 0.05}{0.75 - 100 \times 0.0005} = \frac{5}{0.70} \approx 7.14\]</span></p>
-<p>Rounding up gives <span class="math inline">\(\BatchSize=\)</span> 8 as the smallest batch size that meets the target utilization headroom. Evaluating the surrogate response-time expression under the full-batch assumption then shows how larger batches reduce utilization and queuing delay but add batch-accumulation delay (<a href="#tbl-batch-size-comparison" class="quarto-xref">table&nbsp;1</a>).</p>
+<p>Rounding up gives <span class="math inline">\(\BatchSize=\)</span> 8 as the smallest batch size that meets the target utilization headroom. Evaluating the conservative M/D/1 super-request surrogate under the full-batch assumption then shows how larger batches reduce utilization and queuing delay but add batch-accumulation delay (<a href="#tbl-batch-size-comparison" class="quarto-xref">table&nbsp;1</a>).</p>
 <div id="tbl-batch-size-comparison" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-batch-size-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: <strong>Batch Size Impact on GPT-3 Serving Performance</strong>: Batch sizes of 5 or fewer cannot sustain 100 QPS (utilization exceeds 100 percent); <span class="math inline">\(\BatchSize=\)</span> 6 is the smallest stable batch and <span class="math inline">\(\BatchSize=\)</span> 8 the smallest that meets the 75 percent utilization target. Among the tabulated sizes, <span class="math inline">\(\BatchSize=\)</span> 8 has the lowest mean latency, and searching a range of stable integer batch sizes places the minimum of this model near <span class="math inline">\(\BatchSize=\)</span> 10. <span class="math inline">\(\BatchSize=\)</span> 16 has similar mean latency with lower utilization, while <span class="math inline">\(\BatchSize=32\)</span> leaves more headroom but pays a large accumulation-delay penalty.
+Table&nbsp;1: <strong>Batch Size Impact on Single-Pass Serving Performance (M/D/1 Surrogate)</strong>: Batch sizes of 5 or fewer cannot sustain 100 QPS (utilization exceeds 100 percent); <span class="math inline">\(\BatchSize=\)</span> 6 is the smallest stable batch and <span class="math inline">\(\BatchSize=\)</span> 8 the smallest that meets the 75 percent utilization target. Under the conservative M/D/1 super-request surrogate, <span class="math inline">\(\BatchSize=\)</span> 8 has the lowest tabulated mean latency and the integer minimum sits near <span class="math inline">\(\BatchSize=\)</span> 10. Under exact Erlang-<span class="math inline">\(\BatchSize\)</span>/D/1 batch formation with deterministic service, <span class="math inline">\(\InterarrivalVariationCoefficient^2 = 1/\BatchSize\)</span> reduces queuing wait sharply (2.7 ms vs.&nbsp;56.1 ms at <span class="math inline">\(\BatchSize=\)</span> 8), shifting the exact minimum mean latency down to <span class="math inline">\(\BatchSize=\)</span> 7 (about 90.7 ms).
 </figcaption>
 <div aria-describedby="tbl-batch-size-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -7646,18 +7646,18 @@ Table&nbsp;1: <strong>Batch Size Impact on GPT-3 Serving Performance</strong>: B
 <p>Four operational regimes emerge across these batch sizes:</p>
 <ol type="1">
 <li><strong>Unstable regime (batch sizes 1 to 5)</strong>: Utilization exceeds 100 percent, so the system cannot keep up with arrivals and queues grow without bound. Setting <span class="math inline">\(\TargetServingUtilization = 1\)</span> in <a href="#eq-optimal-batch-approx" class="quarto-xref">equation&nbsp;2</a> gives a stability boundary of <span class="math inline">\(\MinimumStableBatchSize\approx\)</span> 5.3, which lies between the last unstable batch size, 5, and the first stable one, 6.</li>
-<li><strong>Utilization-target threshold (batch size 8)</strong>: At 67.5 percent utilization, the system meets the 75 percent target, but queuing delay still contributes substantially to latency (56.1 ms). The single-server M/M/1 curve in <a href="#fig-queuing-hockey-stick" class="quarto-xref">figure&nbsp;1</a> illustrates the shape of this effect. Batch sizes between the stability boundary and this threshold run above the utilization target, near or past the <span class="math inline">\(\ServingUtilization \approx 0.80\)</span> hockey-stick knee and into the caution or danger band, where queuing delay surges nonlinearly as the curve approaches saturation.</li>
-<li><strong>Latency knee (batch sizes 8 to 16)</strong>: Mean latency is lowest in this range, with the model’s minimum near <span class="math inline">\(\BatchSize=\)</span> 10. Batch size 16 trades a few milliseconds of additional total latency for lower utilization and queue wait time (16.5 ms vs.&nbsp;56.1 ms), while <span class="math inline">\(\BatchSize=\)</span> 32 leaves still more utilization headroom but pays too much batch-accumulation delay.</li>
-<li><strong>Diminishing returns (batch sizes beyond 32)</strong>: Further batch size increases reduce utilization in this surrogate but increase accumulation delay. The separate KV-cache example below supplies a decode-memory bound; it is not part of this prefill-time calculation.</li>
+<li><strong>Utilization-target threshold (batch size 8)</strong>: At 67.5 percent utilization, the system meets the 75 percent target. Under the conservative M/D/1 super-request surrogate, queuing delay still reads 56.1 ms, whereas accounting for Erlang-<span class="math inline">\(\BatchSize\)</span> batch formation (<span class="math inline">\(\InterarrivalVariationCoefficient^2 = 1/\BatchSize\)</span>) shrinks the Kingman estimate to 7.0 ms and exact Erlang-<span class="math inline">\(\BatchSize\)</span>/D/1 wait to 2.7 ms (20.6× below the M/D/1 upper bound). The single-server M/M/1 curve in <a href="#fig-queuing-hockey-stick" class="quarto-xref">figure&nbsp;1</a> illustrates why batch sizes between the stability boundary and this threshold run near or past the <span class="math inline">\(\ServingUtilization \approx 0.80\)</span> hockey-stick knee and into the caution or danger band, where queuing delay surges nonlinearly as the curve approaches saturation.</li>
+<li><strong>Latency knee (batch sizes 8 to 16)</strong>: In the M/D/1 surrogate, mean latency bottoms out near <span class="math inline">\(\BatchSize=\)</span> 10, and batch size 16 trades a few milliseconds of additional total latency for lower utilization and surrogate queue wait (16.5 ms vs.&nbsp;56.1 ms). Under exact Erlang-<span class="math inline">\(\BatchSize\)</span>/D/1 deterministic service, the true mean-latency minimum shifts down to <span class="math inline">\(\BatchSize=\)</span> 7 (90.7 ms), because batch-accumulation delay already outweighs the small exact queuing wait by <span class="math inline">\(\BatchSize=\)</span> 8; bursty traffic or variable service times (<span class="math inline">\(\ServiceTimeVariationCoefficient &gt; 0\)</span>) pull the operating knee back upward toward the M/D/1 curve. By <span class="math inline">\(\BatchSize=\)</span> 32, batch-accumulation delay dominates under either model.</li>
+<li><strong>Diminishing returns (batch sizes beyond 32)</strong>: Further batch size increases reduce utilization in this model but increase accumulation delay. The separate GPT-3 KV-cache example below supplies an autoregressive decode-memory ceiling; it bounds concurrent sequences independently of this single-pass queuing calculation.</li>
 </ol>
 <div id="fig-queuing-hockey-stick" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-env="figure" data-fig-pos="htb">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-queuing-hockey-stick-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div id="2d6ab59d" class="cell" data-execution_count="4">
+<div id="defa94b4" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><a href="inference_files/figure-html/cell-5-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1: The Queuing Hockey Stick"><img src="inference_files/figure-html/cell-5-output-1.png" width="1770" height="1350" class="figure-img" alt="Plot of the expected number of requests in an M/M/1 system Q_req versus serving utilization rho_serv from 0 to 1. The curve rises gradually at low utilization, bends upward through illustrative Safe, Caution, and Danger bands, and rises sharply as utilization approaches 1."></a></p>
+<p><a href="inference_files/figure-html/cell-6-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1: The Queuing Hockey Stick"><img src="inference_files/figure-html/cell-6-output-1.png" width="1770" height="1350" class="figure-img" alt="Plot of the expected number of requests in an M/M/1 system Q_req versus serving utilization rho_serv from 0 to 1. The curve rises gradually at low utilization, bends upward through illustrative Safe, Caution, and Danger bands, and rises sharply as utilization approaches 1."></a></p>
 </figure>
 </div>
 </div>
@@ -7704,14 +7704,20 @@ Little, John D. C. 1961. <span>“A Proof for the Queuing Formula: <span><span c
 </section>
 <section id="step-4-account-for-tail-latency" class="level5 unnumbered">
 <h5 class="unnumbered anchored" data-anchor-id="step-4-account-for-tail-latency">Step 4: Account for tail latency</h5>
-<p>If measured response times are approximately Gaussian, their p99 can be estimated from the mean and standard deviation. Adding 2.33 standard deviations captures the 99th percentile of a normal distribution:</p>
-<p><span class="math display">\[\TailRequestLatency \approx \mathbb{E}[\RequestResponseTime] + 2.33 \cdot \ResponseTimeStandardDeviation\]</span></p>
-<p>where <span class="math inline">\(\ResponseTimeStandardDeviation\)</span> is the standard deviation of response time. This Gaussian rule is not a general heavy-traffic approximation because queuing response times are commonly skewed. For exponential response times, p99 is <span class="math inline">\(-\ln(0.01)\mathbb{E}[\RequestResponseTime] \approx 4.6 \cdot \mathbb{E}[\RequestResponseTime]\)</span>; use measured percentiles for production sizing.</p>
+<p>Steps 1 through 3 estimate only the analytical mean <span class="math inline">\(\mathbb{E}[\RequestResponseTime(\BatchSize)]\)</span>, not the tail distribution. Queuing response times are right-skewed, so a symmetric Gaussian shortcut using a measured response-time standard deviation <span class="math inline">\(\ResponseTimeStandardDeviation\)</span> both understates heavy tails and requires measurements that already yield empirical percentiles directly. Instead, screen candidate batch sizes in two stages:</p>
+<ol type="1">
+<li><strong>Analytical screening bound</strong>: For an exponential tail, the 99th percentile is <span class="math inline">\(-\ln(0.01) \approx 4.6\)</span> times the mean <span class="math inline">\(\mathbb{E}[\RequestResponseTime(\BatchSize)]\)</span>. Discard candidate batch sizes whose mean already makes meeting <span class="math inline">\(\LatencySlo\)</span> implausible under this screening ratio:</li>
+</ol>
+<p><span class="math display">\[\TailRequestLatency(\BatchSize) \approx 4.6 \cdot \mathbb{E}[\RequestResponseTime(\BatchSize)]\]</span></p>
+<ol start="2" type="1">
+<li><strong>Empirical tail validation</strong>: Measure actual p99 latency <span class="math inline">\(\TailRequestLatency(\BatchSize)\)</span> across the surviving candidates via discrete-event simulation or a live load test under the production arrival process and request-length distribution.</li>
+</ol>
 </section>
-<section id="step-5-select-optimal-batch-size" class="level5 unnumbered">
-<h5 class="unnumbered anchored" data-anchor-id="step-5-select-optimal-batch-size">Step 5: Select optimal batch size</h5>
-<p>When the objective is maximum throughput under the increasing service-rate model, choose the largest stable, memory-feasible integer batch size whose p99 latency meets the latency target <span class="math inline">\(\LatencySlo\)</span>. Writing that constraint as an optimization problem over the candidate grid gives:</p>
-<p><span class="math display">\[\BatchSize^* = \max\{\BatchSize: \TailRequestLatency(\BatchSize) \leq \LatencySlo\}\]</span></p>
+<section id="step-5-select-slo-feasible-batch-size" class="level5 unnumbered">
+<h5 class="unnumbered anchored" data-anchor-id="step-5-select-slo-feasible-batch-size">Step 5: Select SLO-feasible batch size</h5>
+<p>Distinct from the minimum-mean-latency batch size <span class="math inline">\(\BatchSize^*\)</span> above, when the objective is maximum throughput under the increasing service-rate model, choose the largest stable, memory-feasible integer batch size <span class="math inline">\(\LatencyBoundedBatchSize^*\)</span> whose validated p99 latency meets the latency target <span class="math inline">\(\LatencySlo\)</span>:</p>
+<p><span class="math display">\[\LatencyBoundedBatchSize^* = \max\left\{\BatchSize \in \{\lfloor \MinimumStableBatchSize \rfloor + 1, \ldots, \MaxBatchSize\} : \TailRequestLatency(\BatchSize) \leq \LatencySlo \text{ and memory fits}\right\}\]</span></p>
+<p>For autoregressive models, the upper bound also enforces the KV-cache concurrency ceiling of <a href="#sec-appdx-inference-scale-kv-cache-fundamentals-2ccd" class="quarto-xref">section&nbsp;1.1.2</a>. If this feasible set is empty, no single-replica batch size satisfies stability, memory capacity, and <span class="math inline">\(\LatencySlo\)</span> simultaneously; the deployment must add replicas (reducing per-replica <span class="math inline">\(\ArrivalRate\)</span>), optimize per-step latency (<span class="math inline">\(\BatchFixedOverheadTime\)</span> or <span class="math inline">\(\MarginalRequestServiceTime\)</span>), or relax <span class="math inline">\(\LatencySlo\)</span>.</p>
 <p>Operating rules for batch size selection (<a href="#tbl-batch-decision-framework" class="quarto-xref">table&nbsp;2</a>) balance stability, latency SLOs, and cost efficiency. These rules generate candidate configurations, and load tests must then verify their latency, capacity, and cost under the actual request distribution:</p>
 <div id="tbl-batch-decision-framework" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -7721,9 +7727,9 @@ Table&nbsp;2: <strong>Batch Size Decision Framework</strong>: Systematic approac
 <div aria-describedby="tbl-batch-decision-framework-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 34%">
-<col style="width: 39%">
-<col style="width: 25%">
+<col style="width: 28%">
+<col style="width: 51%">
+<col style="width: 20%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -7750,7 +7756,7 @@ Table&nbsp;2: <strong>Batch Size Decision Framework</strong>: Systematic approac
 </tr>
 <tr class="even">
 <td style="text-align: left;"><span class="math inline">\(\ServingUtilization &gt; 0.85\)</span></td>
-<td style="text-align: left;">Add replicas for headroom</td>
+<td style="text-align: left;">Increase batch size (if SLO and memory allow) or add replicas for headroom</td>
 <td style="text-align: center;">Approaching instability</td>
 </tr>
 </tbody>
@@ -7766,11 +7772,11 @@ Table&nbsp;2: <strong>Batch Size Decision Framework</strong>: Systematic approac
 <div id="fig-batch-tradeoff-curves" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-env="figure" data-fig-pos="htb">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-batch-tradeoff-curves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div id="9c7f6583" class="cell" data-execution_count="6">
+<div id="ec5a37a8" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><a href="inference_files/figure-html/cell-7-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2: Batch Size Trade-Off Curves"><img src="inference_files/figure-html/cell-7-output-1.png" width="1829" height="1050" class="figure-img" alt="Schematic normalized throughput and batch service time versus batch size. Throughput rises toward a ceiling while service time continues to increase. No optimal point or memory boundary is asserted."></a></p>
+<p><a href="inference_files/figure-html/cell-9-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2: Batch Size Trade-Off Curves"><img src="inference_files/figure-html/cell-9-output-1.png" width="1829" height="1050" class="figure-img" alt="Schematic normalized throughput and batch service time versus batch size. Throughput rises toward a ceiling while service time continues to increase. No optimal point or memory boundary is asserted."></a></p>
 </figure>
 </div>
 </div>
@@ -7788,7 +7794,7 @@ Figure&nbsp;2: <strong>Batch Size Trade-Off Curves</strong>: Dimensionless schem
 <li><strong>SLO-constrained optimum</strong>: The best feasible batch size depends on the optimization objective and measured end-to-end latency, including queuing and batch formation. An SLO boundary can constrain that choice without guaranteeing an intersection or a unique optimum.</li>
 <li><strong>Diminishing returns</strong>: In the schematic, fixed work becomes a smaller fraction of each batch, so each doubling yields a smaller throughput gain per added request.</li>
 </ol>
-<p>The queuing-theoretic framework provides the mathematical foundation for the batching strategies introduced in <strong><a href="../../10_inference/10_inference.html#sec-inference-scale-batching-strategies-scale-6733">Batching Strategies at Scale</a></strong>. Where intuition might suggest “larger batches are better for throughput,” stability constraints, latency targets, and diminishing returns create a well-defined optimal operating region that varies by model type and deployment requirements. For autoregressive transformers, any candidate batch inside that queuing-feasible region must also fit its live attention state into accelerator memory.</p>
+<p>The queuing model quantifies the trade-off between batch formation and queuing delay introduced in <strong><a href="../../10_inference/10_inference.html#sec-inference-scale-batching-strategies-scale-6733">Batching Strategies at Scale</a></strong>. Where intuition might suggest “larger batches are better for throughput,” stability constraints, latency targets, and diminishing returns create a well-defined optimal operating region that varies by model type and deployment requirements. For autoregressive transformers, any candidate batch inside that queuing-feasible region must also fit its live attention state into accelerator memory.</p>
 </section>
 </section>
 <section id="sec-appdx-inference-scale-kv-cache-fundamentals-2ccd" class="level3 page-columns page-full">
@@ -7801,12 +7807,12 @@ Kwon, Woosuk, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu,
 <p>For standard multihead attention, where the aggregate KV width equals the hidden width, <span class="math inline">\(\LayerCount\)</span> is the number of layers, <span class="math inline">\(\HiddenDimension\)</span> is the hidden dimension, <span class="math inline">\(\SequenceLength\)</span> is sequence length, <span class="math inline">\(\BatchSize\)</span> is batch size, and <span class="math inline">\(\ElementStorageSize\)</span> is storage size per element in bytes. The factor of 2 accounts for both keys and values. Grouped-query or multiquery attention instead uses the aggregate KV-head width in place of <span class="math inline">\(\HiddenDimension\)</span>.</p>
 <p>Evaluating <a href="#eq-kv-cache-size" class="quarto-xref">equation&nbsp;4</a> for a concrete multi-GPU node shows how quickly the KV cache bounds concurrency. For the 175B GPT-3 model (<span class="math inline">\(\LayerCount =\)</span> 96, <span class="math inline">\(\HiddenDimension=\)</span> 12,288, FP16 <span class="math inline">\(\ElementStorageSize =\)</span> 2 bytes) at its training context length <span class="math inline">\(\SequenceLength=\)</span> 2,048, each request requires:</p>
 <p><span class="math display">\[ \KvCacheMemory / \BatchSize = 2 \times 96 \times 12288 \times 2048 \times 2 \text{ B/request} \approx 9.66 \text{ GB/request} \]</span></p>
-<p>Across 8<span class="math inline">\(\times\)</span> A100 80 GB GPUs (640 GB total HBM), storing model weights in FP16 consumes 350 GB, leaving 290 GB for activation and KV cache memory. Dividing that residual capacity by the per-request cache gives a capacity-only upper bound of 30 concurrent requests. This bound assumes balanced sharding, budgets against the published 80 GB device nameplate (<strong><a href="assumptions.html#sec-appdx-fleet-unit-conventions">Unit Conventions</a></strong>), and reserves no memory for activations, workspaces, runtime state, or allocator losses; an implementable batch may need to be smaller. This capacity ceiling is a decode-memory bound, separate from the prefill analysis of <a href="#tbl-batch-size-comparison" class="quarto-xref">table&nbsp;1</a>: queuing dynamics set the minimum batch size needed for stability and utilization headroom, while HBM capacity caps the number of concurrent requests whose KV caches fit at long context lengths. A serving replica must satisfy both bounds.</p>
+<p>Across 8<span class="math inline">\(\times\)</span> A100 80 GB GPUs (640 GB total HBM), storing model weights in FP16 consumes 350 GB, leaving 290 GB for activation and KV cache memory. Dividing that residual capacity by the per-request cache gives a capacity-only upper bound of 30 concurrent requests. This bound assumes balanced sharding, budgets against the published 80 GB device nameplate (<strong><a href="assumptions.html#sec-appdx-fleet-unit-conventions">Unit Conventions</a></strong>), and reserves no memory for activations, workspaces, runtime state, or allocator losses; an implementable batch may need to be smaller. This capacity ceiling is an autoregressive decode-memory bound, complementary to the single-pass queuing analysis of <a href="#tbl-batch-size-comparison" class="quarto-xref">table&nbsp;1</a>: queuing dynamics set the minimum batch size needed for stability and utilization headroom, while HBM capacity caps the number of concurrent requests whose KV caches fit at long context lengths. A serving replica must satisfy both bounds.</p>
 </section>
 </section>
 <section id="summary" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="summary">Summary</h2>
-<p>Serving performance is bounded by queues and by memory. In a queue with unlimited capacity, mean queue depth and latency grow without bound as utilization <span class="math inline">\(\ServingUtilization\)</span> approaches 1, so production systems retain headroom suited to their workload and SLO. Larger batches raise throughput but add batch-accumulation delay, which produces a latency knee rather than monotonic improvement; the best batch size depends on whether the objective is minimum mean latency, maximum SLO-compliant throughput, or cost. Little’s law, <span class="math inline">\(\RequestConcurrency = \ArrivalRate \RequestTimeInSystem\)</span>, gives a one-line consistency check on any serving measurement. The KV cache grows with sequence length, batch size, and KV-head width and can exceed the model weights (principle <a href="../../parts/deployment_principles.html#pri-autoregressive-bottleneck">18</a>); paging reduces fragmentation and reservation losses without removing the underlying footprint.</p>
+<p>Serving performance is bounded by queues and by memory. In the single-server stochastic model with unlimited queue capacity, mean queue depth and latency grow without bound as utilization <span class="math inline">\(\ServingUtilization\)</span> approaches 1, so production systems retain headroom suited to their workload and SLO. In the full-batch model, larger batches raise throughput but add batch-accumulation delay, so mean latency can reach a minimum. The best batch size depends on whether the objective is minimum mean latency, maximum SLO-compliant throughput, or cost. Little’s law, <span class="math inline">\(\RequestConcurrency = \ArrivalRate \RequestTimeInSystem\)</span>, checks whether mean occupancy, arrival rate, and mean residence time agree over the same steady-state interval. The KV cache grows with sequence length, batch size, and KV-head width and can exceed the model weights (principle <a href="../../parts/deployment_principles.html#pri-autoregressive-bottleneck">18</a>); paging reduces fragmentation and reservation losses without removing the underlying footprint.</p>
 
 
 

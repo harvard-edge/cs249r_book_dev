@@ -53,7 +53,7 @@ div.csl-indent {
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../">
+<meta name="quarto:offset" content="../">
 <link href="../shared/frontmatter/socratiq/socratiq.html" rel="next">
 <link href="ai_use.html" rel="prev">
 <link href="../shared/assets/images/icons/favicon.png" rel="icon" type="image/png">
@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-300cd2ebec3d32404a30b63866215404.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-a6ef64766011813df5c10aae1b82096f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-4a41a4bebb8ea0623bc2c83da1ca5889.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-a6ef64766011813df5c10aae1b82096f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c7c8108450cddf516a0443e1be1db240.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-77cf6fec7406aa094c0782c9443526e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c7c8108450cddf516a0443e1be1db240.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/quarto-contrib/foldbox/foldbox.css" rel="stylesheet">
 <script src="../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
 <link href="../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
@@ -119,6 +119,9 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -129,9 +132,11 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -202,7 +207,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -253,12 +264,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -858,7 +868,7 @@ $$
 \newcommand{\ActiveContactIndex}{k}
 \newcommand{\ActiveControlTorque}{\mathbf{u}_{\text{active}}}
 \newcommand{\ActiveInferencePower}{P_{\text{active}}}
-\newcommand{\ActiveLeaseCount}{N_{\text{active}}}
+\newcommand{\ActiveLeaseCount}{N_{\text{lease}}}
 \newcommand{\ActiveMotionDuration}{T_{\text{motion}}}
 \newcommand{\ActiveParameterCount}{P_{\text{model}}}
 \newcommand{\ActivePrefillRequestSet}{\mathcal{P}_{\text{active}}}
@@ -944,7 +954,7 @@ $$
 \newcommand{\AisleWidth}{w}
 \newcommand{\AlertCheckCount}{N_{\text{tests}}}
 \newcommand{\AlertFalsePositiveRate}{\alpha_{\text{fp}}}
-\newcommand{\AlgorithmTaxonomyAxis}{\mathsf{Algorithm}}
+\newcommand{\AlgorithmTaxonomyAxis}{\text{A}}
 \newcommand{\AliasedVibrationFrequency}{f_{\text{alias}}}
 \newcommand{\AliasingHarmonicIndex}{k}
 \newcommand{\AllGatherCompletionTime}{T_{\text{allgather}}}
@@ -1335,7 +1345,6 @@ $$
 \newcommand{\CallPreparationTime}{T_{\text{prep}}}
 \newcommand{\CallTailProbability}{p_{\text{tail}}}
 \newcommand{\CallUsefulWorkTime}{W}
-\newcommand{\CameraCenterArcPosition}{x_{\text{rot}}}
 \newcommand{\CameraExtrinsicRotation}{\mathbf{R}_{bc}}
 \newcommand{\CameraExtrinsicTransform}{\mathbf{T}_{bc}}
 \newcommand{\CameraExtrinsicTranslation}{\mathbf{p}_{bc}}
@@ -1544,7 +1553,7 @@ $$
 \newcommand{\ClockConversionBound}{\epsilon_{\text{sync}}}
 \newcommand{\ClockConversionIntercept}{b_{\text{clk}}}
 \newcommand{\ClockConversionSlope}{a}
-\newcommand{\ClockFrequency}{f}
+\newcommand{\ClockFrequency}{f_{\text{clk}}}
 \newcommand{\ClockOffset}{\theta_{\text{offset}}}
 \newcommand{\ClockPeriod}{T_{\text{clk}}}
 \newcommand{\ClockSynchronizationSkew}{\delta_{\text{skew}}}
@@ -1824,7 +1833,6 @@ $$
 \newcommand{\CountedFailureIndicator}{e}
 \newcommand{\CovariateDriftBound}{\mathcal{O}(S^2 \epsilon)}
 \newcommand{\CoverageFactor}{k}
-\newcommand{\CpuEnergy}{E_{\text{CPU}}}
 \newcommand{\CredibleBrakingDeceleration}{a_{\text{brake}}}
 \newcommand{\CreditWindowCapacity}{N_{\text{win}}}
 \newcommand{\CriticActionReturnEstimate}{Q_{\phi}}
@@ -1897,13 +1905,13 @@ $$
 \newcommand{\DataStallFraction}{f_{\text{stall}}}
 \newcommand{\DataStorageCost}{C_{\text{store}}}
 \newcommand{\DataSupplyRate}{R_{\text{data}}}
-\newcommand{\DataTaxonomyAxis}{\mathsf{Data}}
+\newcommand{\DataTaxonomyAxis}{\text{D}}
 \newcommand{\DataVolume}{D_{\text{vol}}}
 \newcommand{\DatasetQuery}{f}
 \newcommand{\DatasetQueryResult}{v}
 \newcommand{\DatasetShardCount}{K_{\text{shards}}}
 \newcommand{\DatasetSize}{D}
-\newcommand{\DatasetTransferTime}{T}
+\newcommand{\DatasetTransferTime}{T_{\text{xfer}}}
 \newcommand{\DcBusBulkCapacitance}{C_{\text{bus}}}
 \newcommand{\DcBusOvervoltageThreshold}{V_{\text{max\_safe}}}
 \newcommand{\DcBusVoltage}{V_{\text{bus}}}
@@ -2248,7 +2256,7 @@ $$
 \newcommand{\ErasureDataFragmentCount}{d}
 \newcommand{\ErasureParityFragmentCount}{m}
 \newcommand{\ErroneousPredictionCost}{C_{\text{error}}}
-\newcommand{\ErrorBudgetConsumption}{B}
+\newcommand{\ErrorBudgetConsumption}{B_{\text{err}}}
 \newcommand{\ErrorCovarianceDerivative}{\dot{\mathbf{P}}}
 \newcommand{\ErrorFeedbackResidual}{\mathbf{e}}
 \newcommand{\ErrorFeedbackResidualElement}{e}
@@ -2659,7 +2667,6 @@ $$
 \newcommand{\GpdCumulativeDistribution}{F_{\text{GPD}}}
 \newcommand{\GpdScaleParameter}{\tilde{\sigma}}
 \newcommand{\GpuAvailability}{A_{\text{GPU}}}
-\newcommand{\GpuEnergy}{E_{\text{GPU}}}
 \newcommand{\GpuFailureRate}{\lambda_{\text{GPU}}}
 \newcommand{\GpuMttf}{\text{MTTF}_{\text{GPU}}}
 \newcommand{\GpuTopologicalDistance}{d}
@@ -2899,7 +2906,7 @@ $$
 \newcommand{\InputChannelCount}{C_{\text{in}}}
 \newcommand{\InputChannelIndex}{c}
 \newcommand{\InputColumnLieDerivativeOperator}{L_{\mathbf{g}_j}}
-\newcommand{\InputConsumerAcceleratorCount}{N_{\text{GPU}}}
+\newcommand{\InputConsumerAcceleratorCount}{N_{\text{in}}}
 \newcommand{\InputCoordinateCount}{d}
 \newcommand{\InputDistribution}{p(x)}
 \newcommand{\InputFeatureIndex}{i}
@@ -3135,7 +3142,6 @@ $$
 \newcommand{\LatencyQuantileFunction}{Q_p}
 \newcommand{\LatencyRewardExponent}{\beta_{\text{lat}}}
 \newcommand{\LatencySlo}{L_{\text{lat,SLO}}}
-\newcommand{\LatentActionComponent}{u}
 \newcommand{\LatentComponentMean}{\mu_{\phi, j}}
 \newcommand{\LatentComponentStandardDeviation}{\sigma_{\phi, j}}
 \newcommand{\LatentDimension}{d_z}
@@ -3306,7 +3312,7 @@ $$
 \newcommand{\LyapunovPositivityMargin}{\epsilon_{\text{pos}}}
 \newcommand{\LyapunovSublevelSet}{\Omega_c}
 \newcommand{\MacAccumulator}{\text{acc}}
-\newcommand{\MachineTaxonomyAxis}{\mathsf{Machine}}
+\newcommand{\MachineTaxonomyAxis}{\text{M}}
 \newcommand{\MahalanobisDistance}{d_M}
 \newcommand{\ManifestTrackIndex}{k}
 \newcommand{\ManipulatorBaseFrame}{\mathcal{F}_{\text{base}}}
@@ -3408,7 +3414,6 @@ $$
 \newcommand{\MeasurementWindowStart}{t_{\text{start}}}
 \newcommand{\MechanicalEnergy}{E_{\text{mech}}}
 \newcommand{\MechanicalEnergyDerivative}{\dot{E}_{\text{mech}}}
-\newcommand{\MechanicalImpedanceMap}{Z}
 \newcommand{\MechanicalPlantState}{\mathbf{x}}
 \newcommand{\MechanicalWork}{W}
 \newcommand{\MechanismAcceptanceProbability}{p'_{\text{acc}}}
@@ -3423,7 +3428,6 @@ $$
 \newcommand{\MemoryEntryDeathGeneration}{g_{\text{death}}}
 \newcommand{\MemoryHierarchyLevelCount}{N_{\text{mem}}}
 \newcommand{\MemoryHoldDuringWait}{O_{\text{mem}}}
-\newcommand{\MemorySubsystemEnergy}{E_{\text{memory}}}
 \newcommand{\MergedAttentionOutput}{\mathbf{O}^{\text{new}}}
 \newcommand{\MergedSoftmaxMaximum}{m^{\text{new}}}
 \newcommand{\MergedSoftmaxNormalizer}{z^{\text{new}}}
@@ -3890,7 +3894,6 @@ $$
 \newcommand{\PerWorkerBatchSize}{B_{\text{per-worker}}}
 \newcommand{\PerceptionDepthCovariance}{\boldsymbol{\Sigma}_{\text{depth}}}
 \newcommand{\PerceptionDispatchTime}{t_{\text{IPC}}}
-\newcommand{\PerceptionErrorScale}{\epsilon_{\text{scale}}}
 \newcommand{\PeriodicPeakWindingTemperature}{T_{\text{peak}}}
 \newcommand{\PeriodicTaskCount}{n}
 \newcommand{\PermanentMagnetFluxLinkage}{\lambda_{\text{pm}}}
@@ -3981,7 +3984,6 @@ $$
 \newcommand{\PolicyEnsembleCovariance}{\boldsymbol{\Sigma}_{\pi}}
 \newcommand{\PolicyEntropy}{\mathcal{H}}
 \newcommand{\PolicyGaussianMean}{\boldsymbol{\mu}_{\theta}}
-\newcommand{\PolicyGaussianMeanComponent}{\mu^{\pi}}
 \newcommand{\PolicyGaussianStandardDeviation}{\boldsymbol{\sigma}_{\theta}}
 \newcommand{\PolicyGradientBaseline}{b}
 \newcommand{\PolicyGradientEstimate}{\widehat{g}}
@@ -4173,7 +4175,7 @@ $$
 \newcommand{\ProposedGripperCommandSequence}{\mathbf{g}_{1:H}}
 \newcommand{\ProposedJointPositionSequence}{\mathbf{Q}_{1:H}}
 \newcommand{\ProposedJointVelocitySequence}{\dot{\mathbf{Q}}_{1:H}}
-\newcommand{\ProposedOperation}{o}
+\newcommand{\ProposedOperation}{o_{\text{prop}}}
 \newcommand{\ProposerConfidenceScore}{\hat{p}}
 \newcommand{\ProposerEvaluationRate}{f}
 \newcommand{\ProposerInferenceTime}{t_{\text{infer}}}
@@ -4256,7 +4258,6 @@ $$
 \newcommand{\QueueingLatency}{L_{\text{lat,queue}}}
 \newcommand{\QuiescentJunctionTemperature}{T_{\text{j},\text{target}}}
 \newcommand{\QuiescentSocPower}{P_{\text{base}}}
-\newcommand{\QuinticBlendCoefficient}{\mathbf{a}}
 \newcommand{\QuotaReductionSensitivity}{\gamma_{\text{rate}}}
 \newcommand{\RadarChirpSweepSpan}{\text{BW}_{\text{chirp}}}
 \newcommand{\RadarRangeResolution}{\Delta R}
@@ -4358,7 +4359,6 @@ $$
 \newcommand{\ReferenceJointPosition}{q_{\text{reference}}}
 \newcommand{\ReferenceJointPositions}{\mathbf{q}^{\text{ref}}}
 \newcommand{\ReferenceJointVelocities}{\dot{\mathbf{q}}^{\text{ref}}}
-\newcommand{\ReferenceLogProbabilitySum}{\Delta_{\text{ref}}}
 \newcommand{\ReferenceMixingProbability}{\lambda}
 \newcommand{\ReferenceNextTokenDistribution}{q}
 \newcommand{\ReferencePolicy}{\pi_{\text{ref}}}
@@ -4679,7 +4679,6 @@ $$
 \newcommand{\SeamActualAccelerations}{\ddot{\mathbf{q}}_{\text{actual}}}
 \newcommand{\SeamActualConfiguration}{\mathbf{q}_{\text{actual}}}
 \newcommand{\SeamActualVelocities}{\dot{\mathbf{q}}_{\text{actual}}}
-\newcommand{\SeamBlendReference}{\mathbf{s}}
 \newcommand{\SeamBridgeDuration}{T_{\text{blend}}}
 \newcommand{\SeamBridgePosition}{q_{\text{blend}}}
 \newcommand{\SeamInstant}{t_{\text{seam}}}
@@ -4836,7 +4835,6 @@ $$
 \newcommand{\SisaShardCount}{K}
 \newcommand{\SisaTrainingShard}{S}
 \newcommand{\SixthHarmonicTorqueRipple}{\tau_{\text{ripple}}}
-\newcommand{\SkewDisplacementEnvelope}{d_{\text{skew}}}
 \newcommand{\SkillSelectionDistribution}{p_{\text{skill}}}
 \newcommand{\SlaveDriveCount}{S}
 \newcommand{\SlaveDriveIndex}{s}
@@ -4918,7 +4916,6 @@ $$
 \newcommand{\SquareGemmDimension}{N}
 \newcommand{\SquaredGaussianSumQuantile}{\chi}
 \newcommand{\SquaredRadiusSubstitution}{u}
-\newcommand{\SquashedActionComponent}{a_{\text{sq}}}
 \newcommand{\SramCapacity}{M_{\text{SRAM}}}
 \newcommand{\StabilizationErrorThreshold}{\epsilon_{\text{stable}}}
 \newcommand{\StabilizationSlewCeiling}{j_{\text{stable}}}
@@ -5299,7 +5296,7 @@ $$
 \newcommand{\TokenVocabulary}{\mathcal{V}}
 \newcommand{\TokenizationTime}{T_{\text{tokenize}}}
 \newcommand{\ToleranceEllipsoidMatrix}{\mathbf{E}}
-\newcommand{\ToleratedFailureProbability}{\epsilon}
+\newcommand{\ToleratedFailureProbability}{\epsilon_{\text{fail}}}
 \newcommand{\ToleratedPositionError}{\epsilon_{\text{pos}}}
 \newcommand{\TombstonedNodeSet}{V_{\text{tomb}}}
 \newcommand{\TombstonedRecordFraction}{\rho_{\text{dead}}}
@@ -5558,12 +5555,10 @@ $$
 \newcommand{\UnloadedTickExecutionTime}{t_{\text{unloaded}}}
 \newcommand{\UnmitigatedHardwareFaultRate}{\lambda_{\text{unmitigated}}}
 \newcommand{\UnmodeledCommandPathDelay}{\Delta t_{\text{bus}}}
-\newcommand{\UnobservableForceOffset}{\Delta}
 \newcommand{\UnobservedUnknownSpace}{\mathcal{M}_{\text{unknown}}}
 \newcommand{\UnprojectionJacobian}{\mathbf{J}_{\text{unproj}}}
 \newcommand{\UnreservedStopDelay}{\delta}
 \newcommand{\UnshardedLocalExecutionTime}{T_{\text{compute}}}
-\newcommand{\UnsquashedLatentAction}{\mathbf{u}}
 \newcommand{\UntilPrefixTime}{t''}
 \newcommand{\UpdatedErrorCovariance}{\mathbf{P}_{k|k}}
 \newcommand{\UpdatedModelParameters}{\theta_{\text{new}}}
@@ -5607,8 +5602,7 @@ $$
 \newcommand{\VerifierFalseRejectionRate}{\epsilon_{\text{FR}}}
 \newcommand{\VerifierPassProbability}{q}
 \newcommand{\VerifierPrecision}{\Pi_{V}}
-\newcommand{\VerifierTimeout}{T_{\text{out}}}
-\newcommand{\VerifierTrueAcceptanceRate}{u}
+\newcommand{\VerifierTimeout}{T_{\text{ver}}}
 \newcommand{\VersionSkewBound}{k_{\text{skew}}}
 \newcommand{\VertexSlotTime}{d}
 \newcommand{\VerticalFocalLength}{f_y}
@@ -5630,7 +5624,6 @@ $$
 \newcommand{\VoxelBlockCoordinate}{\mathbf{b}}
 \newcommand{\VoxelBlockEdgeLength}{L_{\text{blk}}}
 \newcommand{\VoxelCenterPosition}{\mathbf{p}_{\text{vox}}}
-\newcommand{\VoxelIndex}{i_{\text{vox}}}
 \newcommand{\VoxelOccupancyState}{m}
 \newcommand{\VoxelPitch}{r}
 \newcommand{\VoxelStorageSize}{s_{\text{voxel}}}
@@ -5937,32 +5930,14 @@ $$
 <script src="../shared/assets/scripts/version-link.js" defer=""></script>
 <script src="../shared/assets/scripts/subscribe-modal.js" defer=""></script>
 <style>
-.callout-colab {
-  --color1: #FFF5E6;
-  --color2: #FF6B35;
-  --border-color: #FF6B35;
-  --background-color: rgba(255, 107, 53, 0.04);
-  --title-background-color: rgba(255, 107, 53, 0.04);
-  --dark-background-color: rgba(255, 107, 53, 0.12);
-  --dark-title-background-color: rgba(255, 107, 53, 0.12);
-}
-.callout-resource-exercises {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-research-questions {
-  --color1: #F0F0F8;
-  --color2: #5B4B8A;
-  --border-color: #5B4B8A;
-  --background-color: rgba(91, 75, 138, 0.04);
-  --title-background-color: rgba(91, 75, 138, 0.04);
-  --dark-background-color: rgba(91, 75, 138, 0.12);
-  --dark-title-background-color: rgba(91, 75, 138, 0.12);
+.callout-theorem {
+  --color1: #F5F0FA;
+  --color2: #6B46C1;
+  --border-color: #6B46C1;
+  --background-color: rgba(107, 70, 193, 0.04);
+  --title-background-color: rgba(107, 70, 193, 0.04);
+  --dark-background-color: rgba(107, 70, 193, 0.12);
+  --dark-title-background-color: rgba(107, 70, 193, 0.12);
 }
 .callout-code {
   --color1: #F2F4F8;
@@ -5982,14 +5957,14 @@ $$
   --dark-background-color: rgba(74, 124, 89, 0.12);
   --dark-title-background-color: rgba(74, 124, 89, 0.12);
 }
-.callout-checkpoint {
-  --color1: #F7FEE7;
-  --color2: #4D7C0F;
-  --border-color: #4D7C0F;
-  --background-color: rgba(77, 124, 15, 0.04);
-  --title-background-color: rgba(77, 124, 15, 0.04);
-  --dark-background-color: rgba(77, 124, 15, 0.12);
-  --dark-title-background-color: rgba(77, 124, 15, 0.12);
+.callout-resource-exercises {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
 }
 .callout-war-story {
   --color1: #FEF2F2;
@@ -6000,33 +5975,6 @@ $$
   --dark-background-color: rgba(197, 48, 48, 0.12);
   --dark-title-background-color: rgba(197, 48, 48, 0.12);
 }
-.callout-chapter-connection {
-  --color1: #F1F5F9;
-  --color2: #64748B;
-  --border-color: #64748B;
-  --background-color: rgba(100, 116, 139, 0.04);
-  --title-background-color: rgba(100, 116, 139, 0.04);
-  --dark-background-color: rgba(100, 116, 139, 0.12);
-  --dark-title-background-color: rgba(100, 116, 139, 0.12);
-}
-.callout-perspective {
-  --color1: #F7F8FA;
-  --color2: #4A5568;
-  --border-color: #4A5568;
-  --background-color: rgba(74, 85, 104, 0.04);
-  --title-background-color: rgba(74, 85, 104, 0.04);
-  --dark-background-color: rgba(74, 85, 104, 0.12);
-  --dark-title-background-color: rgba(74, 85, 104, 0.12);
-}
-.callout-notebook {
-  --color1: #F4F7FA;
-  --color2: #3F6077;
-  --border-color: #3F6077;
-  --background-color: rgba(63, 96, 119, 0.04);
-  --title-background-color: rgba(63, 96, 119, 0.04);
-  --dark-background-color: rgba(63, 96, 119, 0.12);
-  --dark-title-background-color: rgba(63, 96, 119, 0.12);
-}
 .callout-warning {
   --color1: #FEF2F2;
   --color2: #DC2626;
@@ -6036,14 +5984,59 @@ $$
   --dark-background-color: rgba(220, 38, 38, 0.12);
   --dark-title-background-color: rgba(220, 38, 38, 0.12);
 }
-.callout-principle {
-  --color1: #F3F2FA;
-  --color2: #3D3B8E;
-  --border-color: #3D3B8E;
-  --background-color: rgba(61, 59, 142, 0.04);
-  --title-background-color: rgba(61, 59, 142, 0.04);
-  --dark-background-color: rgba(61, 59, 142, 0.12);
-  --dark-title-background-color: rgba(61, 59, 142, 0.12);
+.callout-quiz-question {
+  --color1: #F0F0F8;
+  --color2: #5B4B8A;
+  --border-color: #5B4B8A;
+  --background-color: rgba(91, 75, 138, 0.04);
+  --title-background-color: rgba(91, 75, 138, 0.04);
+  --dark-background-color: rgba(91, 75, 138, 0.12);
+  --dark-title-background-color: rgba(91, 75, 138, 0.12);
+}
+.callout-definition {
+  --color1: #F2F7FA;
+  --color2: #4F7396;
+  --border-color: #4F7396;
+  --background-color: rgba(79, 115, 150, 0.04);
+  --title-background-color: rgba(79, 115, 150, 0.04);
+  --dark-background-color: rgba(79, 115, 150, 0.12);
+  --dark-title-background-color: rgba(79, 115, 150, 0.12);
+}
+.callout-resource-slides {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-checkpoint {
+  --color1: #F7FEE7;
+  --color2: #4D7C0F;
+  --border-color: #4D7C0F;
+  --background-color: rgba(77, 124, 15, 0.04);
+  --title-background-color: rgba(77, 124, 15, 0.04);
+  --dark-background-color: rgba(77, 124, 15, 0.12);
+  --dark-title-background-color: rgba(77, 124, 15, 0.12);
+}
+.callout-case-study {
+  --color1: #FEF2F2;
+  --color2: #C53030;
+  --border-color: #C53030;
+  --background-color: rgba(197, 48, 48, 0.04);
+  --title-background-color: rgba(197, 48, 48, 0.04);
+  --dark-background-color: rgba(197, 48, 48, 0.12);
+  --dark-title-background-color: rgba(197, 48, 48, 0.12);
+}
+.callout-colab {
+  --color1: #FFF5E6;
+  --color2: #FF6B35;
+  --border-color: #FF6B35;
+  --background-color: rgba(255, 107, 53, 0.04);
+  --title-background-color: rgba(255, 107, 53, 0.04);
+  --dark-background-color: rgba(255, 107, 53, 0.12);
+  --dark-title-background-color: rgba(255, 107, 53, 0.12);
 }
 .callout-example {
   --color1: #F0F8F6;
@@ -6054,6 +6047,51 @@ $$
   --dark-background-color: rgba(20, 143, 119, 0.12);
   --dark-title-background-color: rgba(20, 143, 119, 0.12);
 }
+.callout-resource-videos {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-principle {
+  --color1: #F3F2FA;
+  --color2: #3D3B8E;
+  --border-color: #3D3B8E;
+  --background-color: rgba(61, 59, 142, 0.04);
+  --title-background-color: rgba(61, 59, 142, 0.04);
+  --dark-background-color: rgba(61, 59, 142, 0.12);
+  --dark-title-background-color: rgba(61, 59, 142, 0.12);
+}
+.callout-notebook {
+  --color1: #F4F7FA;
+  --color2: #3F6077;
+  --border-color: #3F6077;
+  --background-color: rgba(63, 96, 119, 0.04);
+  --title-background-color: rgba(63, 96, 119, 0.04);
+  --dark-background-color: rgba(63, 96, 119, 0.12);
+  --dark-title-background-color: rgba(63, 96, 119, 0.12);
+}
+.callout-caution {
+  --color1: #FFFBEB;
+  --color2: #D97706;
+  --border-color: #D97706;
+  --background-color: rgba(217, 119, 6, 0.04);
+  --title-background-color: rgba(217, 119, 6, 0.04);
+  --dark-background-color: rgba(217, 119, 6, 0.12);
+  --dark-title-background-color: rgba(217, 119, 6, 0.12);
+}
+.callout-chapter-connection {
+  --color1: #F1F5F9;
+  --color2: #64748B;
+  --border-color: #64748B;
+  --background-color: rgba(100, 116, 139, 0.04);
+  --title-background-color: rgba(100, 116, 139, 0.04);
+  --dark-background-color: rgba(100, 116, 139, 0.12);
+  --dark-title-background-color: rgba(100, 116, 139, 0.12);
+}
 .callout-takeaways {
   --color1: #FCF4F8;
   --color2: #9D3C72;
@@ -6063,7 +6101,7 @@ $$
   --dark-background-color: rgba(157, 60, 114, 0.12);
   --dark-title-background-color: rgba(157, 60, 114, 0.12);
 }
-.callout-quiz-question {
+.callout-research-questions {
   --color1: #F0F0F8;
   --color2: #5B4B8A;
   --border-color: #5B4B8A;
@@ -6081,103 +6119,30 @@ $$
   --dark-background-color: rgba(184, 134, 11, 0.12);
   --dark-title-background-color: rgba(184, 134, 11, 0.12);
 }
-.callout-definition {
-  --color1: #F2F7FA;
-  --color2: #4F7396;
-  --border-color: #4F7396;
-  --background-color: rgba(79, 115, 150, 0.04);
-  --title-background-color: rgba(79, 115, 150, 0.04);
-  --dark-background-color: rgba(79, 115, 150, 0.12);
-  --dark-title-background-color: rgba(79, 115, 150, 0.12);
-}
-.callout-case-study {
-  --color1: #FEF2F2;
-  --color2: #C53030;
-  --border-color: #C53030;
-  --background-color: rgba(197, 48, 48, 0.04);
-  --title-background-color: rgba(197, 48, 48, 0.04);
-  --dark-background-color: rgba(197, 48, 48, 0.12);
-  --dark-title-background-color: rgba(197, 48, 48, 0.12);
-}
-.callout-resource-slides {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-resource-videos {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-caution {
-  --color1: #FFFBEB;
-  --color2: #D97706;
-  --border-color: #D97706;
-  --background-color: rgba(217, 119, 6, 0.04);
-  --title-background-color: rgba(217, 119, 6, 0.04);
-  --dark-background-color: rgba(217, 119, 6, 0.12);
-  --dark-title-background-color: rgba(217, 119, 6, 0.12);
-}
-.callout-theorem {
-  --color1: #F5F0FA;
-  --color2: #6B46C1;
-  --border-color: #6B46C1;
-  --background-color: rgba(107, 70, 193, 0.04);
-  --title-background-color: rgba(107, 70, 193, 0.04);
-  --dark-background-color: rgba(107, 70, 193, 0.12);
-  --dark-title-background-color: rgba(107, 70, 193, 0.12);
+.callout-perspective {
+  --color1: #F7F8FA;
+  --color2: #4A5568;
+  --border-color: #4A5568;
+  --background-color: rgba(74, 85, 104, 0.04);
+  --title-background-color: rgba(74, 85, 104, 0.04);
+  --dark-background-color: rgba(74, 85, 104, 0.12);
+  --dark-title-background-color: rgba(74, 85, 104, 0.12);
 }
 </style>
 <style>
 @media (prefers-color-scheme: dark) {
-  details.callout-colab {
+  details.callout-theorem {
     --text-color: #e6e6e6;
-    --background-color: rgba(255, 107, 53, 0.12);
-    --title-background-color: rgba(255, 107, 53, 0.12);
-    border-color: #FF6B35;
+    --background-color: rgba(107, 70, 193, 0.12);
+    --title-background-color: rgba(107, 70, 193, 0.12);
+    border-color: #6B46C1;
   }
-  details.callout-colab summary,
-  details.callout-colab summary strong,
-  details.callout-colab > summary {
+  details.callout-theorem summary,
+  details.callout-theorem summary strong,
+  details.callout-theorem > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-colab code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-resource-exercises {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-  details.callout-resource-exercises summary,
-  details.callout-resource-exercises summary strong,
-  details.callout-resource-exercises > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-resource-exercises code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-research-questions {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-  details.callout-research-questions summary,
-  details.callout-research-questions summary strong,
-  details.callout-research-questions > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-research-questions code {
+  details.callout-theorem code {
     color: #e6e6e6 !important;
   }
   details.callout-code {
@@ -6208,18 +6173,18 @@ $$
   details.callout-learning-objectives code {
     color: #e6e6e6 !important;
   }
-  details.callout-checkpoint {
+  details.callout-resource-exercises {
     --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
   }
-  details.callout-checkpoint summary,
-  details.callout-checkpoint summary strong,
-  details.callout-checkpoint > summary {
+  details.callout-resource-exercises summary,
+  details.callout-resource-exercises summary strong,
+  details.callout-resource-exercises > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-checkpoint code {
+  details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
   details.callout-war-story {
@@ -6236,48 +6201,6 @@ $$
   details.callout-war-story code {
     color: #e6e6e6 !important;
   }
-  details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-  details.callout-chapter-connection summary,
-  details.callout-chapter-connection summary strong,
-  details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-  details.callout-perspective summary,
-  details.callout-perspective summary strong,
-  details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-  details.callout-notebook summary,
-  details.callout-notebook summary strong,
-  details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
   details.callout-warning {
     --text-color: #e6e6e6;
     --background-color: rgba(220, 38, 38, 0.12);
@@ -6290,48 +6213,6 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-  details.callout-principle summary,
-  details.callout-principle summary strong,
-  details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-  details.callout-example summary,
-  details.callout-example summary strong,
-  details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-  details.callout-takeaways summary,
-  details.callout-takeaways summary strong,
-  details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-takeaways code {
     color: #e6e6e6 !important;
   }
   details.callout-quiz-question {
@@ -6348,20 +6229,6 @@ $$
   details.callout-quiz-question code {
     color: #e6e6e6 !important;
   }
-  details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-  details.callout-lighthouse summary,
-  details.callout-lighthouse summary strong,
-  details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
   details.callout-definition {
     --text-color: #e6e6e6;
     --background-color: rgba(79, 115, 150, 0.12);
@@ -6374,20 +6241,6 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-definition code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-case-study {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-  details.callout-case-study summary,
-  details.callout-case-study summary strong,
-  details.callout-case-study > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-case-study code {
     color: #e6e6e6 !important;
   }
   details.callout-resource-slides {
@@ -6404,6 +6257,62 @@ $$
   details.callout-resource-slides code {
     color: #e6e6e6 !important;
   }
+  details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+  details.callout-checkpoint summary,
+  details.callout-checkpoint summary strong,
+  details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-case-study {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+  details.callout-case-study summary,
+  details.callout-case-study summary strong,
+  details.callout-case-study > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-case-study code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-colab {
+    --text-color: #e6e6e6;
+    --background-color: rgba(255, 107, 53, 0.12);
+    --title-background-color: rgba(255, 107, 53, 0.12);
+    border-color: #FF6B35;
+  }
+  details.callout-colab summary,
+  details.callout-colab summary strong,
+  details.callout-colab > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-colab code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+  details.callout-example summary,
+  details.callout-example summary strong,
+  details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-example code {
+    color: #e6e6e6 !important;
+  }
   details.callout-resource-videos {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
@@ -6416,6 +6325,34 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+  details.callout-principle summary,
+  details.callout-principle summary strong,
+  details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-notebook {
+    --text-color: #e6e6e6;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
+  }
+  details.callout-notebook summary,
+  details.callout-notebook summary strong,
+  details.callout-notebook > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-notebook code {
     color: #e6e6e6 !important;
   }
   details.callout-caution {
@@ -6432,61 +6369,89 @@ $$
   details.callout-caution code {
     color: #e6e6e6 !important;
   }
-  details.callout-theorem {
+  details.callout-chapter-connection {
     --text-color: #e6e6e6;
-    --background-color: rgba(107, 70, 193, 0.12);
-    --title-background-color: rgba(107, 70, 193, 0.12);
-    border-color: #6B46C1;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
   }
-  details.callout-theorem summary,
-  details.callout-theorem summary strong,
-  details.callout-theorem > summary {
+  details.callout-chapter-connection summary,
+  details.callout-chapter-connection summary strong,
+  details.callout-chapter-connection > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-theorem code {
+  details.callout-chapter-connection code {
     color: #e6e6e6 !important;
   }
-}
-body.quarto-dark details.callout-colab {
+  details.callout-takeaways {
     --text-color: #e6e6e6;
-    --background-color: rgba(255, 107, 53, 0.12);
-    --title-background-color: rgba(255, 107, 53, 0.12);
-    border-color: #FF6B35;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
   }
-body.quarto-dark details.callout-colab summary,
-body.quarto-dark details.callout-colab summary strong,
-body.quarto-dark details.callout-colab > summary {
+  details.callout-takeaways summary,
+  details.callout-takeaways summary strong,
+  details.callout-takeaways > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-colab code {
+  details.callout-takeaways code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-resource-exercises {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-exercises summary,
-body.quarto-dark details.callout-resource-exercises summary strong,
-body.quarto-dark details.callout-resource-exercises > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-exercises code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-research-questions {
+  details.callout-research-questions {
     --text-color: #e6e6e6;
     --background-color: rgba(91, 75, 138, 0.12);
     --title-background-color: rgba(91, 75, 138, 0.12);
     border-color: #5B4B8A;
   }
-body.quarto-dark details.callout-research-questions summary,
-body.quarto-dark details.callout-research-questions summary strong,
-body.quarto-dark details.callout-research-questions > summary {
+  details.callout-research-questions summary,
+  details.callout-research-questions summary strong,
+  details.callout-research-questions > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-research-questions code {
+  details.callout-research-questions code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+  details.callout-lighthouse summary,
+  details.callout-lighthouse summary strong,
+  details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+  details.callout-perspective summary,
+  details.callout-perspective summary strong,
+  details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-perspective code {
+    color: #e6e6e6 !important;
+  }
+}
+body.quarto-dark details.callout-theorem {
+    --text-color: #e6e6e6;
+    --background-color: rgba(107, 70, 193, 0.12);
+    --title-background-color: rgba(107, 70, 193, 0.12);
+    border-color: #6B46C1;
+  }
+body.quarto-dark details.callout-theorem summary,
+body.quarto-dark details.callout-theorem summary strong,
+body.quarto-dark details.callout-theorem > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-theorem code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-code {
@@ -6517,18 +6482,18 @@ body.quarto-dark details.callout-learning-objectives > summary {
 body.quarto-dark details.callout-learning-objectives code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-checkpoint {
+body.quarto-dark details.callout-resource-exercises {
     --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
   }
-body.quarto-dark details.callout-checkpoint summary,
-body.quarto-dark details.callout-checkpoint summary strong,
-body.quarto-dark details.callout-checkpoint > summary {
+body.quarto-dark details.callout-resource-exercises summary,
+body.quarto-dark details.callout-resource-exercises summary strong,
+body.quarto-dark details.callout-resource-exercises > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-checkpoint code {
+body.quarto-dark details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-war-story {
@@ -6545,48 +6510,6 @@ body.quarto-dark details.callout-war-story > summary {
 body.quarto-dark details.callout-war-story code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-body.quarto-dark details.callout-chapter-connection summary,
-body.quarto-dark details.callout-chapter-connection summary strong,
-body.quarto-dark details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-body.quarto-dark details.callout-perspective summary,
-body.quarto-dark details.callout-perspective summary strong,
-body.quarto-dark details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-body.quarto-dark details.callout-notebook summary,
-body.quarto-dark details.callout-notebook summary strong,
-body.quarto-dark details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
 body.quarto-dark details.callout-warning {
     --text-color: #e6e6e6;
     --background-color: rgba(220, 38, 38, 0.12);
@@ -6599,48 +6522,6 @@ body.quarto-dark details.callout-warning > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-body.quarto-dark details.callout-principle summary,
-body.quarto-dark details.callout-principle summary strong,
-body.quarto-dark details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-body.quarto-dark details.callout-example summary,
-body.quarto-dark details.callout-example summary strong,
-body.quarto-dark details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-body.quarto-dark details.callout-takeaways summary,
-body.quarto-dark details.callout-takeaways summary strong,
-body.quarto-dark details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-takeaways code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-quiz-question {
@@ -6657,20 +6538,6 @@ body.quarto-dark details.callout-quiz-question > summary {
 body.quarto-dark details.callout-quiz-question code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-body.quarto-dark details.callout-lighthouse summary,
-body.quarto-dark details.callout-lighthouse summary strong,
-body.quarto-dark details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
 body.quarto-dark details.callout-definition {
     --text-color: #e6e6e6;
     --background-color: rgba(79, 115, 150, 0.12);
@@ -6683,20 +6550,6 @@ body.quarto-dark details.callout-definition > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-definition code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-case-study {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-body.quarto-dark details.callout-case-study summary,
-body.quarto-dark details.callout-case-study summary strong,
-body.quarto-dark details.callout-case-study > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-case-study code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-resource-slides {
@@ -6713,6 +6566,62 @@ body.quarto-dark details.callout-resource-slides > summary {
 body.quarto-dark details.callout-resource-slides code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+body.quarto-dark details.callout-checkpoint summary,
+body.quarto-dark details.callout-checkpoint summary strong,
+body.quarto-dark details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-case-study {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+body.quarto-dark details.callout-case-study summary,
+body.quarto-dark details.callout-case-study summary strong,
+body.quarto-dark details.callout-case-study > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-case-study code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-colab {
+    --text-color: #e6e6e6;
+    --background-color: rgba(255, 107, 53, 0.12);
+    --title-background-color: rgba(255, 107, 53, 0.12);
+    border-color: #FF6B35;
+  }
+body.quarto-dark details.callout-colab summary,
+body.quarto-dark details.callout-colab summary strong,
+body.quarto-dark details.callout-colab > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-colab code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+body.quarto-dark details.callout-example summary,
+body.quarto-dark details.callout-example summary strong,
+body.quarto-dark details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-example code {
+    color: #e6e6e6 !important;
+  }
 body.quarto-dark details.callout-resource-videos {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
@@ -6725,6 +6634,34 @@ body.quarto-dark details.callout-resource-videos > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+body.quarto-dark details.callout-principle summary,
+body.quarto-dark details.callout-principle summary strong,
+body.quarto-dark details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-notebook {
+    --text-color: #e6e6e6;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
+  }
+body.quarto-dark details.callout-notebook summary,
+body.quarto-dark details.callout-notebook summary strong,
+body.quarto-dark details.callout-notebook > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-notebook code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-caution {
@@ -6741,30 +6678,80 @@ body.quarto-dark details.callout-caution > summary {
 body.quarto-dark details.callout-caution code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-theorem {
+body.quarto-dark details.callout-chapter-connection {
     --text-color: #e6e6e6;
-    --background-color: rgba(107, 70, 193, 0.12);
-    --title-background-color: rgba(107, 70, 193, 0.12);
-    border-color: #6B46C1;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
   }
-body.quarto-dark details.callout-theorem summary,
-body.quarto-dark details.callout-theorem summary strong,
-body.quarto-dark details.callout-theorem > summary {
+body.quarto-dark details.callout-chapter-connection summary,
+body.quarto-dark details.callout-chapter-connection summary strong,
+body.quarto-dark details.callout-chapter-connection > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-theorem code {
+body.quarto-dark details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+body.quarto-dark details.callout-takeaways summary,
+body.quarto-dark details.callout-takeaways summary strong,
+body.quarto-dark details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-research-questions {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+body.quarto-dark details.callout-research-questions summary,
+body.quarto-dark details.callout-research-questions summary strong,
+body.quarto-dark details.callout-research-questions > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-research-questions code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+body.quarto-dark details.callout-lighthouse summary,
+body.quarto-dark details.callout-lighthouse summary strong,
+body.quarto-dark details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+body.quarto-dark details.callout-perspective summary,
+body.quarto-dark details.callout-perspective summary strong,
+body.quarto-dark details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-perspective code {
     color: #e6e6e6 !important;
   }
 </style>
 <style>
-details.callout-colab > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_colab.png");
-}
-details.callout-resource-exercises > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
-}
-details.callout-research-questions > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
+details.callout-theorem > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_theorem.png");
 }
 details.callout-code > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_code.png");
@@ -6772,56 +6759,62 @@ details.callout-code > summary::before {
 details.callout-learning-objectives > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
 }
-details.callout-checkpoint > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
+details.callout-resource-exercises > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
 }
 details.callout-war-story > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_case_study.png");
 }
-details.callout-chapter-connection > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
-}
-details.callout-perspective > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_perspective.png");
-}
-details.callout-notebook > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_notebook.png");
-}
 details.callout-warning > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_warning.png");
-}
-details.callout-principle > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_principle.png");
-}
-details.callout-example > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_example.png");
-}
-details.callout-takeaways > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
 }
 details.callout-quiz-question > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
 }
-details.callout-lighthouse > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
-}
 details.callout-definition > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_definition.png");
-}
-details.callout-case-study > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_case_study.png");
 }
 details.callout-resource-slides > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
 }
+details.callout-checkpoint > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
+}
+details.callout-case-study > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_case_study.png");
+}
+details.callout-colab > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_colab.png");
+}
+details.callout-example > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_example.png");
+}
 details.callout-resource-videos > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
+}
+details.callout-principle > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_principle.png");
+}
+details.callout-notebook > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_notebook.png");
 }
 details.callout-caution > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_caution.png");
 }
-details.callout-theorem > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_theorem.png");
+details.callout-chapter-connection > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
+}
+details.callout-takeaways > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
+}
+details.callout-research-questions > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
+}
+details.callout-lighthouse > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
+}
+details.callout-perspective > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_perspective.png");
 }
 </style>
     <style type="text/css">
@@ -6928,6 +6921,11 @@ window.Quarto = {
     <a class="dropdown-item" href="https://mlsysbook.ai/tinytorch/"><i class="bi bi-fire" role="img">
 </i> 
  <span class="dropdown-text">TinyTorch (Standalone Book)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://mlsysbook.ai/about/editions.html"><i class="bi bi-book" role="img">
+</i> 
+ <span class="dropdown-text">Volume I in Print (MIT Press)</span></a>
   </li>  
     </ul>
   </li>
@@ -7134,10 +7132,10 @@ window.Quarto = {
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e28d357ff29e90b64786fba0880b27f7" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">88573b72</code> • 2026-12-25 07:34 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
-<p><span class="mls-ann-line"><strong>Scaling Machine Learning Systems (Volume II)</strong>: the preview edition, on distributed training, fleet operations, and responsible deployment.</span> <span class="mls-ann-line"><strong>The books:</strong> <a href="../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="../../vol3/">Agentic Machine Learning Systems</a> (draft) · <a href="../../vol4/">Physical AI</a> (draft)</span>. All are open access.</span> <span class="mls-ann-line mls-ann-siblings"><strong>Companion resources:</strong> <a href="https://mlsysbook.ai/tinytorch/">TinyTorch</a> (build) · <a href="https://mlsysbook.ai/kits/">Hardware Kits</a> (deploy) · <a href="https://mlsysbook.ai/mlsysim/">MLSys·im</a> (model) · <a href="https://mlsysbook.ai/studysheets/#vol2">Study Sheets</a> (review) · <a href="https://mlsysbook.ai/slides/">Lecture Slides</a> (teach) · <a href="https://mlsysbook.ai/instructors/">Instructor Hub</a> (teach) · <a href="https://mlsysbook.ai/staffml/">StaffML</a> (practice) · <a href="https://mlsysbook.ai/newsletter/">Newsletter</a></span></p>
-</div><i class="bi bi-x-lg quarto-announcement-action" style="display: none;"></i></div>
+  <div id="quarto-announcement" data-announcement-id="bb7d7601c51a7d8004e4e52b431c1fcc" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">59338ebc</code> • 2026-12-29 01:59 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Read</span> <strong>Volume II</strong> <span class="mls-ctx-blurb">Scaling Machine Learning Systems</span> <span class="mls-ctx-status">preview</span></span><span class="mls-ctx-next" role="navigation" aria-label="Volumes"><a class="mls-ctx-link no-external" href="../../vol1/">Vol I</a><a class="mls-ctx-link is-current no-external" aria-current="true" href="../">Vol II</a><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../vol3/">Vol III</a></span><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../vol4/">Vol IV</a></span></span></span></p>
+</div></div>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
@@ -7427,6 +7425,11 @@ window.Quarto = {
   <ul>
   <li><a href="#notation" id="toc-notation" class="nav-link active" data-scroll-target="#notation">Notation</a>
   <ul>
+  <li><a href="#sec-notation-governing-laws" id="toc-sec-notation-governing-laws" class="nav-link" data-scroll-target="#sec-notation-governing-laws">The Governing Equations of Distributed Performance</a>
+  <ul class="collapse">
+  <li><a href="#sec-notation-distributed" id="toc-sec-notation-distributed" class="nav-link" data-scroll-target="#sec-notation-distributed">The Fleet Law (distributed step time)</a></li>
+  <li><a href="#sec-notation-scaling-laws" id="toc-sec-notation-scaling-laws" class="nav-link" data-scroll-target="#sec-notation-scaling-laws">Scaling laws of foundation models</a></li>
+  </ul></li>
   <li><a href="#sec-notation-comm-models" id="toc-sec-notation-comm-models" class="nav-link" data-scroll-target="#sec-notation-comm-models">Network Communication Models and Collectives</a>
   <ul class="collapse">
   <li><a href="#sec-notation-alpha-beta" id="toc-sec-notation-alpha-beta" class="nav-link" data-scroll-target="#sec-notation-alpha-beta">The latency and bandwidth model</a></li>
@@ -7447,6 +7450,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#sec-notation-serving-memory-scale" id="toc-sec-notation-serving-memory-scale" class="nav-link" data-scroll-target="#sec-notation-serving-memory-scale">Serving memory and data storage</a></li>
   </ul></li>
+  <li><a href="#sec-notation-conventions-deep-learning-notation-b40d" id="toc-sec-notation-conventions-deep-learning-notation-b40d" class="nav-link" data-scroll-target="#sec-notation-conventions-deep-learning-notation-b40d">Deep Learning Foundations in Distributed Contexts</a></li>
   <li><a href="#sec-notation-governance" id="toc-sec-notation-governance" class="nav-link" data-scroll-target="#sec-notation-governance">Privacy, Robustness, Governance, and Distributed Constants</a>
   <ul class="collapse">
   <li><a href="#sec-notation-privacy-robustness" id="toc-sec-notation-privacy-robustness" class="nav-link" data-scroll-target="#sec-notation-privacy-robustness">Privacy, robustness, and statistical testing</a></li>
@@ -7471,8 +7475,8 @@ window.Quarto = {
 <p>To a machine learning researcher, <span class="math inline">\(\Glyph{B}\)</span> denotes batch size, while to a network engineer, <span class="math inline">\(\Glyph{B}\)</span> denotes bandwidth. In distributed systems, <span class="math inline">\(\Glyph{N}\)</span> represents the count of worker accelerators, whereas in statistics, <span class="math inline">\(\Glyph{N}\)</span> denotes sample count. In high-performance computing, <span class="math inline">\(\Glyph{P}\)</span> is commonly used for processor count, but in deep learning, <span class="math inline">\(\Glyph{P}\)</span> is reserved for model parameter count. Similarly, in this book’s communication models, <span class="math inline">\(\Glyph{\alpha}\)</span> denotes per-message network latency and <span class="math inline">\(\Glyph{\beta}\)</span> denotes link bandwidth, whereas in statistical learning, <span class="math inline">\(\Glyph{\alpha}\)</span> represents a power-law scaling exponent and <span class="math inline">\(\Glyph{\beta}\)</span> represents optimizer momentum.</p>
 <p>These collisions arise because machine learning at scale combines three fields that developed their mathematical conventions independently: machine learning, distributed systems, and high-performance data center networking. Training and serving modern foundation models requires orchestrating workloads across thousands of accelerators connected by high-speed networks, which places symbols from all three fields into the same equation.</p>
 <p>This book establishes a unified mathematical notation for distributed machine learning systems. The conventions defined in this reference eliminate ambiguity across scaling laws, collective communication algorithms, parallel execution schedules, and cluster reliability models.</p>
-<section id="sec-notation-governing-laws" class="level2 unlisted">
-<h2 class="unlisted anchored" data-anchor-id="sec-notation-governing-laws">The Governing Equations of Distributed Performance</h2>
+<section id="sec-notation-governing-laws" class="level2">
+<h2 class="anchored" data-anchor-id="sec-notation-governing-laws">The Governing Equations of Distributed Performance</h2>
 <p>A distributed training step or serving request spends time both inside each accelerator and across the network that connects them, so performance modeling follows a two-tier hierarchy: the single-device execution foundation and its fleet-wide composition. The subsections that follow state each governing equation and define the symbols that appear in its terms.</p>
 <section id="sec-notation-conventions-iron-law-ml-systems-ce9d" class="level3 unlisted">
 <h3 class="unlisted anchored" data-anchor-id="sec-notation-conventions-iron-law-ml-systems-ce9d">The single-device foundation (the iron law of ML systems)</h3>
@@ -7545,46 +7549,22 @@ window.Quarto = {
 <td style="text-align: left;">Asymptotic tight bound: grows at the same rate as its argument, up to constant factors.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\BatchDataVolume\)</span></strong></td>
-<td style="text-align: left;"><strong>Batch Data Volume</strong></td>
-<td style="text-align: left;">bytes</td>
-<td style="text-align: left;">Bytes of input data one batch carries to the accelerator.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\FiniteChange\)</span></strong></td>
 <td style="text-align: left;"><strong>Finite Change</strong></td>
 <td style="text-align: left;">Operator</td>
 <td style="text-align: left;">Finite change in the quantity it prefixes, between two states, configurations or points in time.</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\MicroUnitPrefix\)</span></strong></td>
-<td style="text-align: left;"><strong>Micro Unit Prefix</strong></td>
-<td style="text-align: left;">Operator</td>
-<td style="text-align: left;">SI unit prefix micro, one millionth, written before a unit such as seconds.</td>
-</tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\NumericBitWidth\)</span></strong></td>
-<td style="text-align: left;"><strong>Numeric Bit Width</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of bits used to represent one numeric value, such as an arithmetic operand or a quantized weight or activation.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\PipelinedExecutionTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Pipelined Execution Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Execution time of a workload whose data movement and computation overlap, set by the slower of the two plus fixed latency.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\SequentialExecutionTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Sequential Execution Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Execution time when data movement, computation and fixed overhead run one after another with no overlap, the sum of the iron-law terms.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\StepIoTime\)</span></strong></td>
-<td style="text-align: left;"><strong>Step I/O Time</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Time the input pipeline needs to read, decompress, decode and stage the data for one training step.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\StorageBandwidth\)</span></strong></td>
@@ -7597,18 +7577,6 @@ window.Quarto = {
 <td style="text-align: left;"><strong>Time Instant</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">A point in continuous wall-clock time, the variable over which time-varying quantities evolve or are integrated (such as current slew <span class="math inline">\(d\AcceleratorSupplyCurrent/d\TimeInstant\)</span>, queue evolution, or timeline events), and elapsed time in reliability models (in units matching <span class="math inline">\(\ComponentFailureRate\)</span>).</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\TrainingStepTime\)</span></strong></td>
-<td style="text-align: left;"><strong>Training Step Time</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Wall-clock time of one training step, bounded below by the slower of compute and input I/O.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\UnitAliasMultiplier\)</span></strong></td>
-<td style="text-align: left;"><strong>Unit Alias Multiplier</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Number of base units in one unit alias, the conversion multiplier of a unit-conventions table row.</td>
 </tr>
 </tbody>
 </table>
@@ -7637,7 +7605,7 @@ window.Quarto = {
 </section>
 <section id="sec-notation-distributed" class="level3">
 <h3 class="anchored" data-anchor-id="sec-notation-distributed">The Fleet Law (distributed step time)</h3>
-<p>When scaling a model across a fleet of <span class="math inline">\(\DeviceCount= \AcceleratorCount\)</span> accelerators, single-device compute time is distributed across workers, while communication and synchronization overheads are introduced. Under partitioned execution of fixed work, the governing equation is the <strong>Fleet Law</strong> (the distributed step-time model, <strong><a href="../01_introduction/01_introduction.html#eq-fleet-law">equation 1.3</a></strong>):</p>
+<p>When scaling a model across a fleet of <span class="math inline">\(\DeviceCount= \AcceleratorCount\)</span> accelerators, single-device compute time is distributed across workers, while communication and synchronization overheads are introduced. Under partitioned execution of fixed work, the governing equation is the <strong>Fleet Law</strong> (the distributed step-time model, <strong><a href="../01_introduction/01_introduction.html#eq-fleet-law">equation 1.4</a></strong>):</p>
 <p><span class="math display">\[\DistributedStepTime(\DeviceCount) = \frac{\IronLawComputeTime}{\DeviceCount} + \CommunicationTime(\DeviceCount) + \SynchronizationTime(\DeviceCount) - \OverlappedTime\]</span></p>
 <div data-tbl-colwidths="[14,22,12,52]">
 <table class="caption-top table">
@@ -7711,28 +7679,22 @@ window.Quarto = {
 <td style="text-align: left;">Network bytes moved per local FLOP, <span class="math inline">\(\CommunicationIntensity = \NetworkTrafficVolume/\Operations\)</span>; the fleet analog of arithmetic intensity <span class="math inline">\(\ArithmeticIntensity\)</span>.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\FleetCommunicationTaxonomyAxis\)</span></strong></td>
-<td style="text-align: left;"><strong>Communication Axis</strong></td>
-<td style="text-align: left;">Set</td>
-<td style="text-align: left;">Communication axis of the C<span class="math inline">\(^3\)</span> taxonomy, data movement across the network fabric, viewed as the set of techniques it covers so that axis intersections name zones of the taxonomy.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\FleetComputeTaxonomyAxis\)</span></strong></td>
 <td style="text-align: left;"><strong>Compute Axis</strong></td>
 <td style="text-align: left;">Set</td>
 <td style="text-align: left;">Compute axis of the C<span class="math inline">\(^3\)</span> taxonomy, local arithmetic and memory within a node, viewed as the set of techniques it covers so that axis intersections name zones of the taxonomy.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong><span class="math inline">\(\FleetCommunicationTaxonomyAxis\)</span></strong></td>
+<td style="text-align: left;"><strong>Communication Axis</strong></td>
+<td style="text-align: left;">Set</td>
+<td style="text-align: left;">Communication axis of the C<span class="math inline">\(^3\)</span> taxonomy, data movement across the network fabric, viewed as the set of techniques it covers so that axis intersections name zones of the taxonomy.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\FleetCoordinationTaxonomyAxis\)</span></strong></td>
 <td style="text-align: left;"><strong>Coordination Axis</strong></td>
 <td style="text-align: left;">Set</td>
 <td style="text-align: left;">Coordination axis of the C<span class="math inline">\(^3\)</span> taxonomy, synchronization, failure recovery and scheduling across the fleet, viewed as the set of techniques it covers so that axis intersections name zones of the taxonomy.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\OperationalTaxonomyDimension\)</span></strong></td>
-<td style="text-align: left;"><strong>Operational Dimension</strong></td>
-<td style="text-align: left;">Record</td>
-<td style="text-align: left;">One of the three operational dimensions of the C<span class="math inline">\(^3\)</span> taxonomy, indexed 1 to 3 as compute, communication and coordination.</td>
 </tr>
 </tbody>
 </table>
@@ -7788,42 +7750,6 @@ window.Quarto = {
 <td style="text-align: left;"><strong>Training Compute</strong></td>
 <td style="text-align: left;">FLOPs</td>
 <td style="text-align: left;">About <span class="math inline">\(6\Parameters \DatasetSize\)</span> for a dense transformer: <span class="math inline">\(2\Parameters\)</span> per token forward and <span class="math inline">\(4\Parameters\)</span> backward.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\BaseBatchSize\)</span></strong></td>
-<td style="text-align: left;"><strong>Base Batch Size</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Reference batch size at which the base learning rate was tuned.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\BaseLearningRate\)</span></strong></td>
-<td style="text-align: left;"><strong>Base Learning Rate</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Learning rate tuned at the reference batch size before linear scaling.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\EpochCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Epoch Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of full passes a training run makes over its dataset.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ScaledBatchSize\)</span></strong></td>
-<td style="text-align: left;"><strong>Scaled Batch Size</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Batch size a training recipe is scaled to under the linear scaling rule.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ScaledLearningRate\)</span></strong></td>
-<td style="text-align: left;"><strong>Scaled Learning Rate</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Learning rate used at a new batch size under the linear scaling rule.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ScalingLawLoss\)</span></strong></td>
-<td style="text-align: left;"><strong>Scaling Law Loss</strong></td>
-<td style="text-align: left;">Function</td>
-<td style="text-align: left;">Loss a trained model reaches as a function of the resource scaled, such as parameters, training tokens or compute, in an empirical power-law scaling law.</td>
 </tr>
 </tbody>
 </table>
@@ -7881,46 +7807,10 @@ window.Quarto = {
 <td style="text-align: left;">Power drawn averaged over a stated period.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\CloudOffloadEnergy\)</span></strong></td>
-<td style="text-align: left;"><strong>Cloud Offload Energy</strong></td>
-<td style="text-align: left;">joules</td>
-<td style="text-align: left;">Energy a device spends transmitting an input to the cloud for remote inference.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\CoolantHeatLoad\)</span></strong></td>
-<td style="text-align: left;"><strong>Coolant Heat Load</strong></td>
-<td style="text-align: left;">watts</td>
-<td style="text-align: left;">Heat per unit time that a liquid or air cooling loop must carry away from a rack, the load that sets its coolant mass flow.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\CoolantMassFlowRate\)</span></strong></td>
-<td style="text-align: left;"><strong>Coolant Mass Flow Rate</strong></td>
-<td style="text-align: left;">kg/s</td>
-<td style="text-align: left;">Mass of coolant, liquid or air, passing through a cooling loop per second.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\CoolantTemperature\)</span></strong></td>
-<td style="text-align: left;"><strong>Coolant Temperature</strong></td>
-<td style="text-align: left;">kelvin</td>
-<td style="text-align: left;">Temperature of the liquid or air coolant in a cooling loop, whose finite change is its rise from inlet to outlet.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\DevicePower\)</span></strong></td>
 <td style="text-align: left;"><strong>Device Power</strong></td>
 <td style="text-align: left;">watts</td>
 <td style="text-align: left;">Electrical power one device draws.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ElectricalResistance\)</span></strong></td>
-<td style="text-align: left;"><strong>Electrical Resistance</strong></td>
-<td style="text-align: left;">ohms</td>
-<td style="text-align: left;">Electrical resistance of a circuit or winding.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\FacilityHeatRemovalCapacity\)</span></strong></td>
-<td style="text-align: left;"><strong>Facility Heat Removal Capacity</strong></td>
-<td style="text-align: left;">watts</td>
-<td style="text-align: left;">Largest rate at which an installed facility and cooling configuration can remove heat.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\FacilityPower\)</span></strong></td>
@@ -7929,54 +7819,24 @@ window.Quarto = {
 <td style="text-align: left;">Total electrical power a data center facility draws from the grid, its IT load plus cooling, power conversion, lighting and other overhead.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\GeneralPurposeEnergyProductivity\)</span></strong></td>
-<td style="text-align: left;"><strong>General-Purpose Energy Productivity</strong></td>
-<td style="text-align: left;">FLOP/J</td>
-<td style="text-align: left;">Useful floating-point operations general-purpose silicon delivers per joule on a given workload.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\InformationTechnologyHeatLoad\)</span></strong></td>
-<td style="text-align: left;"><strong>IT Heat Load</strong></td>
-<td style="text-align: left;">watts</td>
-<td style="text-align: left;">Rate at which a facility’s information technology equipment (servers, accelerators, network gear) produces heat.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\InformationTechnologyPower\)</span></strong></td>
 <td style="text-align: left;"><strong>IT Power</strong></td>
 <td style="text-align: left;">watts</td>
 <td style="text-align: left;">Electrical power delivered to a data center’s IT equipment: servers, accelerators, storage and networking.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\LocalInferenceEnergy\)</span></strong></td>
-<td style="text-align: left;"><strong>Local Inference Energy</strong></td>
-<td style="text-align: left;">joules</td>
-<td style="text-align: left;">Energy a device spends running one inference on its own hardware.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\NetworkEnergy\)</span></strong></td>
 <td style="text-align: left;"><strong>Network Energy</strong></td>
 <td style="text-align: left;">joules</td>
 <td style="text-align: left;">Energy the network fabric, its switches, links and adapters, consumes over a stated interval.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ParasiticLoopInductance\)</span></strong></td>
 <td style="text-align: left;"><strong>Parasitic Loop Inductance</strong></td>
 <td style="text-align: left;">henries</td>
 <td style="text-align: left;">Unintended inductance of the current loop that feeds an accelerator’s core rail, which turns current slew into voltage droop.</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\SpecializedEnergyProductivity\)</span></strong></td>
-<td style="text-align: left;"><strong>Specialized Energy Productivity</strong></td>
-<td style="text-align: left;">FLOP/J</td>
-<td style="text-align: left;">Useful floating-point operations specialized, domain-specific silicon delivers per joule on a workload suited to its design.</td>
-</tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\SpecificHeatCapacity\)</span></strong></td>
-<td style="text-align: left;"><strong>Specific Heat Capacity</strong></td>
-<td style="text-align: left;">J/(kg K)</td>
-<td style="text-align: left;">Heat needed to raise one kilogram of a coolant by one kelvin at constant pressure.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\SupplyVoltage\)</span></strong></td>
 <td style="text-align: left;"><strong>Supply Voltage</strong></td>
 <td style="text-align: left;">volts</td>
@@ -8085,34 +7945,10 @@ window.Quarto = {
 <td style="text-align: left;">Total bandwidth across the narrowest cut that divides a network’s nodes into two equal halves.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\LocalRankIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Local Rank Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of an accelerator within its node, its local rank, which in a rail-optimized fabric also names the rail it attaches to.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\NetworkBandwidth\)</span></strong></td>
 <td style="text-align: left;"><strong>Network Bandwidth</strong></td>
 <td style="text-align: left;">bytes/s</td>
 <td style="text-align: left;">Sustained rate at which a network path delivers bytes between machines.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\NetworkTrafficVolume\)</span></strong></td>
-<td style="text-align: left;"><strong>Network Traffic Volume</strong></td>
-<td style="text-align: left;">bytes</td>
-<td style="text-align: left;">Bytes one worker moves across the network over a stated interval, such as one training step.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\RankCountBinaryExponent\)</span></strong></td>
-<td style="text-align: left;"><strong>Rank Count Binary Exponent</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Integer exponent for which the rank count equals two raised to it, the condition algorithms such as butterfly AllReduce require.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\RankIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Rank Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of one rank, a device or worker, within a collective communication group, counted from zero.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\SingleLinkBandwidth\)</span></strong></td>
@@ -8125,12 +7961,6 @@ window.Quarto = {
 <td style="text-align: left;"><strong>Switch Radix</strong></td>
 <td style="text-align: left;">Integer</td>
 <td style="text-align: left;">Number of ports on one network switch, its radix.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\TopologyEndpointCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Topology Endpoint Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of endpoints, accelerators or hosts, that one network topology connects, the size variable of its scaling relations.</td>
 </tr>
 </tbody>
 </table>
@@ -8324,64 +8154,28 @@ window.Quarto = {
 <td style="text-align: left;">Fraction of pipeline GPU-time spent idle, <span class="math inline">\(\PipelineBubbleFraction = (\PipelineParallelDegree-1)/(\PipelineParallelDegree-1+\MicrobatchCount)\)</span>; avoids bare <span class="math inline">\(\Glyph{b}\)</span>.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\VirtualPipelineStagesPerDevice\)</span></strong></td>
-<td style="text-align: left;"><strong>Virtual Pipeline Stages per Device</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of interleaved virtual chunks assigned to each physical pipeline stage. <em>(The attention value matrix is bold, <span class="math inline">\(\AttentionValuesMatrix\)</span>.)</em></td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\GradientStaleness\)</span></strong></td>
 <td style="text-align: left;"><strong>Gradient Staleness</strong></td>
 <td style="text-align: left;">steps</td>
 <td style="text-align: left;">Number of parameter updates between the parameters a gradient was computed on and the parameters it updates; <span class="math inline">\(\GradientStaleness = 0\)</span> is synchronous training.</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\AccumulationStepCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Accumulation Step Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of micro-batches whose gradients are accumulated before one optimizer update.</td>
-</tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ClientIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Client Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of one client among the clients of a federated round or secure aggregation.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ExpertCapacityFactor\)</span></strong></td>
 <td style="text-align: left;"><strong>Expert Capacity Factor</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">Multiplier on an expert’s uniform share of token assignments that sets how many assignments it may accept per step.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ExpertCount\)</span></strong></td>
 <td style="text-align: left;"><strong>Expert Count</strong></td>
 <td style="text-align: left;">Integer</td>
 <td style="text-align: left;">Number of expert subnetworks in one mixture-of-experts layer.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\FederatedRoundCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Federated Round Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of communication rounds a federated training run performs, or needs to reach a quality target.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\GlobalBatchSize\)</span></strong></td>
 <td style="text-align: left;"><strong>Global Batch Size</strong></td>
 <td style="text-align: left;">Integer</td>
 <td style="text-align: left;">Number of examples one synchronous optimizer update averages over across all data-parallel workers.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\LocalGradient\)</span></strong></td>
-<td style="text-align: left;"><strong>Local Gradient</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Gradient vector one data-parallel worker computes from its local batch in one step, its contribution to the gradient collective.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\MicrobatchSize\)</span></strong></td>
-<td style="text-align: left;"><strong>Microbatch Size</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of examples in one micro-batch, the unit run through a single forward and backward pass.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ParticipatingClientCount\)</span></strong></td>
@@ -8496,136 +8290,100 @@ window.Quarto = {
 <td style="text-align: left;">Probability that one component is up at a given instant. A job that needs all <span class="math inline">\(\RequiredComponentCount\)</span> components at once has availability <span class="math inline">\((\ComponentAvailability)^{\RequiredComponentCount}\)</span> under independent, identical components.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\RequiredComponentCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Required Component Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Components (accelerators, hosts, NICs, switches) the job needs up at the same time. It shares the letter <span class="math inline">\(\Glyph{N}\)</span> with the device count <span class="math inline">\(\DeviceCount\)</span>, which counts accelerators only.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\MeanTimeBetweenFailures\)</span></strong></td>
 <td style="text-align: left;"><strong>Mean Time Between Failures</strong></td>
 <td style="text-align: left;">hours</td>
 <td style="text-align: left;">Average time between consecutive failures of a repairable, composed system. <span class="math inline">\(\SystemMtbf = 1/(\RequiredComponentCount\ComponentFailureRate) = \ComponentMttf / \RequiredComponentCount\)</span>.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\SystemMtbf\)</span></strong></td>
 <td style="text-align: left;"><strong>System MTBF</strong></td>
 <td style="text-align: left;">hours</td>
 <td style="text-align: left;">Mean time between failures that interrupt the whole job, equal to the per-component <span class="math inline">\(\MeanTimeToFailure\)</span> divided by <span class="math inline">\(\RequiredComponentCount\)</span> under independent, identical components. It is the input to the Young-Daly interval. Same time unit as <span class="math inline">\(\CheckpointWriteTime\)</span> when combined with it.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\MeanTimeToFailure\)</span></strong></td>
 <td style="text-align: left;"><strong>Mean Time To Failure</strong></td>
 <td style="text-align: left;">hours</td>
 <td style="text-align: left;">Per-component lifetime constant derived from FIT rates, <span class="math inline">\(\ComponentMttf = 1/\ComponentFailureRate\)</span>. Distinct from system-level <span class="math inline">\(\MeanTimeBetweenFailures\)</span> when repair/replacement cycles are modeled.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\MeanTimeToRepair\)</span></strong></td>
 <td style="text-align: left;"><strong>Mean Time To Recovery</strong></td>
 <td style="text-align: left;">hours</td>
 <td style="text-align: left;">Average recovery time after a failure.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\CheckpointInterval\)</span></strong></td>
 <td style="text-align: left;"><strong>Checkpoint Interval</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Useful compute time between consecutive checkpoints.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\OptimalCheckpointInterval\)</span></strong></td>
 <td style="text-align: left;"><strong>Optimal Checkpoint Interval</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">The <span class="math inline">\(\CheckpointInterval\)</span> that minimizes total wasted time; Young-Daly formula.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\CheckpointWriteTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Checkpoint Write Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Time to persist model state to storage.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\CheckpointWasteFraction\)</span></strong></td>
 <td style="text-align: left;"><strong>Checkpoint Waste Fraction</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">Fraction of training time wasted on checkpoint writes and on replaying work lost to failures, <span class="math inline">\(\CheckpointWasteFraction(\CheckpointInterval) \approx \CheckpointWriteTime/\CheckpointInterval + \CheckpointInterval/(2\cdot\SystemMtbf)\)</span>, minimized at <span class="math inline">\(\OptimalCheckpointInterval\)</span>.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\CheckpointLoadTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Checkpoint Load Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Time to read the latest checkpoint state from storage back into accelerator memory during recovery.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\ComponentMttf\)</span></strong></td>
 <td style="text-align: left;"><strong>Component Mean Time to Failure</strong></td>
 <td style="text-align: left;">hours</td>
 <td style="text-align: left;">Mean time to failure of one component, the reciprocal of its constant failure rate.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ComponentReliability\)</span></strong></td>
 <td style="text-align: left;"><strong>Component Reliability</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">Probability that one component of a system runs without failure up to a given time, its survival function.</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ErasureDataFragmentCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Erasure Data Fragment Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of data fragments an erasure code splits an object into, any that many of the stored fragments recovering the original.</td>
-</tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ErasureParityFragmentCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Erasure Parity Fragment Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of parity fragments an erasure code adds to the data fragments of an object.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\FailureDetectionTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Failure Detection Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Time from a hardware or process fault until the system classifies it as a failure.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\FailureRecoveryTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Failure Recovery Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Time from a failure until useful training work resumes: detection, restart, checkpoint load and warmup.</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\GpuMttf\)</span></strong></td>
-<td style="text-align: left;"><strong>GPU Mean Time to Failure</strong></td>
-<td style="text-align: left;">hours</td>
-<td style="text-align: left;">Mean time to failure of one GPU, its average operating time before it fails.</td>
-</tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\IndependentEventProbability\)</span></strong></td>
-<td style="text-align: left;"><strong>Independent Event Probability</strong></td>
-<td style="text-align: left;">Probability</td>
-<td style="text-align: left;">Probability of one of several independent, identical events, such as one component failing or one fan-out leaf exceeding its latency threshold.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\JobAvailability\)</span></strong></td>
 <td style="text-align: left;"><strong>Job Availability</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">Probability that every component a job needs is up at the same instant.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\JobRestartTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Job Restart Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Time for the scheduler to allocate resources and launch replacement processes after a failure.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\LostWorkReplayTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Lost Work Replay Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Time to recompute the training steps lost since the last checkpoint after a restart.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\RedundantReplicaCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Redundant Replica Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of independent replicas of a service in a redundancy availability calculation, any one of which can serve the load.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\RedundantServiceAvailability\)</span></strong></td>
@@ -8640,18 +8398,12 @@ window.Quarto = {
 <td style="text-align: left;">Probability that one serving replica is up at a randomly chosen instant.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\SeriesComponentCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Series Component Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of independent components or fan-out leaves in a series model, every one of which must succeed or meet its target.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\SeriesPsuCount\)</span></strong></td>
 <td style="text-align: left;"><strong>Series Power Supply Count</strong></td>
 <td style="text-align: left;">Integer</td>
 <td style="text-align: left;">Number of power supply units in one node whose failure alone stops the node.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\SteadyStateAvailability\)</span></strong></td>
 <td style="text-align: left;"><strong>Steady-State Availability</strong></td>
 <td style="text-align: left;">Dimensionless</td>
@@ -8890,40 +8642,16 @@ window.Quarto = {
 <td style="text-align: left;">Empirically achievable memory bandwidth under target access patterns.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\AcceleratorDataConsumptionRate\)</span></strong></td>
-<td style="text-align: left;"><strong>Accelerator Data Consumption Rate</strong></td>
-<td style="text-align: left;">bytes/s</td>
-<td style="text-align: left;">Rate at which one accelerator consumes training input data while computing at full speed.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\BatchArrivalRate\)</span></strong></td>
-<td style="text-align: left;"><strong>Batch Arrival Rate</strong></td>
-<td style="text-align: left;">batches/s</td>
-<td style="text-align: left;">Rate at which batches arrive at a server when each batch is treated as one super-request, the request arrival rate divided by the batch size.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\BatchFillArrivalCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Batch Fill Arrival Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of arrivals after a batch’s triggering request needed to fill the batch, one less than the maximum batch size.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\BatchFixedOverheadTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Batch Fixed Overhead Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Part of a batch’s service time paid once per batch whatever its size, such as weight loading and kernel launch.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\BatchFormationDelay\)</span></strong></td>
 <td style="text-align: left;"><strong>Batch Formation Delay</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Time a request waits for its batch to fill before the batch is dispatched.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\BatchIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Batch Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of one batch in the sequence of batches a data loader or runtime delivers.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\BatchingWindow\)</span></strong></td>
@@ -8932,106 +8660,46 @@ window.Quarto = {
 <td style="text-align: left;">Length of the batching window, the longest a dynamic batcher holds requests before dispatching a batch.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\DailyQueryVolume\)</span></strong></td>
-<td style="text-align: left;"><strong>Daily Query Volume</strong></td>
-<td style="text-align: left;">queries/day</td>
-<td style="text-align: left;">Number of queries, requests or transactions a deployed model serves per day.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\DecodeArithmeticIntensity\)</span></strong></td>
-<td style="text-align: left;"><strong>Decode Arithmetic Intensity</strong></td>
-<td style="text-align: left;">FLOP/byte</td>
-<td style="text-align: left;">Arithmetic intensity of the weight-dominated part of an LLM decode step, operations per byte of weights and activations moved, as a function of batch size.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\DeviceMemoryCapacity\)</span></strong></td>
 <td style="text-align: left;"><strong>Device Memory Capacity</strong></td>
 <td style="text-align: left;">bytes</td>
 <td style="text-align: left;">Total memory a device provides for a model’s weights and activations.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\DraftTokenAcceptanceProbability\)</span></strong></td>
-<td style="text-align: left;"><strong>Draft Token Acceptance Probability</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Probability that the target model accepts one drafted token in speculative decoding, taken as independent across draft positions.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\EndToEndRequestLatency\)</span></strong></td>
 <td style="text-align: left;"><strong>End-to-End Request Latency</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Time from a request leaving the client to its response returning, summed over every stage on the request path.</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ErrorBudgetConsumption\)</span></strong></td>
-<td style="text-align: left;"><strong>Error Budget Consumption</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Share of one reliability target’s error budget a service has used: the fraction of eligible observations that violate the target divided by the violating fraction the target allows.</td>
-</tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\InferenceLatency\)</span></strong></td>
-<td style="text-align: left;"><strong>Inference Latency</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Time the model takes to compute a request’s output.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\InputConsumerAcceleratorCount\)</span></strong></td>
 <td style="text-align: left;"><strong>Input-Consumer Accelerator Count</strong></td>
 <td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of accelerators that each consume a distinct local input batch, so devices cooperating on one batch count once. Equals the total accelerator count <span class="math inline">\(\AcceleratorCount\)</span> (which shares the same symbol) whenever each accelerator consumes a distinct input batch (for example, under pure data parallelism or expert parallelism with per-rank local batches).</td>
+<td style="text-align: left;">Number of accelerators that each consume a distinct local input batch, so devices cooperating on one batch count once. Equals total <span class="math inline">\(\AcceleratorCount\)</span> whenever each accelerator consumes a distinct input batch (for example, under pure data parallelism or expert parallelism with per-rank local batches). Subscripted to stay distinct from total <span class="math inline">\(\AcceleratorCount\)</span>.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\JobQueueWaitTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Job Queue Wait Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Wall-clock time one job waits in the scheduler queue before it begins running. Distinct from <span class="math inline">\(\QueueWaitTime\)</span> (mean queueing-model wait).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\LatencySlo\)</span></strong></td>
 <td style="text-align: left;"><strong>Latency Service-Level Objective</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Latency target a serving system’s service-level objective sets for a request.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\MarginalRequestServiceTime\)</span></strong></td>
 <td style="text-align: left;"><strong>Marginal Request Service Time</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Additional batch service time that one more request in the batch adds.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\MaxBatchSize\)</span></strong></td>
 <td style="text-align: left;"><strong>Max Batch Size</strong></td>
 <td style="text-align: left;">Integer</td>
 <td style="text-align: left;">Largest batch a dynamic batcher forms, the size at which it dispatches without waiting for the window to close.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\MinimumStableBatchSize\)</span></strong></td>
-<td style="text-align: left;"><strong>Minimum Stable Batch Size</strong></td>
-<td style="text-align: left;">requests</td>
-<td style="text-align: left;">Continuous batch size at which service and arrival rates are equal. A stable integer batch size must exceed this threshold.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\NetworkLatency\)</span></strong></td>
-<td style="text-align: left;"><strong>Network Latency</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Time a request and its response spend crossing the network, including propagation, routing and protocol handling.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\PrefetchBufferCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Prefetch Buffer Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of buffers holding batches loaded ahead of use.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\QueueServerCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Queue Server Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of identical servers in a multi-server queue with random arrivals and service.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\QueueSystemCapacity\)</span></strong></td>
-<td style="text-align: left;"><strong>Queue System Capacity</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Largest number of requests a queueing system can hold at once, waiting plus in service, beyond which arrivals are rejected.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\QueueWaitTime\)</span></strong></td>
@@ -9040,76 +8708,16 @@ window.Quarto = {
 <td style="text-align: left;">Mean time a request or job waits in a queue before its service begins, excluding service time.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\QueueingLatency\)</span></strong></td>
-<td style="text-align: left;"><strong>Queueing Latency</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Time a request waits in queues before it is served.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\RealizedArrivalCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Realized Arrival Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">One possible value of the number of requests that arrive after the trigger in a batching window, used as a summation variable.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ReliabilityTargetIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Reliability Target Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of one reliability target, such as availability, latency, freshness, or model quality, among the targets an evaluation contract budgets.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\RequestResponseTime\)</span></strong></td>
-<td style="text-align: left;"><strong>Request Response Time</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Time one request spends in a serving system, the random variable whose distribution gives tail latency.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ResponseTimeStandardDeviation\)</span></strong></td>
-<td style="text-align: left;"><strong>Response Time Standard Deviation</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Standard deviation of the time a request spends in a serving system.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ServiceRate\)</span></strong></td>
 <td style="text-align: left;"><strong>Service Rate</strong></td>
 <td style="text-align: left;">items/s</td>
 <td style="text-align: left;">Rate at which one server, such as a worker, consumer, or model endpoint, completes items or calls.</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\SpeculativeDraftLength\)</span></strong></td>
-<td style="text-align: left;"><strong>Speculative Draft Length</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of tokens a draft model proposes for the target model to verify in one speculative-decoding round.</td>
-</tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\SubsequentArrivalTime\)</span></strong></td>
-<td style="text-align: left;"><strong>Subsequent Arrival Time</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Time from the request that opened a batching window until a later arrival, indexed by arrival order.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\TailRequestLatency\)</span></strong></td>
 <td style="text-align: left;"><strong>Tail Request Latency (99th Percentile)</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">99th-percentile time a request spends in a serving system.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\TargetServingUtilization\)</span></strong></td>
-<td style="text-align: left;"><strong>Target Serving Utilization</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Serving utilization a system is sized not to exceed, chosen below one to keep latency headroom.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\TargetUtilizationBatchSize\)</span></strong></td>
-<td style="text-align: left;"><strong>Target Utilization Batch Size</strong></td>
-<td style="text-align: left;">requests</td>
-<td style="text-align: left;">Real-valued batch-size bound at which serving utilization equals the target utilization under the linear batch service model; round up to obtain the smallest compliant integer batch size.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\TriggeredWindowArrivalCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Triggered Window Arrival Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of requests that arrive after the request that opened a batching window and before the window closes.</td>
 </tr>
 </tbody>
 </table>
@@ -9148,42 +8756,18 @@ window.Quarto = {
 <td style="text-align: left;"><span class="math inline">\(\KvCacheBytesPerToken = 2 \LayerCount\KvHeadCount \AttentionHeadDimension \ElementStorageSize\)</span> (keys and values across all layers).</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\DataStorageCost\)</span></strong></td>
-<td style="text-align: left;"><strong>Data Storage Cost</strong></td>
-<td style="text-align: left;">dollars</td>
-<td style="text-align: left;">Cost of keeping a training dataset in storage over its retention period.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\EntityCount\)</span></strong></td>
 <td style="text-align: left;"><strong>Entity Count</strong></td>
 <td style="text-align: left;">Integer</td>
 <td style="text-align: left;">Number of entities, such as users or items, a recommendation table or feature store holds rows for.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\StorageRetentionTime\)</span></strong></td>
-<td style="text-align: left;"><strong>Storage Retention Time</strong></td>
-<td style="text-align: left;">months</td>
-<td style="text-align: left;">Length of time a dataset is kept in storage.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\StoredDataVolume\)</span></strong></td>
-<td style="text-align: left;"><strong>Stored Data Volume</strong></td>
-<td style="text-align: left;">bytes</td>
-<td style="text-align: left;">Bytes a retained dataset occupies in storage.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\TotalDataCost\)</span></strong></td>
-<td style="text-align: left;"><strong>Total Data Cost</strong></td>
-<td style="text-align: left;">dollars</td>
-<td style="text-align: left;">Total cost of a training dataset over its lifecycle: acquisition, labeling, storage and processing.</td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 </section>
-<section id="sec-notation-conventions-deep-learning-notation-b40d" class="level2 unlisted page-columns page-full">
-<h2 class="unlisted anchored" data-anchor-id="sec-notation-conventions-deep-learning-notation-b40d">Deep Learning Foundations in Distributed Contexts</h2>
+<section id="sec-notation-conventions-deep-learning-notation-b40d" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="sec-notation-conventions-deep-learning-notation-b40d">Deep Learning Foundations in Distributed Contexts</h2>
 <p>Distributed algorithms partition neural architectures defined by standard deep learning conventions <span class="citation" data-cites="goodfellow2016deep">(<a href="#ref-goodfellow2016deep" role="doc-biblioref">Goodfellow et al. 2016</a>)</span>:</p>
 <div class="no-row-height column-margin column-container"><div id="ref-goodfellow2016deep" class="csl-entry" role="listitem">
 Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em>. MIT Press.
@@ -9204,6 +8788,30 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 </tr>
 </thead>
 <tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong><span class="math inline">\(\BatchSize\)</span></strong></td>
+<td style="text-align: left;"><strong>Batch Size</strong></td>
+<td style="text-align: left;">examples or requests</td>
+<td style="text-align: left;">Number of examples processed together in one training step or serving batch. <em>(Bandwidth uses <span class="math inline">\(\Bandwidth\)</span>, never bare <span class="math inline">\(\Glyph{B}\)</span>.)</em></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong><span class="math inline">\(\DatasetSize\)</span></strong></td>
+<td style="text-align: left;"><strong>Dataset Size</strong></td>
+<td style="text-align: left;">tokens or examples</td>
+<td style="text-align: left;">Number of training tokens in scaling laws or records in dataset and privacy analyses. <em>(Data volume moved through memory uses <span class="math inline">\(\DataVolume\)</span>.)</em></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong><span class="math inline">\(\LearningRate\)</span></strong></td>
+<td style="text-align: left;"><strong>Learning Rate</strong></td>
+<td style="text-align: left;">Dimensionless</td>
+<td style="text-align: left;">Step-size multiplier scaling gradient updates during optimization. <em>(Hardware efficiency uses <span class="math inline">\(\EfficiencyHw\)</span>, never bare <span class="math inline">\(\Glyph{\eta}\)</span>.)</em></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong><span class="math inline">\(\Parameters\)</span></strong></td>
+<td style="text-align: left;"><strong>Parameter Count</strong></td>
+<td style="text-align: left;">Integer</td>
+<td style="text-align: left;">Total trainable parameter count of a neural network model. <em>(Peak FLOP/s uses <span class="math inline">\(\PeakRate\)</span> and power carries a subscript, never bare <span class="math inline">\(\Glyph{P}\)</span>.)</em></td>
+</tr>
 <tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\HiddenDimension\)</span></strong></td>
 <td style="text-align: left;"><strong>Hidden Dimension</strong></td>
@@ -9289,34 +8897,10 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <td style="text-align: left;">Probability of an event <span class="math inline">\(\Glyph{E}\)</span>, as in <span class="math inline">\(\Pr(\text{batch}=0)\)</span>; use <span class="math inline">\(\ProbabilityFunction(\ModelInput)\)</span> and <span class="math inline">\(\ProbabilityFunction(\ExampleLabel\mid \ModelInput)\)</span> for distributions.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\AdamFirstMoment\)</span></strong></td>
-<td style="text-align: left;"><strong>Adam First Moment</strong></td>
-<td style="text-align: left;">Varies</td>
-<td style="text-align: left;">Per-parameter exponential moving average of gradients that Adam keeps, its first moment.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\AdamSecondMoment\)</span></strong></td>
 <td style="text-align: left;"><strong>Adam Second Moment</strong></td>
 <td style="text-align: left;">Varies</td>
 <td style="text-align: left;">Per-parameter exponential moving average of squared gradients that Adam keeps, its second moment.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\AdapterDownProjectionMatrix\)</span></strong></td>
-<td style="text-align: left;"><strong>Adapter Down Projection Matrix</strong></td>
-<td style="text-align: left;">Matrix</td>
-<td style="text-align: left;">First low-rank adapter matrix, which projects a layer’s input down to the adapter rank, the LoRA down-projection.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\AdapterRank\)</span></strong></td>
-<td style="text-align: left;"><strong>Adapter Rank</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Rank of a low-rank adapter update, equivalently the bottleneck width of a residual adapter, which sets its trainable parameter count.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\AdapterUpProjectionMatrix\)</span></strong></td>
-<td style="text-align: left;"><strong>Adapter Up Projection Matrix</strong></td>
-<td style="text-align: left;">Matrix</td>
-<td style="text-align: left;">Second low-rank adapter matrix, which projects the rank-sized intermediate up to the layer’s output width, the LoRA up-projection.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\AttentionKeyMatrix\)</span></strong></td>
@@ -9331,88 +8915,28 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <td style="text-align: left;">Matrix of query vectors, one row per token, in an attention layer.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\AttentionScoreEntry\)</span></strong></td>
-<td style="text-align: left;"><strong>Attention Score Entry</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Attention score of query i against key j, one entry of the score matrix.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\AttentionScoreMatrix\)</span></strong></td>
-<td style="text-align: left;"><strong>Attention Score Matrix</strong></td>
-<td style="text-align: left;">Matrix</td>
-<td style="text-align: left;">Matrix of attention scores, the scaled dot products of every query with every key before the softmax.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\AttentionValuesMatrix\)</span></strong></td>
-<td style="text-align: left;"><strong>Attention Values Matrix</strong></td>
-<td style="text-align: left;">Matrix</td>
-<td style="text-align: left;">Matrix of value vectors, one row per token, that attention weights combine into the output.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\BiasVector\)</span></strong></td>
-<td style="text-align: left;"><strong>Bias Vector</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Vector of learned biases one layer adds to its weighted sums, one per neuron or output channel.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ClassCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Class Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of classes a classifier distinguishes, or vocabulary entries it scores, the length of its softmax output.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ClassIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Class Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Index of an output class.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\EncoderLatentRepresentation\)</span></strong></td>
-<td style="text-align: left;"><strong>Encoder Latent Representation</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Intermediate representation a shared encoder computes from an input, consumed by the heads that sit on top of it.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\GaussianDistribution\)</span></strong></td>
 <td style="text-align: left;"><strong>Gaussian Distribution</strong></td>
 <td style="text-align: left;">Distribution</td>
 <td style="text-align: left;">Gaussian (normal) distribution with the mean and covariance given as its arguments.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\GemmLeftOperand\)</span></strong></td>
 <td style="text-align: left;"><strong>GEMM Left Operand</strong></td>
 <td style="text-align: left;">Matrix</td>
 <td style="text-align: left;">Left input matrix of a general matrix multiply, whose rows match the output and whose columns match the right operand’s rows.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\GemmOutputMatrix\)</span></strong></td>
 <td style="text-align: left;"><strong>GEMM Output Matrix</strong></td>
 <td style="text-align: left;">Matrix</td>
 <td style="text-align: left;">Output matrix of a general matrix multiply, with the left operand’s row count and the right operand’s column count, which the operation updates in place.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\GemmRightOperand\)</span></strong></td>
 <td style="text-align: left;"><strong>GEMM Right Operand</strong></td>
 <td style="text-align: left;">Matrix</td>
 <td style="text-align: left;">Right input matrix of a general matrix multiply, whose rows match the left operand’s columns.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\GemmRowDimension\)</span></strong></td>
-<td style="text-align: left;"><strong>GEMM Row Dimension</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of rows of the left operand and of the output in a matrix multiply.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\HiddenActivation\)</span></strong></td>
-<td style="text-align: left;"><strong>Hidden Activation</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Activation vector a hidden layer outputs and passes to the next layer.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\HiddenUnitOutput\)</span></strong></td>
-<td style="text-align: left;"><strong>Hidden Unit Output</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Output of one hidden unit of a small network.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\IdentityMatrix\)</span></strong></td>
@@ -9421,40 +8945,16 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <td style="text-align: left;">Square matrix with ones on the diagonal and zeros elsewhere.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\KeyVector\)</span></strong></td>
-<td style="text-align: left;"><strong>Key Vector</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Key vector of one token, one row of the key matrix.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\KvTileIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Key-Value Tile Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Index of one key-value tile in tiled attention.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\LabelCategoryIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Label Category Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of one label category among a classifier’s output classes.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\LayerInputMatrix\)</span></strong></td>
 <td style="text-align: left;"><strong>Layer Input Matrix</strong></td>
 <td style="text-align: left;">Matrix</td>
 <td style="text-align: left;">Input to a layer in matrix form, one row per example or token, or a single-channel image.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\LayerInputVector\)</span></strong></td>
 <td style="text-align: left;"><strong>Layer Input Vector</strong></td>
 <td style="text-align: left;">Vector</td>
 <td style="text-align: left;">Vector of activations one layer receives as input.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\LayerOutputMatrix\)</span></strong></td>
-<td style="text-align: left;"><strong>Layer Output Matrix</strong></td>
-<td style="text-align: left;">Matrix</td>
-<td style="text-align: left;">Output matrix of a layer’s matrix multiplication of the input matrix by the weight matrix, one row per example.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\LayerOutputVector\)</span></strong></td>
@@ -9463,28 +8963,16 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <td style="text-align: left;">Vector of activations one layer produces.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\LossGradient\)</span></strong></td>
-<td style="text-align: left;"><strong>Gradient Component</strong></td>
-<td style="text-align: left;">Scalar</td>
-<td style="text-align: left;">Partial derivative of the training loss with respect to one model parameter.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\LossHessian\)</span></strong></td>
 <td style="text-align: left;"><strong>Loss Hessian</strong></td>
 <td style="text-align: left;">Matrix</td>
 <td style="text-align: left;">Matrix of second derivatives of the loss with respect to every pair of model parameters.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\MatrixMultiplyDestination\)</span></strong></td>
 <td style="text-align: left;"><strong>Multiply-Accumulate Destination</strong></td>
 <td style="text-align: left;">Matrix</td>
 <td style="text-align: left;">Destination matrix of a matrix multiply-accumulate instruction, which receives the product plus the accumulator input.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\MatrixRowIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Matrix Row Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of a row within a matrix.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ModelInput\)</span></strong></td>
@@ -9499,112 +8987,16 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <td style="text-align: left;">Trained model viewed as a function that maps an input to its prediction.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ModelScore\)</span></strong></td>
-<td style="text-align: left;"><strong>Model Score</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Score a classifier assigns to one individual, read as the predicted probability of the positive outcome.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ModelWeight\)</span></strong></td>
-<td style="text-align: left;"><strong>Model Weight</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Value of one learnable weight of a model, such as the weight on one input of a neuron.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\NetworkOutput\)</span></strong></td>
-<td style="text-align: left;"><strong>Network Output</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Scalar output of a neuron or of a small network.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\OptimalModelParameters\)</span></strong></td>
-<td style="text-align: left;"><strong>Optimal Model Parameters</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Model parameters that minimize the training loss for a given architecture.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\OptimizerStepIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Optimizer Step Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of one optimizer update in the sequence of training steps.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\PredictedClassProbability\)</span></strong></td>
-<td style="text-align: left;"><strong>Predicted Class Probability</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Probability a classifier assigns to one label category for a given input.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\PredictedOutput\)</span></strong></td>
-<td style="text-align: left;"><strong>Predicted Output</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Model output for one example, such as its vector of class probabilities.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\QueryComponent\)</span></strong></td>
-<td style="text-align: left;"><strong>Query Component</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">One component of one token’s query vector.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\QueryVector\)</span></strong></td>
-<td style="text-align: left;"><strong>Query Vector</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Query vector of one token, one row of the query matrix.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\RawPipelineInput\)</span></strong></td>
-<td style="text-align: left;"><strong>Raw Pipeline Input</strong></td>
-<td style="text-align: left;">Record</td>
-<td style="text-align: left;">Raw input record before feature transformation, as received by the training or serving pipeline.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ServingTransformFunction\)</span></strong></td>
-<td style="text-align: left;"><strong>Serving Transform</strong></td>
-<td style="text-align: left;">Function</td>
-<td style="text-align: left;">Transformation the serving pipeline applies to a raw input to produce model features.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\SquareGemmDimension\)</span></strong></td>
-<td style="text-align: left;"><strong>Square GEMM Dimension</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Side length of the square matrices in a matrix multiply, the shared row, column and inner dimension.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\StandardNormalCumulativeDistribution\)</span></strong></td>
 <td style="text-align: left;"><strong>Standard Normal Cumulative Distribution</strong></td>
 <td style="text-align: left;">Function</td>
 <td style="text-align: left;">Cumulative distribution function of the standard normal distribution.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\TopClassCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Top Class Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of highest-scoring classes a top-k prediction returns or checks for the correct label.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\TrainingTransformFunction\)</span></strong></td>
-<td style="text-align: left;"><strong>Training Transform</strong></td>
-<td style="text-align: left;">Function</td>
-<td style="text-align: left;">Transformation the training pipeline applies to a raw input to produce model features.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\WeightMatrix\)</span></strong></td>
 <td style="text-align: left;"><strong>Weight Matrix</strong></td>
 <td style="text-align: left;">Matrix</td>
 <td style="text-align: left;">Matrix of learned weights one layer multiplies its input by, or the kernel tensor of a convolution layer.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\WeightMatrixColumnCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Weight Matrix Column Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of columns of a layer’s weight matrix.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\WeightMatrixRowCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Weight Matrix Row Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of rows of a layer’s weight matrix.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\WeightPenaltyStrength\)</span></strong></td>
@@ -9677,178 +9069,46 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <td style="text-align: left;">Expected value. Blackboard bold keeps it distinct from an event <span class="math inline">\(\Glyph{E}\)</span> and the energy terms such as <span class="math inline">\(\TotalEnergy\)</span>.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\AdversarialExample\)</span></strong></td>
-<td style="text-align: left;"><strong>Adversarial Example</strong></td>
-<td style="text-align: left;">Record</td>
-<td style="text-align: left;">Adversarial example, an input an attacker forms by adding a bounded perturbation to a clean input so the model mispredicts.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\AdversarialPerturbation\)</span></strong></td>
 <td style="text-align: left;"><strong>Adversarial Perturbation</strong></td>
 <td style="text-align: left;">Vector</td>
 <td style="text-align: left;">Perturbation an adversary adds to an input to change a model’s prediction.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\AlertCheckCount\)</span></strong></td>
 <td style="text-align: left;"><strong>Alert Check Count</strong></td>
 <td style="text-align: left;">Integer</td>
 <td style="text-align: left;">Number of independent monitoring checks or hypothesis tests evaluated in a multiple-testing family, such as models times metrics or monitored features.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\AnonymitySetSize\)</span></strong></td>
 <td style="text-align: left;"><strong>Anonymity Set Size</strong></td>
 <td style="text-align: left;">Integer</td>
 <td style="text-align: left;">Smallest number of records that share every quasi-identifier value in an anonymized release.</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\AttributionFeatureCount\)</span></strong></td>
-<td style="text-align: left;"><strong>Attribution Feature Count</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of input features a feature-attribution method assigns contributions to.</td>
-</tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ClassificationThreshold\)</span></strong></td>
-<td style="text-align: left;"><strong>Classification Threshold</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Score threshold above which a classifier outputs the positive class.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ConfidenceCriticalQuantile\)</span></strong></td>
 <td style="text-align: left;"><strong>Confidence Critical Quantile</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">Positive standard normal critical value for a two-sided test at the chosen confidence level.</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ConformalMiscoverageRate\)</span></strong></td>
-<td style="text-align: left;"><strong>Conformal Miscoverage Rate</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Allowed probability that the conformal prediction set misses the true label.</td>
-</tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ConformalPredictionSet\)</span></strong></td>
-<td style="text-align: left;"><strong>Conformal Prediction Set</strong></td>
-<td style="text-align: left;">Set</td>
-<td style="text-align: left;">Calibrated set of candidate labels that cannot be excluded at the miscoverage rate.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\CurrentBinProportion\)</span></strong></td>
-<td style="text-align: left;"><strong>Current Bin Proportion</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Proportion of current production observations falling in one bin of the population stability index.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\CurrentDistribution\)</span></strong></td>
-<td style="text-align: left;"><strong>Current Distribution</strong></td>
-<td style="text-align: left;">Distribution</td>
-<td style="text-align: left;">Data distribution a deployed model sees in service at time t.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\DriftTestSampleSize\)</span></strong></td>
-<td style="text-align: left;"><strong>Drift Test Sample Size</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of observations in one of the two samples a two-sample drift test compares.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\EnvironmentResponseFunction\)</span></strong></td>
-<td style="text-align: left;"><strong>Environment Response Function</strong></td>
-<td style="text-align: left;">Function</td>
-<td style="text-align: left;">Response of the environment to a deployed model, mapping the current data distribution and the model’s decisions to the next data distribution.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\FairnessGapTolerance\)</span></strong></td>
-<td style="text-align: left;"><strong>Fairness Gap Tolerance</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Largest allowed gap between protected groups in the fairness metric a release gate or monitor enforces.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\FeatureRecordTime\)</span></strong></td>
-<td style="text-align: left;"><strong>Feature Record Time</strong></td>
-<td style="text-align: left;">seconds</td>
-<td style="text-align: left;">Time at which a feature record became available, which a point-in-time join requires to be no later than the observation timestamp.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\FirstComparedGroupLabel\)</span></strong></td>
 <td style="text-align: left;"><strong>First Compared Group Label</strong></td>
 <td style="text-align: left;">Record</td>
 <td style="text-align: left;">First of two group labels compared in a group-fairness condition, one value of the protected group attribute.</td>
 </tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\JensenShannonDivergence\)</span></strong></td>
-<td style="text-align: left;"><strong>Jensen-Shannon Divergence</strong></td>
-<td style="text-align: left;">Function</td>
-<td style="text-align: left;">Jensen-Shannon divergence between two probability distributions, a symmetric bounded measure of how far they differ.</td>
-</tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\JensenShannonMixtureDistribution\)</span></strong></td>
-<td style="text-align: left;"><strong>Jensen-Shannon Mixture Distribution</strong></td>
-<td style="text-align: left;">Distribution</td>
-<td style="text-align: left;">Equal-weight average of the current and training distributions, the reference against which Jensen-Shannon divergence measures each.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\KlDivergence\)</span></strong></td>
 <td style="text-align: left;"><strong>KL Divergence</strong></td>
 <td style="text-align: left;">Function</td>
 <td style="text-align: left;">Kullback-Leibler divergence, the expected extra code length from encoding one distribution with a code built for another.</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\KolmogorovSmirnovStatistic\)</span></strong></td>
-<td style="text-align: left;"><strong>Kolmogorov Smirnov Statistic</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Two-sample Kolmogorov-Smirnov statistic, the largest absolute difference between two empirical cumulative distribution functions.</td>
-</tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\McnemarTestStatistic\)</span></strong></td>
-<td style="text-align: left;"><strong>McNemar Test Statistic</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">McNemar test statistic, the squared difference of the two discordant counts divided by their sum.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\MechanismOutputSet\)</span></strong></td>
-<td style="text-align: left;"><strong>Mechanism Output Set</strong></td>
-<td style="text-align: left;">Set</td>
-<td style="text-align: left;">Set of possible outputs of a randomized mechanism over which a differential privacy bound must hold.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\MinimumDetectableEffect\)</span></strong></td>
-<td style="text-align: left;"><strong>Minimum Detectable Effect</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Smallest absolute difference in the outcome metric that an A/B test is designed to detect.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\MonitoredFeatureLevel\)</span></strong></td>
-<td style="text-align: left;"><strong>Monitored Feature Level</strong></td>
-<td style="text-align: left;">Varies</td>
-<td style="text-align: left;">One value of a monitored feature, the argument at which its distribution or empirical cumulative distribution function is evaluated.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\MutualInformation\)</span></strong></td>
-<td style="text-align: left;"><strong>Mutual Information</strong></td>
-<td style="text-align: left;">Function</td>
-<td style="text-align: left;">Mutual information between two random variables, how much observing one reduces uncertainty about the other.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\NeighboringDataset\)</span></strong></td>
-<td style="text-align: left;"><strong>Neighboring Dataset</strong></td>
-<td style="text-align: left;">Record</td>
-<td style="text-align: left;">Dataset input to a randomized mechanism in the differential privacy definition, compared against a copy that differs in one record.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ObservableModelOutput\)</span></strong></td>
-<td style="text-align: left;"><strong>Observable Model Output</strong></td>
-<td style="text-align: left;">Record</td>
-<td style="text-align: left;">Model output an adversary can observe, such as a prediction, score or generated text.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\ObservedSignificanceLevel\)</span></strong></td>
 <td style="text-align: left;"><strong>Observed Significance Level</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">P-value of a hypothesis test, the probability under the null hypothesis of a result at least as extreme as the one observed.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\PairwiseMaskSecret\)</span></strong></td>
-<td style="text-align: left;"><strong>Pairwise Mask Secret</strong></td>
-<td style="text-align: left;">Vector</td>
-<td style="text-align: left;">Shared random mask vector two clients derive from a common secret, which one adds and the other subtracts so that it cancels in the secure-aggregation sum.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\PopulationStabilityBinCount\)</span></strong></td>
@@ -9863,76 +9123,16 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <td style="text-align: left;">Population stability index (PSI) measuring binned distribution shift between current and reference data.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\PowerCriticalQuantile\)</span></strong></td>
-<td style="text-align: left;"><strong>Power Critical Quantile</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Positive standard normal critical value corresponding to the chosen statistical power of a test.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\PredictedDecision\)</span></strong></td>
-<td style="text-align: left;"><strong>Predicted Decision</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Binary decision a classifier outputs for a randomly drawn individual, one for a positive prediction.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\PrivacyNoiseMultiplier\)</span></strong></td>
-<td style="text-align: left;"><strong>Privacy Noise Multiplier</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Ratio of the Gaussian noise standard deviation to the gradient clipping norm in differentially private training.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ProportionTestStatistic\)</span></strong></td>
 <td style="text-align: left;"><strong>Proportion Test Statistic</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">Test statistic of a two-proportion z-test, the difference of two sample proportions divided by its pooled standard error.</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\ProtectedGroupMembership\)</span></strong></td>
-<td style="text-align: left;"><strong>Protected Group Membership</strong></td>
-<td style="text-align: left;">Record</td>
-<td style="text-align: left;">Protected group a randomly drawn individual belongs to, as a random variable over group labels.</td>
-</tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ProtectedTrainingRecord\)</span></strong></td>
-<td style="text-align: left;"><strong>Protected Training Record</strong></td>
-<td style="text-align: left;">Record</td>
-<td style="text-align: left;">Training record of one protected individual, the unit whose leakage a privacy claim bounds.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\RandomizedMechanism\)</span></strong></td>
-<td style="text-align: left;"><strong>Randomized Mechanism</strong></td>
-<td style="text-align: left;">Function</td>
-<td style="text-align: left;">Randomized algorithm that maps a dataset to a released output, the object a differential privacy guarantee constrains.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\ReferenceBinIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Reference Bin Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Position of one reference bin among the bins a continuous feature is discretized into for the population stability index.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\ReferenceBinProportion\)</span></strong></td>
 <td style="text-align: left;"><strong>Reference Bin Proportion</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">Proportion of reference (training-time) observations falling in one bin of the population stability index.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\RenyiOrder\)</span></strong></td>
-<td style="text-align: left;"><strong>Rényi Order</strong></td>
-<td style="text-align: left;">Dimensionless</td>
-<td style="text-align: left;">Order of the Rényi divergence at which a Rényi differential privacy guarantee is stated, a number greater than one.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\RequiredUsersPerVariant\)</span></strong></td>
-<td style="text-align: left;"><strong>Required Users Per Variant</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Number of users each variant of an A/B test needs to detect the minimum detectable effect at the chosen confidence and power.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\SecondComparedGroupLabel\)</span></strong></td>
-<td style="text-align: left;"><strong>Second Compared Group Label</strong></td>
-<td style="text-align: left;">Record</td>
-<td style="text-align: left;">Second of two group labels compared in a group-fairness condition, one value of the protected group attribute.</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\StatisticalHypothesis\)</span></strong></td>
@@ -9941,28 +9141,10 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <td style="text-align: left;">A statistical hypothesis about a population, such as the null hypothesis or the alternative hypothesis.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\SubgroupIndex\)</span></strong></td>
-<td style="text-align: left;"><strong>Subgroup Index</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">Label of one population subgroup whose outcomes are compared against a reference group.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\TrainingDistribution\)</span></strong></td>
-<td style="text-align: left;"><strong>Training Distribution</strong></td>
-<td style="text-align: left;">Distribution</td>
-<td style="text-align: left;">Data distribution the model was trained on, the baseline that drift is measured against.</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\TrueOutcome\)</span></strong></td>
 <td style="text-align: left;"><strong>True Outcome</strong></td>
 <td style="text-align: left;">Dimensionless</td>
 <td style="text-align: left;">True binary outcome of a randomly drawn individual, such as whether an applicant repays, one for the positive class.</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\TrueOutcomeLevel\)</span></strong></td>
-<td style="text-align: left;"><strong>True Outcome Level</strong></td>
-<td style="text-align: left;">Integer</td>
-<td style="text-align: left;">One value of a binary true outcome, zero or one, on which a fairness condition is evaluated.</td>
 </tr>
 </tbody>
 </table>
@@ -9989,30 +9171,24 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong><span class="math inline">\(\BinaryClassifier(\ModelInput)\)</span></strong></td>
-<td style="text-align: left;"><strong>Classifier</strong></td>
-<td style="text-align: left;">Function</td>
-<td style="text-align: left;">Binary classifier <span class="math inline">\(\BinaryClassifier(\ModelInput)\)</span> whose positive-prediction rates the fairness criteria constrain.</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong><span class="math inline">\(\GradientClippingNorm\)</span></strong></td>
-<td style="text-align: left;"><strong>Gradient Clipping Norm</strong></td>
-<td style="text-align: left;">varies</td>
-<td style="text-align: left;">DP-SGD caps the <span class="math inline">\(\ell_2\)</span> norm of each per-example gradient at this value, in units of loss per parameter unit.</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\CompletionDeadline\)</span></strong></td>
 <td style="text-align: left;"><strong>Deadline</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Target latency deadline for batch or phase completion.</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;"><strong><span class="math inline">\(\ErrorBudgetConsumption\)</span></strong></td>
+<td style="text-align: left;"><strong>Error Budget Consumption</strong></td>
+<td style="text-align: left;">Dimensionless</td>
+<td style="text-align: left;">Share of one reliability target’s error budget a service has used: the fraction of eligible observations that violate the target divided by the violating fraction allowed. Subscripted to stay distinct from batch size <span class="math inline">\(\BatchSize\)</span>.</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;"><strong><span class="math inline">\(\HeartbeatTimeout\)</span></strong></td>
 <td style="text-align: left;"><strong>Failure-Detection Timeout</strong></td>
 <td style="text-align: left;">seconds</td>
 <td style="text-align: left;">Interval without a heartbeat after which the coordinator declares a rank failed.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong><span class="math inline">\(\ResponseThreshold\)</span></strong></td>
 <td style="text-align: left;"><strong>Response Threshold</strong></td>
 <td style="text-align: left;">Scalar</td>
@@ -10038,7 +9214,7 @@ Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep Learning</em
 <li>Arithmetic intensity conventionally uses FLOP/byte as a unit ratio (floating-point operations per byte moved).</li>
 </ul></li>
 <li>Network throughput: Reported in bytes/s (GB/s, TB/s) or bits/s (Gbps) depending on convention. InfiniBand and Ethernet specifications use Gbps; application-level throughput uses GB/s. The text states the convention on first use.</li>
-<li>Power: Power carries a subscript (<span class="math inline">\(\AveragePower\)</span>, <span class="math inline">\(\DevicePower\)</span>, <span class="math inline">\(\Glyph{P_{\text{cluster}}}\)</span>, <span class="math inline">\(\InformationTechnologyPower\)</span>); bare <span class="math inline">\(\Glyph{P}\)</span> remains parameter count.</li>
+<li>Power: Power carries a subscript (<span class="math inline">\(\AveragePower\)</span>, <span class="math inline">\(\DevicePower\)</span>, <span class="math inline">\(\FacilityPower\)</span>, <span class="math inline">\(\InformationTechnologyPower\)</span>); bare <span class="math inline">\(\Glyph{P}\)</span> remains parameter count.</li>
 <li>Latency percentiles: Written p50, p95, and p99 in upright type, inside math as well as in prose.</li>
 <li>Currency: Dollar amounts use the dollar sign (<code>$</code>); unless otherwise noted, dollar-denominated costs are U.S. dollars (USD).</li>
 <li>Precision:

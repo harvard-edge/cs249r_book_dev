@@ -88,7 +88,7 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../../">
+<meta name="quarto:offset" content="../../">
 <link href="failure_taxonomy.html" rel="next">
 <link href="reference_architecture.html" rel="prev">
 <link href="../../shared/assets/images/icons/favicon.png" rel="icon" type="image/png">
@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-300cd2ebec3d32404a30b63866215404.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-2db9abcf05f6c23dccd489b68aca13f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-6a3e5c115157ee8988f0ac5605eff8ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-2db9abcf05f6c23dccd489b68aca13f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-23caf0b63dca31ea70f2de58f8617f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-1d34f80ab8bfe14a2c36832e67aa681d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-23caf0b63dca31ea70f2de58f8617f7f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../../site_libs/quarto-contrib/foldbox/foldbox.css" rel="stylesheet">
 <script src="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
 <link href="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
@@ -145,6 +145,9 @@ div.csl-indent {
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -155,9 +158,11 @@ div.csl-indent {
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -228,7 +233,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -279,12 +290,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -884,7 +894,7 @@ $$
 \newcommand{\ActiveContactIndex}{k}
 \newcommand{\ActiveControlTorque}{\mathbf{u}_{\text{active}}}
 \newcommand{\ActiveInferencePower}{P_{\text{active}}}
-\newcommand{\ActiveLeaseCount}{N_{\text{active}}}
+\newcommand{\ActiveLeaseCount}{N_{\text{lease}}}
 \newcommand{\ActiveMotionDuration}{T_{\text{motion}}}
 \newcommand{\ActiveParameterCount}{P_{\text{model}}}
 \newcommand{\ActivePrefillRequestSet}{\mathcal{P}_{\text{active}}}
@@ -970,7 +980,7 @@ $$
 \newcommand{\AisleWidth}{w}
 \newcommand{\AlertCheckCount}{N_{\text{tests}}}
 \newcommand{\AlertFalsePositiveRate}{\alpha_{\text{fp}}}
-\newcommand{\AlgorithmTaxonomyAxis}{\mathsf{Algorithm}}
+\newcommand{\AlgorithmTaxonomyAxis}{\text{A}}
 \newcommand{\AliasedVibrationFrequency}{f_{\text{alias}}}
 \newcommand{\AliasingHarmonicIndex}{k}
 \newcommand{\AllGatherCompletionTime}{T_{\text{allgather}}}
@@ -1361,7 +1371,6 @@ $$
 \newcommand{\CallPreparationTime}{T_{\text{prep}}}
 \newcommand{\CallTailProbability}{p_{\text{tail}}}
 \newcommand{\CallUsefulWorkTime}{W}
-\newcommand{\CameraCenterArcPosition}{x_{\text{rot}}}
 \newcommand{\CameraExtrinsicRotation}{\mathbf{R}_{bc}}
 \newcommand{\CameraExtrinsicTransform}{\mathbf{T}_{bc}}
 \newcommand{\CameraExtrinsicTranslation}{\mathbf{p}_{bc}}
@@ -1570,7 +1579,7 @@ $$
 \newcommand{\ClockConversionBound}{\epsilon_{\text{sync}}}
 \newcommand{\ClockConversionIntercept}{b_{\text{clk}}}
 \newcommand{\ClockConversionSlope}{a}
-\newcommand{\ClockFrequency}{f}
+\newcommand{\ClockFrequency}{f_{\text{clk}}}
 \newcommand{\ClockOffset}{\theta_{\text{offset}}}
 \newcommand{\ClockPeriod}{T_{\text{clk}}}
 \newcommand{\ClockSynchronizationSkew}{\delta_{\text{skew}}}
@@ -1850,7 +1859,6 @@ $$
 \newcommand{\CountedFailureIndicator}{e}
 \newcommand{\CovariateDriftBound}{\mathcal{O}(S^2 \epsilon)}
 \newcommand{\CoverageFactor}{k}
-\newcommand{\CpuEnergy}{E_{\text{CPU}}}
 \newcommand{\CredibleBrakingDeceleration}{a_{\text{brake}}}
 \newcommand{\CreditWindowCapacity}{N_{\text{win}}}
 \newcommand{\CriticActionReturnEstimate}{Q_{\phi}}
@@ -1923,13 +1931,13 @@ $$
 \newcommand{\DataStallFraction}{f_{\text{stall}}}
 \newcommand{\DataStorageCost}{C_{\text{store}}}
 \newcommand{\DataSupplyRate}{R_{\text{data}}}
-\newcommand{\DataTaxonomyAxis}{\mathsf{Data}}
+\newcommand{\DataTaxonomyAxis}{\text{D}}
 \newcommand{\DataVolume}{D_{\text{vol}}}
 \newcommand{\DatasetQuery}{f}
 \newcommand{\DatasetQueryResult}{v}
 \newcommand{\DatasetShardCount}{K_{\text{shards}}}
 \newcommand{\DatasetSize}{D}
-\newcommand{\DatasetTransferTime}{T}
+\newcommand{\DatasetTransferTime}{T_{\text{xfer}}}
 \newcommand{\DcBusBulkCapacitance}{C_{\text{bus}}}
 \newcommand{\DcBusOvervoltageThreshold}{V_{\text{max\_safe}}}
 \newcommand{\DcBusVoltage}{V_{\text{bus}}}
@@ -2274,7 +2282,7 @@ $$
 \newcommand{\ErasureDataFragmentCount}{d}
 \newcommand{\ErasureParityFragmentCount}{m}
 \newcommand{\ErroneousPredictionCost}{C_{\text{error}}}
-\newcommand{\ErrorBudgetConsumption}{B}
+\newcommand{\ErrorBudgetConsumption}{B_{\text{err}}}
 \newcommand{\ErrorCovarianceDerivative}{\dot{\mathbf{P}}}
 \newcommand{\ErrorFeedbackResidual}{\mathbf{e}}
 \newcommand{\ErrorFeedbackResidualElement}{e}
@@ -2685,7 +2693,6 @@ $$
 \newcommand{\GpdCumulativeDistribution}{F_{\text{GPD}}}
 \newcommand{\GpdScaleParameter}{\tilde{\sigma}}
 \newcommand{\GpuAvailability}{A_{\text{GPU}}}
-\newcommand{\GpuEnergy}{E_{\text{GPU}}}
 \newcommand{\GpuFailureRate}{\lambda_{\text{GPU}}}
 \newcommand{\GpuMttf}{\text{MTTF}_{\text{GPU}}}
 \newcommand{\GpuTopologicalDistance}{d}
@@ -2925,7 +2932,7 @@ $$
 \newcommand{\InputChannelCount}{C_{\text{in}}}
 \newcommand{\InputChannelIndex}{c}
 \newcommand{\InputColumnLieDerivativeOperator}{L_{\mathbf{g}_j}}
-\newcommand{\InputConsumerAcceleratorCount}{N_{\text{GPU}}}
+\newcommand{\InputConsumerAcceleratorCount}{N_{\text{in}}}
 \newcommand{\InputCoordinateCount}{d}
 \newcommand{\InputDistribution}{p(x)}
 \newcommand{\InputFeatureIndex}{i}
@@ -3161,7 +3168,6 @@ $$
 \newcommand{\LatencyQuantileFunction}{Q_p}
 \newcommand{\LatencyRewardExponent}{\beta_{\text{lat}}}
 \newcommand{\LatencySlo}{L_{\text{lat,SLO}}}
-\newcommand{\LatentActionComponent}{u}
 \newcommand{\LatentComponentMean}{\mu_{\phi, j}}
 \newcommand{\LatentComponentStandardDeviation}{\sigma_{\phi, j}}
 \newcommand{\LatentDimension}{d_z}
@@ -3332,7 +3338,7 @@ $$
 \newcommand{\LyapunovPositivityMargin}{\epsilon_{\text{pos}}}
 \newcommand{\LyapunovSublevelSet}{\Omega_c}
 \newcommand{\MacAccumulator}{\text{acc}}
-\newcommand{\MachineTaxonomyAxis}{\mathsf{Machine}}
+\newcommand{\MachineTaxonomyAxis}{\text{M}}
 \newcommand{\MahalanobisDistance}{d_M}
 \newcommand{\ManifestTrackIndex}{k}
 \newcommand{\ManipulatorBaseFrame}{\mathcal{F}_{\text{base}}}
@@ -3434,7 +3440,6 @@ $$
 \newcommand{\MeasurementWindowStart}{t_{\text{start}}}
 \newcommand{\MechanicalEnergy}{E_{\text{mech}}}
 \newcommand{\MechanicalEnergyDerivative}{\dot{E}_{\text{mech}}}
-\newcommand{\MechanicalImpedanceMap}{Z}
 \newcommand{\MechanicalPlantState}{\mathbf{x}}
 \newcommand{\MechanicalWork}{W}
 \newcommand{\MechanismAcceptanceProbability}{p'_{\text{acc}}}
@@ -3449,7 +3454,6 @@ $$
 \newcommand{\MemoryEntryDeathGeneration}{g_{\text{death}}}
 \newcommand{\MemoryHierarchyLevelCount}{N_{\text{mem}}}
 \newcommand{\MemoryHoldDuringWait}{O_{\text{mem}}}
-\newcommand{\MemorySubsystemEnergy}{E_{\text{memory}}}
 \newcommand{\MergedAttentionOutput}{\mathbf{O}^{\text{new}}}
 \newcommand{\MergedSoftmaxMaximum}{m^{\text{new}}}
 \newcommand{\MergedSoftmaxNormalizer}{z^{\text{new}}}
@@ -3916,7 +3920,6 @@ $$
 \newcommand{\PerWorkerBatchSize}{B_{\text{per-worker}}}
 \newcommand{\PerceptionDepthCovariance}{\boldsymbol{\Sigma}_{\text{depth}}}
 \newcommand{\PerceptionDispatchTime}{t_{\text{IPC}}}
-\newcommand{\PerceptionErrorScale}{\epsilon_{\text{scale}}}
 \newcommand{\PeriodicPeakWindingTemperature}{T_{\text{peak}}}
 \newcommand{\PeriodicTaskCount}{n}
 \newcommand{\PermanentMagnetFluxLinkage}{\lambda_{\text{pm}}}
@@ -4007,7 +4010,6 @@ $$
 \newcommand{\PolicyEnsembleCovariance}{\boldsymbol{\Sigma}_{\pi}}
 \newcommand{\PolicyEntropy}{\mathcal{H}}
 \newcommand{\PolicyGaussianMean}{\boldsymbol{\mu}_{\theta}}
-\newcommand{\PolicyGaussianMeanComponent}{\mu^{\pi}}
 \newcommand{\PolicyGaussianStandardDeviation}{\boldsymbol{\sigma}_{\theta}}
 \newcommand{\PolicyGradientBaseline}{b}
 \newcommand{\PolicyGradientEstimate}{\widehat{g}}
@@ -4199,7 +4201,7 @@ $$
 \newcommand{\ProposedGripperCommandSequence}{\mathbf{g}_{1:H}}
 \newcommand{\ProposedJointPositionSequence}{\mathbf{Q}_{1:H}}
 \newcommand{\ProposedJointVelocitySequence}{\dot{\mathbf{Q}}_{1:H}}
-\newcommand{\ProposedOperation}{o}
+\newcommand{\ProposedOperation}{o_{\text{prop}}}
 \newcommand{\ProposerConfidenceScore}{\hat{p}}
 \newcommand{\ProposerEvaluationRate}{f}
 \newcommand{\ProposerInferenceTime}{t_{\text{infer}}}
@@ -4282,7 +4284,6 @@ $$
 \newcommand{\QueueingLatency}{L_{\text{lat,queue}}}
 \newcommand{\QuiescentJunctionTemperature}{T_{\text{j},\text{target}}}
 \newcommand{\QuiescentSocPower}{P_{\text{base}}}
-\newcommand{\QuinticBlendCoefficient}{\mathbf{a}}
 \newcommand{\QuotaReductionSensitivity}{\gamma_{\text{rate}}}
 \newcommand{\RadarChirpSweepSpan}{\text{BW}_{\text{chirp}}}
 \newcommand{\RadarRangeResolution}{\Delta R}
@@ -4384,7 +4385,6 @@ $$
 \newcommand{\ReferenceJointPosition}{q_{\text{reference}}}
 \newcommand{\ReferenceJointPositions}{\mathbf{q}^{\text{ref}}}
 \newcommand{\ReferenceJointVelocities}{\dot{\mathbf{q}}^{\text{ref}}}
-\newcommand{\ReferenceLogProbabilitySum}{\Delta_{\text{ref}}}
 \newcommand{\ReferenceMixingProbability}{\lambda}
 \newcommand{\ReferenceNextTokenDistribution}{q}
 \newcommand{\ReferencePolicy}{\pi_{\text{ref}}}
@@ -4705,7 +4705,6 @@ $$
 \newcommand{\SeamActualAccelerations}{\ddot{\mathbf{q}}_{\text{actual}}}
 \newcommand{\SeamActualConfiguration}{\mathbf{q}_{\text{actual}}}
 \newcommand{\SeamActualVelocities}{\dot{\mathbf{q}}_{\text{actual}}}
-\newcommand{\SeamBlendReference}{\mathbf{s}}
 \newcommand{\SeamBridgeDuration}{T_{\text{blend}}}
 \newcommand{\SeamBridgePosition}{q_{\text{blend}}}
 \newcommand{\SeamInstant}{t_{\text{seam}}}
@@ -4862,7 +4861,6 @@ $$
 \newcommand{\SisaShardCount}{K}
 \newcommand{\SisaTrainingShard}{S}
 \newcommand{\SixthHarmonicTorqueRipple}{\tau_{\text{ripple}}}
-\newcommand{\SkewDisplacementEnvelope}{d_{\text{skew}}}
 \newcommand{\SkillSelectionDistribution}{p_{\text{skill}}}
 \newcommand{\SlaveDriveCount}{S}
 \newcommand{\SlaveDriveIndex}{s}
@@ -4944,7 +4942,6 @@ $$
 \newcommand{\SquareGemmDimension}{N}
 \newcommand{\SquaredGaussianSumQuantile}{\chi}
 \newcommand{\SquaredRadiusSubstitution}{u}
-\newcommand{\SquashedActionComponent}{a_{\text{sq}}}
 \newcommand{\SramCapacity}{M_{\text{SRAM}}}
 \newcommand{\StabilizationErrorThreshold}{\epsilon_{\text{stable}}}
 \newcommand{\StabilizationSlewCeiling}{j_{\text{stable}}}
@@ -5325,7 +5322,7 @@ $$
 \newcommand{\TokenVocabulary}{\mathcal{V}}
 \newcommand{\TokenizationTime}{T_{\text{tokenize}}}
 \newcommand{\ToleranceEllipsoidMatrix}{\mathbf{E}}
-\newcommand{\ToleratedFailureProbability}{\epsilon}
+\newcommand{\ToleratedFailureProbability}{\epsilon_{\text{fail}}}
 \newcommand{\ToleratedPositionError}{\epsilon_{\text{pos}}}
 \newcommand{\TombstonedNodeSet}{V_{\text{tomb}}}
 \newcommand{\TombstonedRecordFraction}{\rho_{\text{dead}}}
@@ -5584,12 +5581,10 @@ $$
 \newcommand{\UnloadedTickExecutionTime}{t_{\text{unloaded}}}
 \newcommand{\UnmitigatedHardwareFaultRate}{\lambda_{\text{unmitigated}}}
 \newcommand{\UnmodeledCommandPathDelay}{\Delta t_{\text{bus}}}
-\newcommand{\UnobservableForceOffset}{\Delta}
 \newcommand{\UnobservedUnknownSpace}{\mathcal{M}_{\text{unknown}}}
 \newcommand{\UnprojectionJacobian}{\mathbf{J}_{\text{unproj}}}
 \newcommand{\UnreservedStopDelay}{\delta}
 \newcommand{\UnshardedLocalExecutionTime}{T_{\text{compute}}}
-\newcommand{\UnsquashedLatentAction}{\mathbf{u}}
 \newcommand{\UntilPrefixTime}{t''}
 \newcommand{\UpdatedErrorCovariance}{\mathbf{P}_{k|k}}
 \newcommand{\UpdatedModelParameters}{\theta_{\text{new}}}
@@ -5633,8 +5628,7 @@ $$
 \newcommand{\VerifierFalseRejectionRate}{\epsilon_{\text{FR}}}
 \newcommand{\VerifierPassProbability}{q}
 \newcommand{\VerifierPrecision}{\Pi_{V}}
-\newcommand{\VerifierTimeout}{T_{\text{out}}}
-\newcommand{\VerifierTrueAcceptanceRate}{u}
+\newcommand{\VerifierTimeout}{T_{\text{ver}}}
 \newcommand{\VersionSkewBound}{k_{\text{skew}}}
 \newcommand{\VertexSlotTime}{d}
 \newcommand{\VerticalFocalLength}{f_y}
@@ -5656,7 +5650,6 @@ $$
 \newcommand{\VoxelBlockCoordinate}{\mathbf{b}}
 \newcommand{\VoxelBlockEdgeLength}{L_{\text{blk}}}
 \newcommand{\VoxelCenterPosition}{\mathbf{p}_{\text{vox}}}
-\newcommand{\VoxelIndex}{i_{\text{vox}}}
 \newcommand{\VoxelOccupancyState}{m}
 \newcommand{\VoxelPitch}{r}
 \newcommand{\VoxelStorageSize}{s_{\text{voxel}}}
@@ -5963,68 +5956,14 @@ $$
 <script src="../../shared/assets/scripts/version-link.js" defer=""></script>
 <script src="../../shared/assets/scripts/subscribe-modal.js" defer=""></script>
 <style>
-.callout-resource-slides {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-takeaways {
-  --color1: #FCF4F8;
-  --color2: #9D3C72;
-  --border-color: #9D3C72;
-  --background-color: rgba(157, 60, 114, 0.04);
-  --title-background-color: rgba(157, 60, 114, 0.04);
-  --dark-background-color: rgba(157, 60, 114, 0.12);
-  --dark-title-background-color: rgba(157, 60, 114, 0.12);
-}
-.callout-learning-objectives {
-  --color1: #E8F2EA;
-  --color2: #4A7C59;
-  --border-color: #4A7C59;
-  --background-color: rgba(74, 124, 89, 0.04);
-  --title-background-color: rgba(74, 124, 89, 0.04);
-  --dark-background-color: rgba(74, 124, 89, 0.12);
-  --dark-title-background-color: rgba(74, 124, 89, 0.12);
-}
-.callout-perspective {
-  --color1: #F7F8FA;
-  --color2: #4A5568;
-  --border-color: #4A5568;
-  --background-color: rgba(74, 85, 104, 0.04);
-  --title-background-color: rgba(74, 85, 104, 0.04);
-  --dark-background-color: rgba(74, 85, 104, 0.12);
-  --dark-title-background-color: rgba(74, 85, 104, 0.12);
-}
-.callout-quiz-question {
-  --color1: #F0F0F8;
-  --color2: #5B4B8A;
-  --border-color: #5B4B8A;
-  --background-color: rgba(91, 75, 138, 0.04);
-  --title-background-color: rgba(91, 75, 138, 0.04);
-  --dark-background-color: rgba(91, 75, 138, 0.12);
-  --dark-title-background-color: rgba(91, 75, 138, 0.12);
-}
-.callout-resource-videos {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-caution {
-  --color1: #FFFBEB;
-  --color2: #D97706;
-  --border-color: #D97706;
-  --background-color: rgba(217, 119, 6, 0.04);
-  --title-background-color: rgba(217, 119, 6, 0.04);
-  --dark-background-color: rgba(217, 119, 6, 0.12);
-  --dark-title-background-color: rgba(217, 119, 6, 0.12);
+.callout-principle {
+  --color1: #F3F2FA;
+  --color2: #3D3B8E;
+  --border-color: #3D3B8E;
+  --background-color: rgba(61, 59, 142, 0.04);
+  --title-background-color: rgba(61, 59, 142, 0.04);
+  --dark-background-color: rgba(61, 59, 142, 0.12);
+  --dark-title-background-color: rgba(61, 59, 142, 0.12);
 }
 .callout-case-study {
   --color1: #FEF2F2;
@@ -6044,14 +5983,23 @@ $$
   --dark-background-color: rgba(63, 96, 119, 0.12);
   --dark-title-background-color: rgba(63, 96, 119, 0.12);
 }
-.callout-example {
-  --color1: #F0F8F6;
-  --color2: #148F77;
-  --border-color: #148F77;
-  --background-color: rgba(20, 143, 119, 0.04);
-  --title-background-color: rgba(20, 143, 119, 0.04);
-  --dark-background-color: rgba(20, 143, 119, 0.12);
-  --dark-title-background-color: rgba(20, 143, 119, 0.12);
+.callout-learning-objectives {
+  --color1: #E8F2EA;
+  --color2: #4A7C59;
+  --border-color: #4A7C59;
+  --background-color: rgba(74, 124, 89, 0.04);
+  --title-background-color: rgba(74, 124, 89, 0.04);
+  --dark-background-color: rgba(74, 124, 89, 0.12);
+  --dark-title-background-color: rgba(74, 124, 89, 0.12);
+}
+.callout-resource-slides {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
 }
 .callout-war-story {
   --color1: #FEF2F2;
@@ -6061,69 +6009,6 @@ $$
   --title-background-color: rgba(197, 48, 48, 0.04);
   --dark-background-color: rgba(197, 48, 48, 0.12);
   --dark-title-background-color: rgba(197, 48, 48, 0.12);
-}
-.callout-warning {
-  --color1: #FEF2F2;
-  --color2: #DC2626;
-  --border-color: #DC2626;
-  --background-color: rgba(220, 38, 38, 0.04);
-  --title-background-color: rgba(220, 38, 38, 0.04);
-  --dark-background-color: rgba(220, 38, 38, 0.12);
-  --dark-title-background-color: rgba(220, 38, 38, 0.12);
-}
-.callout-lighthouse {
-  --color1: #FDF8E6;
-  --color2: #B8860B;
-  --border-color: #B8860B;
-  --background-color: rgba(184, 134, 11, 0.04);
-  --title-background-color: rgba(184, 134, 11, 0.04);
-  --dark-background-color: rgba(184, 134, 11, 0.12);
-  --dark-title-background-color: rgba(184, 134, 11, 0.12);
-}
-.callout-chapter-connection {
-  --color1: #F1F5F9;
-  --color2: #64748B;
-  --border-color: #64748B;
-  --background-color: rgba(100, 116, 139, 0.04);
-  --title-background-color: rgba(100, 116, 139, 0.04);
-  --dark-background-color: rgba(100, 116, 139, 0.12);
-  --dark-title-background-color: rgba(100, 116, 139, 0.12);
-}
-.callout-checkpoint {
-  --color1: #F7FEE7;
-  --color2: #4D7C0F;
-  --border-color: #4D7C0F;
-  --background-color: rgba(77, 124, 15, 0.04);
-  --title-background-color: rgba(77, 124, 15, 0.04);
-  --dark-background-color: rgba(77, 124, 15, 0.12);
-  --dark-title-background-color: rgba(77, 124, 15, 0.12);
-}
-.callout-code {
-  --color1: #F2F4F8;
-  --color2: #3C4858;
-  --border-color: #3C4858;
-  --background-color: rgba(60, 72, 88, 0.04);
-  --title-background-color: rgba(60, 72, 88, 0.04);
-  --dark-background-color: rgba(60, 72, 88, 0.12);
-  --dark-title-background-color: rgba(60, 72, 88, 0.12);
-}
-.callout-principle {
-  --color1: #F3F2FA;
-  --color2: #3D3B8E;
-  --border-color: #3D3B8E;
-  --background-color: rgba(61, 59, 142, 0.04);
-  --title-background-color: rgba(61, 59, 142, 0.04);
-  --dark-background-color: rgba(61, 59, 142, 0.12);
-  --dark-title-background-color: rgba(61, 59, 142, 0.12);
-}
-.callout-definition {
-  --color1: #F2F7FA;
-  --color2: #4F7396;
-  --border-color: #4F7396;
-  --background-color: rgba(79, 115, 150, 0.04);
-  --title-background-color: rgba(79, 115, 150, 0.04);
-  --dark-background-color: rgba(79, 115, 150, 0.12);
-  --dark-title-background-color: rgba(79, 115, 150, 0.12);
 }
 .callout-resource-exercises {
   --color1: #E0F2F1;
@@ -6143,14 +6028,41 @@ $$
   --dark-background-color: rgba(255, 107, 53, 0.12);
   --dark-title-background-color: rgba(255, 107, 53, 0.12);
 }
-.callout-research-questions {
-  --color1: #F0F0F8;
-  --color2: #5B4B8A;
-  --border-color: #5B4B8A;
-  --background-color: rgba(91, 75, 138, 0.04);
-  --title-background-color: rgba(91, 75, 138, 0.04);
-  --dark-background-color: rgba(91, 75, 138, 0.12);
-  --dark-title-background-color: rgba(91, 75, 138, 0.12);
+.callout-checkpoint {
+  --color1: #F7FEE7;
+  --color2: #4D7C0F;
+  --border-color: #4D7C0F;
+  --background-color: rgba(77, 124, 15, 0.04);
+  --title-background-color: rgba(77, 124, 15, 0.04);
+  --dark-background-color: rgba(77, 124, 15, 0.12);
+  --dark-title-background-color: rgba(77, 124, 15, 0.12);
+}
+.callout-example {
+  --color1: #F0F8F6;
+  --color2: #148F77;
+  --border-color: #148F77;
+  --background-color: rgba(20, 143, 119, 0.04);
+  --title-background-color: rgba(20, 143, 119, 0.04);
+  --dark-background-color: rgba(20, 143, 119, 0.12);
+  --dark-title-background-color: rgba(20, 143, 119, 0.12);
+}
+.callout-perspective {
+  --color1: #F7F8FA;
+  --color2: #4A5568;
+  --border-color: #4A5568;
+  --background-color: rgba(74, 85, 104, 0.04);
+  --title-background-color: rgba(74, 85, 104, 0.04);
+  --dark-background-color: rgba(74, 85, 104, 0.12);
+  --dark-title-background-color: rgba(74, 85, 104, 0.12);
+}
+.callout-code {
+  --color1: #F2F4F8;
+  --color2: #3C4858;
+  --border-color: #3C4858;
+  --background-color: rgba(60, 72, 88, 0.04);
+  --title-background-color: rgba(60, 72, 88, 0.04);
+  --dark-background-color: rgba(60, 72, 88, 0.12);
+  --dark-title-background-color: rgba(60, 72, 88, 0.12);
 }
 .callout-theorem {
   --color1: #F5F0FA;
@@ -6161,105 +6073,102 @@ $$
   --dark-background-color: rgba(107, 70, 193, 0.12);
   --dark-title-background-color: rgba(107, 70, 193, 0.12);
 }
+.callout-caution {
+  --color1: #FFFBEB;
+  --color2: #D97706;
+  --border-color: #D97706;
+  --background-color: rgba(217, 119, 6, 0.04);
+  --title-background-color: rgba(217, 119, 6, 0.04);
+  --dark-background-color: rgba(217, 119, 6, 0.12);
+  --dark-title-background-color: rgba(217, 119, 6, 0.12);
+}
+.callout-quiz-question {
+  --color1: #F0F0F8;
+  --color2: #5B4B8A;
+  --border-color: #5B4B8A;
+  --background-color: rgba(91, 75, 138, 0.04);
+  --title-background-color: rgba(91, 75, 138, 0.04);
+  --dark-background-color: rgba(91, 75, 138, 0.12);
+  --dark-title-background-color: rgba(91, 75, 138, 0.12);
+}
+.callout-lighthouse {
+  --color1: #FDF8E6;
+  --color2: #B8860B;
+  --border-color: #B8860B;
+  --background-color: rgba(184, 134, 11, 0.04);
+  --title-background-color: rgba(184, 134, 11, 0.04);
+  --dark-background-color: rgba(184, 134, 11, 0.12);
+  --dark-title-background-color: rgba(184, 134, 11, 0.12);
+}
+.callout-resource-videos {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-takeaways {
+  --color1: #FCF4F8;
+  --color2: #9D3C72;
+  --border-color: #9D3C72;
+  --background-color: rgba(157, 60, 114, 0.04);
+  --title-background-color: rgba(157, 60, 114, 0.04);
+  --dark-background-color: rgba(157, 60, 114, 0.12);
+  --dark-title-background-color: rgba(157, 60, 114, 0.12);
+}
+.callout-definition {
+  --color1: #F2F7FA;
+  --color2: #4F7396;
+  --border-color: #4F7396;
+  --background-color: rgba(79, 115, 150, 0.04);
+  --title-background-color: rgba(79, 115, 150, 0.04);
+  --dark-background-color: rgba(79, 115, 150, 0.12);
+  --dark-title-background-color: rgba(79, 115, 150, 0.12);
+}
+.callout-research-questions {
+  --color1: #F0F0F8;
+  --color2: #5B4B8A;
+  --border-color: #5B4B8A;
+  --background-color: rgba(91, 75, 138, 0.04);
+  --title-background-color: rgba(91, 75, 138, 0.04);
+  --dark-background-color: rgba(91, 75, 138, 0.12);
+  --dark-title-background-color: rgba(91, 75, 138, 0.12);
+}
+.callout-warning {
+  --color1: #FEF2F2;
+  --color2: #DC2626;
+  --border-color: #DC2626;
+  --background-color: rgba(220, 38, 38, 0.04);
+  --title-background-color: rgba(220, 38, 38, 0.04);
+  --dark-background-color: rgba(220, 38, 38, 0.12);
+  --dark-title-background-color: rgba(220, 38, 38, 0.12);
+}
+.callout-chapter-connection {
+  --color1: #F1F5F9;
+  --color2: #64748B;
+  --border-color: #64748B;
+  --background-color: rgba(100, 116, 139, 0.04);
+  --title-background-color: rgba(100, 116, 139, 0.04);
+  --dark-background-color: rgba(100, 116, 139, 0.12);
+  --dark-title-background-color: rgba(100, 116, 139, 0.12);
+}
 </style>
 <style>
 @media (prefers-color-scheme: dark) {
-  details.callout-resource-slides {
+  details.callout-principle {
     --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
   }
-  details.callout-resource-slides summary,
-  details.callout-resource-slides summary strong,
-  details.callout-resource-slides > summary {
+  details.callout-principle summary,
+  details.callout-principle summary strong,
+  details.callout-principle > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-resource-slides code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-  details.callout-takeaways summary,
-  details.callout-takeaways summary strong,
-  details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-takeaways code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-  details.callout-learning-objectives summary,
-  details.callout-learning-objectives summary strong,
-  details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-  details.callout-perspective summary,
-  details.callout-perspective summary strong,
-  details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-quiz-question {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-  details.callout-quiz-question summary,
-  details.callout-quiz-question summary strong,
-  details.callout-quiz-question > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-quiz-question code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-  details.callout-resource-videos summary,
-  details.callout-resource-videos summary strong,
-  details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-caution {
-    --text-color: #e6e6e6;
-    --background-color: rgba(217, 119, 6, 0.12);
-    --title-background-color: rgba(217, 119, 6, 0.12);
-    border-color: #D97706;
-  }
-  details.callout-caution summary,
-  details.callout-caution summary strong,
-  details.callout-caution > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-caution code {
+  details.callout-principle code {
     color: #e6e6e6 !important;
   }
   details.callout-case-study {
@@ -6290,18 +6199,32 @@ $$
   details.callout-notebook code {
     color: #e6e6e6 !important;
   }
-  details.callout-example {
+  details.callout-learning-objectives {
     --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
   }
-  details.callout-example summary,
-  details.callout-example summary strong,
-  details.callout-example > summary {
+  details.callout-learning-objectives summary,
+  details.callout-learning-objectives summary strong,
+  details.callout-learning-objectives > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-example code {
+  details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-slides {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+  details.callout-resource-slides summary,
+  details.callout-resource-slides summary strong,
+  details.callout-resource-slides > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-resource-slides code {
     color: #e6e6e6 !important;
   }
   details.callout-war-story {
@@ -6316,104 +6239,6 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-war-story code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-warning {
-    --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
-  }
-  details.callout-warning summary,
-  details.callout-warning summary strong,
-  details.callout-warning > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-  details.callout-lighthouse summary,
-  details.callout-lighthouse summary strong,
-  details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-  details.callout-chapter-connection summary,
-  details.callout-chapter-connection summary strong,
-  details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-  details.callout-checkpoint summary,
-  details.callout-checkpoint summary strong,
-  details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-checkpoint code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-  details.callout-code summary,
-  details.callout-code summary strong,
-  details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-  details.callout-principle summary,
-  details.callout-principle summary strong,
-  details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-definition {
-    --text-color: #e6e6e6;
-    --background-color: rgba(79, 115, 150, 0.12);
-    --title-background-color: rgba(79, 115, 150, 0.12);
-    border-color: #4F7396;
-  }
-  details.callout-definition summary,
-  details.callout-definition summary strong,
-  details.callout-definition > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-definition code {
     color: #e6e6e6 !important;
   }
   details.callout-resource-exercises {
@@ -6444,18 +6269,60 @@ $$
   details.callout-colab code {
     color: #e6e6e6 !important;
   }
-  details.callout-research-questions {
+  details.callout-checkpoint {
     --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
   }
-  details.callout-research-questions summary,
-  details.callout-research-questions summary strong,
-  details.callout-research-questions > summary {
+  details.callout-checkpoint summary,
+  details.callout-checkpoint summary strong,
+  details.callout-checkpoint > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-research-questions code {
+  details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+  details.callout-example summary,
+  details.callout-example summary strong,
+  details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-example code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+  details.callout-perspective summary,
+  details.callout-perspective summary strong,
+  details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-perspective code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+  details.callout-code summary,
+  details.callout-code summary strong,
+  details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-code code {
     color: #e6e6e6 !important;
   }
   details.callout-theorem {
@@ -6472,103 +6339,145 @@ $$
   details.callout-theorem code {
     color: #e6e6e6 !important;
   }
-}
-body.quarto-dark details.callout-resource-slides {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-slides summary,
-body.quarto-dark details.callout-resource-slides summary strong,
-body.quarto-dark details.callout-resource-slides > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-slides code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-body.quarto-dark details.callout-takeaways summary,
-body.quarto-dark details.callout-takeaways summary strong,
-body.quarto-dark details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-takeaways code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-body.quarto-dark details.callout-learning-objectives summary,
-body.quarto-dark details.callout-learning-objectives summary strong,
-body.quarto-dark details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-body.quarto-dark details.callout-perspective summary,
-body.quarto-dark details.callout-perspective summary strong,
-body.quarto-dark details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-quiz-question {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-body.quarto-dark details.callout-quiz-question summary,
-body.quarto-dark details.callout-quiz-question summary strong,
-body.quarto-dark details.callout-quiz-question > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-quiz-question code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-videos summary,
-body.quarto-dark details.callout-resource-videos summary strong,
-body.quarto-dark details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-caution {
+  details.callout-caution {
     --text-color: #e6e6e6;
     --background-color: rgba(217, 119, 6, 0.12);
     --title-background-color: rgba(217, 119, 6, 0.12);
     border-color: #D97706;
   }
-body.quarto-dark details.callout-caution summary,
-body.quarto-dark details.callout-caution summary strong,
-body.quarto-dark details.callout-caution > summary {
+  details.callout-caution summary,
+  details.callout-caution summary strong,
+  details.callout-caution > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-caution code {
+  details.callout-caution code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-quiz-question {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+  details.callout-quiz-question summary,
+  details.callout-quiz-question summary strong,
+  details.callout-quiz-question > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-quiz-question code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+  details.callout-lighthouse summary,
+  details.callout-lighthouse summary strong,
+  details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+  details.callout-resource-videos summary,
+  details.callout-resource-videos summary strong,
+  details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+  details.callout-takeaways summary,
+  details.callout-takeaways summary strong,
+  details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-definition {
+    --text-color: #e6e6e6;
+    --background-color: rgba(79, 115, 150, 0.12);
+    --title-background-color: rgba(79, 115, 150, 0.12);
+    border-color: #4F7396;
+  }
+  details.callout-definition summary,
+  details.callout-definition summary strong,
+  details.callout-definition > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-definition code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-research-questions {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+  details.callout-research-questions summary,
+  details.callout-research-questions summary strong,
+  details.callout-research-questions > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-research-questions code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-warning {
+    --text-color: #e6e6e6;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
+  }
+  details.callout-warning summary,
+  details.callout-warning summary strong,
+  details.callout-warning > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+  details.callout-chapter-connection summary,
+  details.callout-chapter-connection summary strong,
+  details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
+}
+body.quarto-dark details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+body.quarto-dark details.callout-principle summary,
+body.quarto-dark details.callout-principle summary strong,
+body.quarto-dark details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-principle code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-case-study {
@@ -6599,18 +6508,32 @@ body.quarto-dark details.callout-notebook > summary {
 body.quarto-dark details.callout-notebook code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-example {
+body.quarto-dark details.callout-learning-objectives {
     --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
   }
-body.quarto-dark details.callout-example summary,
-body.quarto-dark details.callout-example summary strong,
-body.quarto-dark details.callout-example > summary {
+body.quarto-dark details.callout-learning-objectives summary,
+body.quarto-dark details.callout-learning-objectives summary strong,
+body.quarto-dark details.callout-learning-objectives > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-example code {
+body.quarto-dark details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-slides {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-slides summary,
+body.quarto-dark details.callout-resource-slides summary strong,
+body.quarto-dark details.callout-resource-slides > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-slides code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-war-story {
@@ -6625,104 +6548,6 @@ body.quarto-dark details.callout-war-story > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-war-story code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-warning {
-    --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
-  }
-body.quarto-dark details.callout-warning summary,
-body.quarto-dark details.callout-warning summary strong,
-body.quarto-dark details.callout-warning > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-body.quarto-dark details.callout-lighthouse summary,
-body.quarto-dark details.callout-lighthouse summary strong,
-body.quarto-dark details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-body.quarto-dark details.callout-chapter-connection summary,
-body.quarto-dark details.callout-chapter-connection summary strong,
-body.quarto-dark details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-body.quarto-dark details.callout-checkpoint summary,
-body.quarto-dark details.callout-checkpoint summary strong,
-body.quarto-dark details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-checkpoint code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-body.quarto-dark details.callout-code summary,
-body.quarto-dark details.callout-code summary strong,
-body.quarto-dark details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-body.quarto-dark details.callout-principle summary,
-body.quarto-dark details.callout-principle summary strong,
-body.quarto-dark details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-definition {
-    --text-color: #e6e6e6;
-    --background-color: rgba(79, 115, 150, 0.12);
-    --title-background-color: rgba(79, 115, 150, 0.12);
-    border-color: #4F7396;
-  }
-body.quarto-dark details.callout-definition summary,
-body.quarto-dark details.callout-definition summary strong,
-body.quarto-dark details.callout-definition > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-definition code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-resource-exercises {
@@ -6753,18 +6578,60 @@ body.quarto-dark details.callout-colab > summary {
 body.quarto-dark details.callout-colab code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-research-questions {
+body.quarto-dark details.callout-checkpoint {
     --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
   }
-body.quarto-dark details.callout-research-questions summary,
-body.quarto-dark details.callout-research-questions summary strong,
-body.quarto-dark details.callout-research-questions > summary {
+body.quarto-dark details.callout-checkpoint summary,
+body.quarto-dark details.callout-checkpoint summary strong,
+body.quarto-dark details.callout-checkpoint > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-research-questions code {
+body.quarto-dark details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+body.quarto-dark details.callout-example summary,
+body.quarto-dark details.callout-example summary strong,
+body.quarto-dark details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-example code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+body.quarto-dark details.callout-perspective summary,
+body.quarto-dark details.callout-perspective summary strong,
+body.quarto-dark details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-perspective code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+body.quarto-dark details.callout-code summary,
+body.quarto-dark details.callout-code summary strong,
+body.quarto-dark details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-code code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-theorem {
@@ -6781,28 +6648,136 @@ body.quarto-dark details.callout-theorem > summary {
 body.quarto-dark details.callout-theorem code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-caution {
+    --text-color: #e6e6e6;
+    --background-color: rgba(217, 119, 6, 0.12);
+    --title-background-color: rgba(217, 119, 6, 0.12);
+    border-color: #D97706;
+  }
+body.quarto-dark details.callout-caution summary,
+body.quarto-dark details.callout-caution summary strong,
+body.quarto-dark details.callout-caution > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-caution code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-quiz-question {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+body.quarto-dark details.callout-quiz-question summary,
+body.quarto-dark details.callout-quiz-question summary strong,
+body.quarto-dark details.callout-quiz-question > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-quiz-question code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+body.quarto-dark details.callout-lighthouse summary,
+body.quarto-dark details.callout-lighthouse summary strong,
+body.quarto-dark details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-videos summary,
+body.quarto-dark details.callout-resource-videos summary strong,
+body.quarto-dark details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+body.quarto-dark details.callout-takeaways summary,
+body.quarto-dark details.callout-takeaways summary strong,
+body.quarto-dark details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-definition {
+    --text-color: #e6e6e6;
+    --background-color: rgba(79, 115, 150, 0.12);
+    --title-background-color: rgba(79, 115, 150, 0.12);
+    border-color: #4F7396;
+  }
+body.quarto-dark details.callout-definition summary,
+body.quarto-dark details.callout-definition summary strong,
+body.quarto-dark details.callout-definition > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-definition code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-research-questions {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+body.quarto-dark details.callout-research-questions summary,
+body.quarto-dark details.callout-research-questions summary strong,
+body.quarto-dark details.callout-research-questions > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-research-questions code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-warning {
+    --text-color: #e6e6e6;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
+  }
+body.quarto-dark details.callout-warning summary,
+body.quarto-dark details.callout-warning summary strong,
+body.quarto-dark details.callout-warning > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+body.quarto-dark details.callout-chapter-connection summary,
+body.quarto-dark details.callout-chapter-connection summary strong,
+body.quarto-dark details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
 </style>
 <style>
-details.callout-resource-slides > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
-}
-details.callout-takeaways > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
-}
-details.callout-learning-objectives > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
-}
-details.callout-perspective > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
-}
-details.callout-quiz-question > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
-}
-details.callout-resource-videos > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
-}
-details.callout-caution > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
+details.callout-principle > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
 }
 details.callout-case-study > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
@@ -6810,32 +6785,14 @@ details.callout-case-study > summary::before {
 details.callout-notebook > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
 }
-details.callout-example > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
+details.callout-learning-objectives > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
+}
+details.callout-resource-slides > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
 }
 details.callout-war-story > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
-}
-details.callout-warning > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
-}
-details.callout-lighthouse > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
-}
-details.callout-chapter-connection > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
-}
-details.callout-checkpoint > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
-}
-details.callout-code > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
-}
-details.callout-principle > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
-}
-details.callout-definition > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_definition.png");
 }
 details.callout-resource-exercises > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
@@ -6843,11 +6800,47 @@ details.callout-resource-exercises > summary::before {
 details.callout-colab > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_colab.png");
 }
-details.callout-research-questions > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
+details.callout-checkpoint > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
+}
+details.callout-example > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
+}
+details.callout-perspective > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
+}
+details.callout-code > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
 }
 details.callout-theorem > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_theorem.png");
+}
+details.callout-caution > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
+}
+details.callout-quiz-question > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
+}
+details.callout-lighthouse > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
+}
+details.callout-resource-videos > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
+}
+details.callout-takeaways > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
+}
+details.callout-definition > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_definition.png");
+}
+details.callout-research-questions > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
+}
+details.callout-warning > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
+}
+details.callout-chapter-connection > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
 }
 </style>
     <style type="text/css">
@@ -6954,6 +6947,11 @@ window.Quarto = {
     <a class="dropdown-item" href="https://mlsysbook.ai/tinytorch/"><i class="bi bi-fire" role="img">
 </i> 
  <span class="dropdown-text">TinyTorch (Standalone Book)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://mlsysbook.ai/about/editions.html"><i class="bi bi-book" role="img">
+</i> 
+ <span class="dropdown-text">Volume I in Print (MIT Press)</span></a>
   </li>  
     </ul>
   </li>
@@ -7160,9 +7158,9 @@ window.Quarto = {
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="d092451feec529e0c634f826e25320d4" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">88573b72</code> • 2026-12-25 07:34 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
-<p><span class="mls-ann-line"><strong>DRAFT, not yet released: Agentic Machine Learning Systems (Volume III).</strong> This draft changes as chapters are written. The target release is 2027.</span> <span class="mls-ann-line"><strong>The other volumes:</strong> <a href="../../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../../../vol2/">Scaling Machine Learning Systems</a> (preview) · <a href="../../../vol4/">Physical AI</a> (draft)</span> <span class="mls-ann-line mls-ann-siblings"><strong>Alongside the book:</strong> <a href="https://mlsysbook.ai/tinytorch/">TinyTorch</a> (build) · <a href="https://mlsysbook.ai/kits/">Hardware Kits</a> (deploy) · <a href="https://mlsysbook.ai/mlsysim/">MLSys·im</a> (model) · <a href="https://mlsysbook.ai/studysheets/">Study Sheets</a> (review)</span> <span class="mls-ann-line"><strong>Newsletter:</strong> news about the books and their companion tools. <a href="https://mlsysbook.ai/newsletter/">Subscribe →</a></span></p>
+  <div id="quarto-announcement" data-announcement-id="9170e276ca313022aa37a1ee4a163f89" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">59338ebc</code> • 2026-12-29 01:59 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Read</span> <strong>Volume III</strong> <span class="mls-ctx-blurb">Agentic Machine Learning Systems</span> <span class="mls-ctx-status">draft</span></span><span class="mls-ctx-next" role="navigation" aria-label="Volumes"><a class="mls-ctx-link no-external" href="../../../vol1/">Vol I</a><a class="mls-ctx-link no-external" href="../../../vol2/">Vol II</a><span class="mls-ctx-link is-current no-external" aria-current="true">Vol III</span><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../../vol4/">Vol IV</a></span></span></span></p>
 </div></div>
 </header>
 <!-- content -->
@@ -7558,7 +7556,7 @@ Wright, Austin, Henry Andrews, and Ben Hutton. 2022. <em><span>JSON</span> Schem
 <p>An exact-replacement file tool can express a small edit without requiring the model to reproduce the whole file, and the teaching descriptor in <a href="#lst-vol3-app-b-golden-schema" class="quarto-xref">listing&nbsp;1</a> bounds every variable-length argument with an explicit finite limit. Those limits are illustrative policy choices, not recommended universal values. The outer <code>name</code>, <code>description</code>, and <code>parameters</code> fields form a teaching descriptor, not a standardized tool protocol. The <code>$schema</code> declaration <span class="citation" data-cites="jsonschemaUnderstanding">(<a href="#ref-jsonschemaUnderstanding" role="doc-biblioref">JSON Schema, n.d.</a>)</span> belongs to the argument schema inside <code>parameters</code>; the runtime validates the proposed argument object against that schema, not against the outer descriptor.</p>
 <div class="no-row-height column-margin column-container"><div id="ref-jsonschemaUnderstanding" class="csl-entry" role="listitem">
 JSON Schema. n.d. <em>Understanding <span>JSON</span> Schema</em>. <span>JSON</span> Schema documentation.
-</div></div><div id="lst-vol3-app-b-golden-schema" class="listing quarto-float quarto-figure quarto-figure-left anchored">
+</div></div><div id="lst-vol3-app-b-golden-schema" class="listing quarto-float quarto-figure quarto-figure-left anchored" data-lst-pos="htb">
 <figure class="quarto-float quarto-float-lst figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst" id="lst-vol3-app-b-golden-schema-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Listing&nbsp;1: <strong>Bounded Edit Arguments</strong>: A teaching descriptor with a closed argument object, workspace-relative path, revision precondition, and finite string limits; authorization, canonical confinement, and atomic mutation remain implementation obligations.
@@ -7573,41 +7571,43 @@ Listing&nbsp;1: <strong>Bounded Edit Arguments</strong>: A teaching descriptor w
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"properties"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"path"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"string"</span><span class="fu">,</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Workspace-relative path to the target file, with no leading slash or dot segments."</span><span class="fu">,</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"pattern"</span><span class="fu">:</span> <span class="st">"^([a-zA-Z0-9_-][a-zA-Z0-9_.-]*)(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$"</span><span class="fu">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Workspace-relative path using ASCII word characters, '.', '-', '+', '@', or spaces; no leading/trailing slashes or '.'/'..' segments."</span><span class="fu">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"pattern"</span><span class="fu">:</span> <span class="st">"^([</span><span class="ch">\\</span><span class="st">w@+ -]|</span><span class="ch">\\</span><span class="st">.</span><span class="ch">\\</span><span class="st">.?[</span><span class="ch">\\</span><span class="st">w@+ -]|</span><span class="ch">\\</span><span class="st">.</span><span class="ch">\\</span><span class="st">.</span><span class="ch">\\</span><span class="st">.)[</span><span class="ch">\\</span><span class="st">w.@+ -]*(/([</span><span class="ch">\\</span><span class="st">w@+ -]|</span><span class="ch">\\</span><span class="st">.</span><span class="ch">\\</span><span class="st">.?[</span><span class="ch">\\</span><span class="st">w@+ -]|</span><span class="ch">\\</span><span class="st">.</span><span class="ch">\\</span><span class="st">.</span><span class="ch">\\</span><span class="st">.)[</span><span class="ch">\\</span><span class="st">w.@+ -]*)*$"</span><span class="fu">,</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"maxLength"</span><span class="fu">:</span> <span class="dv">1024</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">},</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"expected_version"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"string"</span><span class="fu">,</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Source revision token returned when the file was last read; the edit fails if the file has changed."</span><span class="fu">,</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Revision token from last read; edit fails if file changed."</span><span class="fu">,</span></span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"minLength"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"maxLength"</span><span class="fu">:</span> <span class="dv">128</span></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">},</span></span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"old_str"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"string"</span><span class="fu">,</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"The exact block to replace, including indentation and newlines."</span><span class="fu">,</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Exact block to replace, including indentation and newlines."</span><span class="fu">,</span></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"minLength"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"maxLength"</span><span class="fu">:</span> <span class="dv">16384</span></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>      <span class="fu">},</span></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"new_str"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"string"</span><span class="fu">,</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"The replacement text. May be empty to delete old_str."</span><span class="fu">,</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Replacement text; may be empty to delete old_str."</span><span class="fu">,</span></span>
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"maxLength"</span><span class="fu">:</span> <span class="dv">16384</span></span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>      <span class="fu">},</span></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"allow_multiple"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"boolean"</span><span class="fu">,</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"If true, replace every non-overlapping match in the original file; if false, fail unless exactly one match exists."</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"If true, replace all non-overlapping matches; if false, require one."</span></span>
 <span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
 <span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"required"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"path"</span><span class="ot">,</span> <span class="st">"expected_version"</span><span class="ot">,</span> <span class="st">"old_str"</span><span class="ot">,</span> <span class="st">"new_str"</span><span class="ot">,</span> <span class="st">"allow_multiple"</span><span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"additionalProperties"</span><span class="fu">:</span> <span class="kw">false</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"required"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>      <span class="st">"path"</span><span class="ot">,</span> <span class="st">"expected_version"</span><span class="ot">,</span> <span class="st">"old_str"</span><span class="ot">,</span> <span class="st">"new_str"</span><span class="ot">,</span> <span class="st">"allow_multiple"</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"additionalProperties"</span><span class="fu">:</span> <span class="kw">false</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </figure>
 </div>
 <p>Within that argument schema, the required Boolean makes repeat-match intent explicit; a descriptor with an optional Boolean would instead need a documented normalization rule. JSON Schema measures <code>maxLength</code> in characters, not serialized bytes or model tokens. The request transport therefore needs its own byte bound, while context construction needs its own token accounting. Replacement size also differs from result-file size: repeated replacements can expand a file beyond either string bound.</p>
-<p>Beyond those schema bounds, the implementation must enforce the advertised version precondition, match behavior, and workspace boundary. Although the relative-path pattern syntactically rejects leading slashes and <code>.</code> or <code>..</code> segments, a lexical pattern does not establish confinement against symbolic links or path aliases. Likewise, checking <code>expected_version</code> or a unique match before an uncoordinated write does not prevent a concurrent change. The endpoint must therefore canonicalize and authorize the resolved target inside the workspace, enforce both the revision precondition and the match check atomically with the mutation (<strong><a href="../../07_tool_calling/07_tool_calling.html#sec-vol3-tool-calling-conditional-updates">Conditional updates</a></strong>), and bound both the resulting file and the returned observation. Even then, a missing response still requires a separate operation-identity contract, because a schema cannot establish whether an edit committed.</p>
+<p>Beyond those schema bounds, the implementation must enforce the advertised version precondition, match behavior, and workspace boundary. Although the lookahead-free relative-path pattern permits dotfiles, dot-directories, and the advertised filename characters while syntactically rejecting leading or trailing slashes, empty segments, and <code>.</code> or <code>..</code> segments, a lexical pattern does not establish confinement against symbolic links or path aliases. Likewise, checking <code>expected_version</code> or a unique match before an uncoordinated write does not prevent a concurrent change. The endpoint must therefore canonicalize and authorize the resolved target inside the workspace, enforce both the revision precondition and the match check atomically with the mutation (<strong><a href="../../07_tool_calling/07_tool_calling.html#sec-vol3-tool-calling-conditional-updates">Conditional updates</a></strong>), and bound both the resulting file and the returned observation. Even then, a missing response still requires a separate operation-identity contract, because a schema cannot establish whether an edit committed.</p>
 <p>Keep the published schema, normalization rules, and implementation version together. Generating a schema from a typed argument model can reduce transcription drift, but it does not prove that a decoder, validator, and implementation accept the same inputs. Contract tests should include missing required fields, extra fields, oversized strings, wrong types, and valid boundary values. Tests must also exercise advertised behavior outside the schema, including concurrent edits and uncertain outcomes.</p>
 </section>
 <section id="schema-anti-patterns" class="level3">
@@ -7670,20 +7670,20 @@ Table&nbsp;1: <strong>Tool Schema Anti-Patterns</strong>: Common schema patterns
 </div>
 </figure>
 </div>
-<p>The last row can matter for latency when generated output lies on the critical path (<strong><a href="../../02_foundation_model/02_foundation_model.html#sec-vol3-foundation-model-cost">The Cost of a Model Call</a></strong>). A whole-file rewrite pays decode time for every unchanged line, and <strong><a href="../../02_foundation_model/02_foundation_model.html#sec-vol3-foundation-model-interface-design">Comparing Output Interfaces</a></strong> works an example in which the rewrite misses a per-call deadline that an anchored diff meets. Exact replacement has its own cost when the selected anchor is ambiguous or stale; the right representation depends on the edits the workload requires.</p>
+<p>The last row can matter for latency when generated output lies on the critical path (<strong><a href="../../02_foundation_model/02_foundation_model.html#sec-vol3-foundation-model-cost">The Cost of a Model Call</a></strong>). A whole-file rewrite pays decode time for every unchanged line, and <strong><a href="../../02_foundation_model/02_foundation_model.html#sec-vol3-foundation-model-interface-design">Comparing Output Interfaces</a></strong> estimates that generating a whole file exceeds the call budget while a localized edit fits it. Exact replacement has its own cost when the selected anchor is ambiguous or stale; the right representation depends on the edits the workload requires.</p>
 </section>
 </section>
 <section id="sec-vol3-app-b-logit-masking" class="level2">
 <h2 class="anchored" data-anchor-id="sec-vol3-app-b-logit-masking">When Constrained Decoding Pays for Itself</h2>
 <p>Even with a hardened schema, a model that samples freely can emit malformed arguments. Under a supported grammar and correct masking, a generation that reaches an accepting completion belongs to that grammar; truncation or interruption does not supply a complete valid call (<strong><a href="../../02_foundation_model/02_foundation_model.html#sec-vol3-foundation-model-grammar-constrained">Grammar-Constrained Decoding</a></strong>, <strong><a href="math.html#sec-vol3-appendix-math-dfa">Finite-state constrained decoding</a></strong>). <strong><a href="inference.html#sec-vol3-appendix-inference-decode-loop">Decode-Loop Mechanics</a></strong> develops mask placement and storage. Here the narrower question is whether masking overhead is lower than the expected latency of one repair under a stipulated comparison.</p>
-<p>Let a tool call carry <span class="math inline">\(\OutputLength\)</span> output tokens at <span class="math inline">\(\PerTokenDecodeTime\)</span> per token, let masking add <span class="math inline">\(\PerTokenMaskingTime\)</span> per token, let <span class="math inline">\(\UnconstrainedParseFailureRate\)</span> be the rate at which unconstrained calls fail to parse, and let a repair turn cost <span class="math inline">\(\RepairTurnLatency\)</span> of latency, including the re-sent context and the regenerated call. The expected latency without constraints, allowing one repair, is</p>
-<p><span class="math display">\[\mathbb{E}[\UnconstrainedCallLatency] = \OutputLength \, \PerTokenDecodeTime + \UnconstrainedParseFailureRate \, \RepairTurnLatency\]</span></p>
+<p>Let the initial call’s shared non-decode latency—preparation, queueing, initial prefill, and postprocessing from <strong><a href="../../02_foundation_model/02_foundation_model.html#eq-vol3-call-latency">equation 2.6</a></strong>—be <span class="math inline">\(\CallPreparationTime + \RequestQueueTime + \PrefillTime + \CallPostprocessingTime\)</span>. Let the call generate <span class="math inline">\(\OutputLength\)</span> output tokens at <span class="math inline">\(\PerTokenDecodeTime\)</span> per token, let masking add <span class="math inline">\(\PerTokenMaskingTime\)</span> per token, let <span class="math inline">\(\UnconstrainedParseFailureRate\)</span> be the rate at which unconstrained calls fail to parse, and let a repair turn add <span class="math inline">\(\RepairTurnLatency\)</span> of full-turn latency, including re-sent context prefill and the regenerated call. Holding that initial non-decode baseline fixed across both modes and allowing at most one repair, the expected total call latency without constraints is</p>
+<p><span class="math display">\[\mathbb{E}[\UnconstrainedCallLatency] = \CallPreparationTime + \RequestQueueTime + \PrefillTime + \CallPostprocessingTime + \OutputLength \, \PerTokenDecodeTime + \UnconstrainedParseFailureRate \, \RepairTurnLatency\]</span></p>
 <p>and with constraints it is</p>
-<p><span class="math display">\[\ConstrainedCallLatency = \OutputLength \, (\PerTokenDecodeTime + \PerTokenMaskingTime)\]</span></p>
-<p>Setting the two equal gives the break-even error rate</p>
+<p><span class="math display">\[\ConstrainedCallLatency = \CallPreparationTime + \RequestQueueTime + \PrefillTime + \CallPostprocessingTime + \OutputLength \, (\PerTokenDecodeTime + \PerTokenMaskingTime)\]</span></p>
+<p>The shared initial non-decode baseline cancels when equating the two expressions, giving the break-even error rate</p>
 <p><span class="math display">\[\BreakEvenParseFailureRate = \frac{\OutputLength \, \PerTokenMaskingTime}{\RepairTurnLatency}\]</span></p>
-<p>Under this model, constraining reduces expected latency when the malformation rate exceeds <span class="math inline">\(\BreakEvenParseFailureRate\)</span>. Measure the inputs for the actual model, schema, and prompt, and express both time terms in the same unit. The ratio is dimensionless. If it exceeds one, eliminating every parse failure would still not repay the stipulated mask overhead; if repair latency is zero, the ratio is undefined and the original latency expressions should be compared directly.</p>
-<p>The comparison holds generated length and base decode cost fixed and includes at most one repair. It omits schema-compilation and setup costs; include those when they are not already amortized or shared. A policy that stops quickly after a failed repair may look faster while completing fewer tasks. Use the break-even only among candidates with comparable task quality and completion requirements, and measure residual malformed or interrupted outputs rather than assuming that every constrained call completes.</p>
+<p>Under this model, constraining reduces expected latency when the malformation rate exceeds <span class="math inline">\(\BreakEvenParseFailureRate\)</span>. Measure the inputs for the actual model, schema, and prompt, and express both time terms in the same unit. The ratio is dimensionless. If it exceeds one, eliminating every parse failure would still not repay the stipulated mask overhead; if repair latency is zero, the ratio is undefined and the full call-latency expressions should be compared directly.</p>
+<p>The comparison holds generated length, base decode cost, and the shared initial non-decode baseline fixed and includes at most one repair; although that initial baseline cancels from <span class="math inline">\(\BreakEvenParseFailureRate\)</span>, retaining it in <span class="math inline">\(\mathbb{E}[\UnconstrainedCallLatency]\)</span> and <span class="math inline">\(\ConstrainedCallLatency\)</span> is necessary when estimating absolute call latency or fractional speedup. It omits schema-compilation and setup costs; include those when they are not already amortized or shared. A policy that stops quickly after a failed repair may look faster while completing fewer tasks. Use the break-even only among candidates with comparable task quality and completion requirements, and measure residual malformed or interrupted outputs rather than assuming that every constrained call completes.</p>
 <p>Even an accepting, syntactically valid call can name a nonexistent file, exceed the task’s authority, or request the wrong operation. Completion checks, validation, grants, and execution limits therefore remain necessary (<strong><a href="../../02_foundation_model/02_foundation_model.html#sec-vol3-foundation-model-grammar-constrained">Grammar-Constrained Decoding</a></strong>).</p>
 </section>
 <section id="sec-vol3-app-b-idempotency-leases" class="level2">

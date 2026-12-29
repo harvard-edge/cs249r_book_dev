@@ -53,7 +53,7 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../../">
+<meta name="quarto:offset" content="../../">
 <link href="systems.html" rel="next">
 <link href="ml.html" rel="prev">
 <link href="../../shared/assets/images/icons/favicon.png" rel="icon" type="image/png">
@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-300cd2ebec3d32404a30b63866215404.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-254611196dfb1a44c4079ca4209af931.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-33592b42fab0d0710a7164b5765b6827.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-254611196dfb1a44c4079ca4209af931.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-b33f5367e3d079a41ce3894af7fe5583.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-50bd017b6be4b0eeb026537e1b7f96c9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-b33f5367e3d079a41ce3894af7fe5583.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../../site_libs/quarto-contrib/foldbox/foldbox.css" rel="stylesheet">
 <script src="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
 <link href="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
@@ -113,6 +113,9 @@ div.csl-indent {
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -123,9 +126,11 @@ div.csl-indent {
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -196,7 +201,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -247,12 +258,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -852,7 +862,7 @@ $$
 \newcommand{\ActiveContactIndex}{k}
 \newcommand{\ActiveControlTorque}{\mathbf{u}_{\text{active}}}
 \newcommand{\ActiveInferencePower}{P_{\text{active}}}
-\newcommand{\ActiveLeaseCount}{N_{\text{active}}}
+\newcommand{\ActiveLeaseCount}{N_{\text{lease}}}
 \newcommand{\ActiveMotionDuration}{T_{\text{motion}}}
 \newcommand{\ActiveParameterCount}{P_{\text{model}}}
 \newcommand{\ActivePrefillRequestSet}{\mathcal{P}_{\text{active}}}
@@ -938,7 +948,7 @@ $$
 \newcommand{\AisleWidth}{w}
 \newcommand{\AlertCheckCount}{N_{\text{tests}}}
 \newcommand{\AlertFalsePositiveRate}{\alpha_{\text{fp}}}
-\newcommand{\AlgorithmTaxonomyAxis}{\mathsf{Algorithm}}
+\newcommand{\AlgorithmTaxonomyAxis}{\text{A}}
 \newcommand{\AliasedVibrationFrequency}{f_{\text{alias}}}
 \newcommand{\AliasingHarmonicIndex}{k}
 \newcommand{\AllGatherCompletionTime}{T_{\text{allgather}}}
@@ -1329,7 +1339,6 @@ $$
 \newcommand{\CallPreparationTime}{T_{\text{prep}}}
 \newcommand{\CallTailProbability}{p_{\text{tail}}}
 \newcommand{\CallUsefulWorkTime}{W}
-\newcommand{\CameraCenterArcPosition}{x_{\text{rot}}}
 \newcommand{\CameraExtrinsicRotation}{\mathbf{R}_{bc}}
 \newcommand{\CameraExtrinsicTransform}{\mathbf{T}_{bc}}
 \newcommand{\CameraExtrinsicTranslation}{\mathbf{p}_{bc}}
@@ -1538,7 +1547,7 @@ $$
 \newcommand{\ClockConversionBound}{\epsilon_{\text{sync}}}
 \newcommand{\ClockConversionIntercept}{b_{\text{clk}}}
 \newcommand{\ClockConversionSlope}{a}
-\newcommand{\ClockFrequency}{f}
+\newcommand{\ClockFrequency}{f_{\text{clk}}}
 \newcommand{\ClockOffset}{\theta_{\text{offset}}}
 \newcommand{\ClockPeriod}{T_{\text{clk}}}
 \newcommand{\ClockSynchronizationSkew}{\delta_{\text{skew}}}
@@ -1818,7 +1827,6 @@ $$
 \newcommand{\CountedFailureIndicator}{e}
 \newcommand{\CovariateDriftBound}{\mathcal{O}(S^2 \epsilon)}
 \newcommand{\CoverageFactor}{k}
-\newcommand{\CpuEnergy}{E_{\text{CPU}}}
 \newcommand{\CredibleBrakingDeceleration}{a_{\text{brake}}}
 \newcommand{\CreditWindowCapacity}{N_{\text{win}}}
 \newcommand{\CriticActionReturnEstimate}{Q_{\phi}}
@@ -1891,13 +1899,13 @@ $$
 \newcommand{\DataStallFraction}{f_{\text{stall}}}
 \newcommand{\DataStorageCost}{C_{\text{store}}}
 \newcommand{\DataSupplyRate}{R_{\text{data}}}
-\newcommand{\DataTaxonomyAxis}{\mathsf{Data}}
+\newcommand{\DataTaxonomyAxis}{\text{D}}
 \newcommand{\DataVolume}{D_{\text{vol}}}
 \newcommand{\DatasetQuery}{f}
 \newcommand{\DatasetQueryResult}{v}
 \newcommand{\DatasetShardCount}{K_{\text{shards}}}
 \newcommand{\DatasetSize}{D}
-\newcommand{\DatasetTransferTime}{T}
+\newcommand{\DatasetTransferTime}{T_{\text{xfer}}}
 \newcommand{\DcBusBulkCapacitance}{C_{\text{bus}}}
 \newcommand{\DcBusOvervoltageThreshold}{V_{\text{max\_safe}}}
 \newcommand{\DcBusVoltage}{V_{\text{bus}}}
@@ -2242,7 +2250,7 @@ $$
 \newcommand{\ErasureDataFragmentCount}{d}
 \newcommand{\ErasureParityFragmentCount}{m}
 \newcommand{\ErroneousPredictionCost}{C_{\text{error}}}
-\newcommand{\ErrorBudgetConsumption}{B}
+\newcommand{\ErrorBudgetConsumption}{B_{\text{err}}}
 \newcommand{\ErrorCovarianceDerivative}{\dot{\mathbf{P}}}
 \newcommand{\ErrorFeedbackResidual}{\mathbf{e}}
 \newcommand{\ErrorFeedbackResidualElement}{e}
@@ -2653,7 +2661,6 @@ $$
 \newcommand{\GpdCumulativeDistribution}{F_{\text{GPD}}}
 \newcommand{\GpdScaleParameter}{\tilde{\sigma}}
 \newcommand{\GpuAvailability}{A_{\text{GPU}}}
-\newcommand{\GpuEnergy}{E_{\text{GPU}}}
 \newcommand{\GpuFailureRate}{\lambda_{\text{GPU}}}
 \newcommand{\GpuMttf}{\text{MTTF}_{\text{GPU}}}
 \newcommand{\GpuTopologicalDistance}{d}
@@ -2893,7 +2900,7 @@ $$
 \newcommand{\InputChannelCount}{C_{\text{in}}}
 \newcommand{\InputChannelIndex}{c}
 \newcommand{\InputColumnLieDerivativeOperator}{L_{\mathbf{g}_j}}
-\newcommand{\InputConsumerAcceleratorCount}{N_{\text{GPU}}}
+\newcommand{\InputConsumerAcceleratorCount}{N_{\text{in}}}
 \newcommand{\InputCoordinateCount}{d}
 \newcommand{\InputDistribution}{p(x)}
 \newcommand{\InputFeatureIndex}{i}
@@ -3129,7 +3136,6 @@ $$
 \newcommand{\LatencyQuantileFunction}{Q_p}
 \newcommand{\LatencyRewardExponent}{\beta_{\text{lat}}}
 \newcommand{\LatencySlo}{L_{\text{lat,SLO}}}
-\newcommand{\LatentActionComponent}{u}
 \newcommand{\LatentComponentMean}{\mu_{\phi, j}}
 \newcommand{\LatentComponentStandardDeviation}{\sigma_{\phi, j}}
 \newcommand{\LatentDimension}{d_z}
@@ -3300,7 +3306,7 @@ $$
 \newcommand{\LyapunovPositivityMargin}{\epsilon_{\text{pos}}}
 \newcommand{\LyapunovSublevelSet}{\Omega_c}
 \newcommand{\MacAccumulator}{\text{acc}}
-\newcommand{\MachineTaxonomyAxis}{\mathsf{Machine}}
+\newcommand{\MachineTaxonomyAxis}{\text{M}}
 \newcommand{\MahalanobisDistance}{d_M}
 \newcommand{\ManifestTrackIndex}{k}
 \newcommand{\ManipulatorBaseFrame}{\mathcal{F}_{\text{base}}}
@@ -3402,7 +3408,6 @@ $$
 \newcommand{\MeasurementWindowStart}{t_{\text{start}}}
 \newcommand{\MechanicalEnergy}{E_{\text{mech}}}
 \newcommand{\MechanicalEnergyDerivative}{\dot{E}_{\text{mech}}}
-\newcommand{\MechanicalImpedanceMap}{Z}
 \newcommand{\MechanicalPlantState}{\mathbf{x}}
 \newcommand{\MechanicalWork}{W}
 \newcommand{\MechanismAcceptanceProbability}{p'_{\text{acc}}}
@@ -3417,7 +3422,6 @@ $$
 \newcommand{\MemoryEntryDeathGeneration}{g_{\text{death}}}
 \newcommand{\MemoryHierarchyLevelCount}{N_{\text{mem}}}
 \newcommand{\MemoryHoldDuringWait}{O_{\text{mem}}}
-\newcommand{\MemorySubsystemEnergy}{E_{\text{memory}}}
 \newcommand{\MergedAttentionOutput}{\mathbf{O}^{\text{new}}}
 \newcommand{\MergedSoftmaxMaximum}{m^{\text{new}}}
 \newcommand{\MergedSoftmaxNormalizer}{z^{\text{new}}}
@@ -3884,7 +3888,6 @@ $$
 \newcommand{\PerWorkerBatchSize}{B_{\text{per-worker}}}
 \newcommand{\PerceptionDepthCovariance}{\boldsymbol{\Sigma}_{\text{depth}}}
 \newcommand{\PerceptionDispatchTime}{t_{\text{IPC}}}
-\newcommand{\PerceptionErrorScale}{\epsilon_{\text{scale}}}
 \newcommand{\PeriodicPeakWindingTemperature}{T_{\text{peak}}}
 \newcommand{\PeriodicTaskCount}{n}
 \newcommand{\PermanentMagnetFluxLinkage}{\lambda_{\text{pm}}}
@@ -3975,7 +3978,6 @@ $$
 \newcommand{\PolicyEnsembleCovariance}{\boldsymbol{\Sigma}_{\pi}}
 \newcommand{\PolicyEntropy}{\mathcal{H}}
 \newcommand{\PolicyGaussianMean}{\boldsymbol{\mu}_{\theta}}
-\newcommand{\PolicyGaussianMeanComponent}{\mu^{\pi}}
 \newcommand{\PolicyGaussianStandardDeviation}{\boldsymbol{\sigma}_{\theta}}
 \newcommand{\PolicyGradientBaseline}{b}
 \newcommand{\PolicyGradientEstimate}{\widehat{g}}
@@ -4167,7 +4169,7 @@ $$
 \newcommand{\ProposedGripperCommandSequence}{\mathbf{g}_{1:H}}
 \newcommand{\ProposedJointPositionSequence}{\mathbf{Q}_{1:H}}
 \newcommand{\ProposedJointVelocitySequence}{\dot{\mathbf{Q}}_{1:H}}
-\newcommand{\ProposedOperation}{o}
+\newcommand{\ProposedOperation}{o_{\text{prop}}}
 \newcommand{\ProposerConfidenceScore}{\hat{p}}
 \newcommand{\ProposerEvaluationRate}{f}
 \newcommand{\ProposerInferenceTime}{t_{\text{infer}}}
@@ -4250,7 +4252,6 @@ $$
 \newcommand{\QueueingLatency}{L_{\text{lat,queue}}}
 \newcommand{\QuiescentJunctionTemperature}{T_{\text{j},\text{target}}}
 \newcommand{\QuiescentSocPower}{P_{\text{base}}}
-\newcommand{\QuinticBlendCoefficient}{\mathbf{a}}
 \newcommand{\QuotaReductionSensitivity}{\gamma_{\text{rate}}}
 \newcommand{\RadarChirpSweepSpan}{\text{BW}_{\text{chirp}}}
 \newcommand{\RadarRangeResolution}{\Delta R}
@@ -4352,7 +4353,6 @@ $$
 \newcommand{\ReferenceJointPosition}{q_{\text{reference}}}
 \newcommand{\ReferenceJointPositions}{\mathbf{q}^{\text{ref}}}
 \newcommand{\ReferenceJointVelocities}{\dot{\mathbf{q}}^{\text{ref}}}
-\newcommand{\ReferenceLogProbabilitySum}{\Delta_{\text{ref}}}
 \newcommand{\ReferenceMixingProbability}{\lambda}
 \newcommand{\ReferenceNextTokenDistribution}{q}
 \newcommand{\ReferencePolicy}{\pi_{\text{ref}}}
@@ -4673,7 +4673,6 @@ $$
 \newcommand{\SeamActualAccelerations}{\ddot{\mathbf{q}}_{\text{actual}}}
 \newcommand{\SeamActualConfiguration}{\mathbf{q}_{\text{actual}}}
 \newcommand{\SeamActualVelocities}{\dot{\mathbf{q}}_{\text{actual}}}
-\newcommand{\SeamBlendReference}{\mathbf{s}}
 \newcommand{\SeamBridgeDuration}{T_{\text{blend}}}
 \newcommand{\SeamBridgePosition}{q_{\text{blend}}}
 \newcommand{\SeamInstant}{t_{\text{seam}}}
@@ -4830,7 +4829,6 @@ $$
 \newcommand{\SisaShardCount}{K}
 \newcommand{\SisaTrainingShard}{S}
 \newcommand{\SixthHarmonicTorqueRipple}{\tau_{\text{ripple}}}
-\newcommand{\SkewDisplacementEnvelope}{d_{\text{skew}}}
 \newcommand{\SkillSelectionDistribution}{p_{\text{skill}}}
 \newcommand{\SlaveDriveCount}{S}
 \newcommand{\SlaveDriveIndex}{s}
@@ -4912,7 +4910,6 @@ $$
 \newcommand{\SquareGemmDimension}{N}
 \newcommand{\SquaredGaussianSumQuantile}{\chi}
 \newcommand{\SquaredRadiusSubstitution}{u}
-\newcommand{\SquashedActionComponent}{a_{\text{sq}}}
 \newcommand{\SramCapacity}{M_{\text{SRAM}}}
 \newcommand{\StabilizationErrorThreshold}{\epsilon_{\text{stable}}}
 \newcommand{\StabilizationSlewCeiling}{j_{\text{stable}}}
@@ -5293,7 +5290,7 @@ $$
 \newcommand{\TokenVocabulary}{\mathcal{V}}
 \newcommand{\TokenizationTime}{T_{\text{tokenize}}}
 \newcommand{\ToleranceEllipsoidMatrix}{\mathbf{E}}
-\newcommand{\ToleratedFailureProbability}{\epsilon}
+\newcommand{\ToleratedFailureProbability}{\epsilon_{\text{fail}}}
 \newcommand{\ToleratedPositionError}{\epsilon_{\text{pos}}}
 \newcommand{\TombstonedNodeSet}{V_{\text{tomb}}}
 \newcommand{\TombstonedRecordFraction}{\rho_{\text{dead}}}
@@ -5552,12 +5549,10 @@ $$
 \newcommand{\UnloadedTickExecutionTime}{t_{\text{unloaded}}}
 \newcommand{\UnmitigatedHardwareFaultRate}{\lambda_{\text{unmitigated}}}
 \newcommand{\UnmodeledCommandPathDelay}{\Delta t_{\text{bus}}}
-\newcommand{\UnobservableForceOffset}{\Delta}
 \newcommand{\UnobservedUnknownSpace}{\mathcal{M}_{\text{unknown}}}
 \newcommand{\UnprojectionJacobian}{\mathbf{J}_{\text{unproj}}}
 \newcommand{\UnreservedStopDelay}{\delta}
 \newcommand{\UnshardedLocalExecutionTime}{T_{\text{compute}}}
-\newcommand{\UnsquashedLatentAction}{\mathbf{u}}
 \newcommand{\UntilPrefixTime}{t''}
 \newcommand{\UpdatedErrorCovariance}{\mathbf{P}_{k|k}}
 \newcommand{\UpdatedModelParameters}{\theta_{\text{new}}}
@@ -5601,8 +5596,7 @@ $$
 \newcommand{\VerifierFalseRejectionRate}{\epsilon_{\text{FR}}}
 \newcommand{\VerifierPassProbability}{q}
 \newcommand{\VerifierPrecision}{\Pi_{V}}
-\newcommand{\VerifierTimeout}{T_{\text{out}}}
-\newcommand{\VerifierTrueAcceptanceRate}{u}
+\newcommand{\VerifierTimeout}{T_{\text{ver}}}
 \newcommand{\VersionSkewBound}{k_{\text{skew}}}
 \newcommand{\VertexSlotTime}{d}
 \newcommand{\VerticalFocalLength}{f_y}
@@ -5624,7 +5618,6 @@ $$
 \newcommand{\VoxelBlockCoordinate}{\mathbf{b}}
 \newcommand{\VoxelBlockEdgeLength}{L_{\text{blk}}}
 \newcommand{\VoxelCenterPosition}{\mathbf{p}_{\text{vox}}}
-\newcommand{\VoxelIndex}{i_{\text{vox}}}
 \newcommand{\VoxelOccupancyState}{m}
 \newcommand{\VoxelPitch}{r}
 \newcommand{\VoxelStorageSize}{s_{\text{voxel}}}
@@ -5931,60 +5924,6 @@ $$
 <script src="../../shared/assets/scripts/version-link.js" defer=""></script>
 <script src="../../shared/assets/scripts/subscribe-modal.js" defer=""></script>
 <style>
-.callout-code {
-  --color1: #F2F4F8;
-  --color2: #3C4858;
-  --border-color: #3C4858;
-  --background-color: rgba(60, 72, 88, 0.04);
-  --title-background-color: rgba(60, 72, 88, 0.04);
-  --dark-background-color: rgba(60, 72, 88, 0.12);
-  --dark-title-background-color: rgba(60, 72, 88, 0.12);
-}
-.callout-perspective {
-  --color1: #F7F8FA;
-  --color2: #4A5568;
-  --border-color: #4A5568;
-  --background-color: rgba(74, 85, 104, 0.04);
-  --title-background-color: rgba(74, 85, 104, 0.04);
-  --dark-background-color: rgba(74, 85, 104, 0.12);
-  --dark-title-background-color: rgba(74, 85, 104, 0.12);
-}
-.callout-example {
-  --color1: #F0F8F6;
-  --color2: #148F77;
-  --border-color: #148F77;
-  --background-color: rgba(20, 143, 119, 0.04);
-  --title-background-color: rgba(20, 143, 119, 0.04);
-  --dark-background-color: rgba(20, 143, 119, 0.12);
-  --dark-title-background-color: rgba(20, 143, 119, 0.12);
-}
-.callout-case-study {
-  --color1: #FEF2F2;
-  --color2: #C53030;
-  --border-color: #C53030;
-  --background-color: rgba(197, 48, 48, 0.04);
-  --title-background-color: rgba(197, 48, 48, 0.04);
-  --dark-background-color: rgba(197, 48, 48, 0.12);
-  --dark-title-background-color: rgba(197, 48, 48, 0.12);
-}
-.callout-warning {
-  --color1: #FEF2F2;
-  --color2: #DC2626;
-  --border-color: #DC2626;
-  --background-color: rgba(220, 38, 38, 0.04);
-  --title-background-color: rgba(220, 38, 38, 0.04);
-  --dark-background-color: rgba(220, 38, 38, 0.12);
-  --dark-title-background-color: rgba(220, 38, 38, 0.12);
-}
-.callout-quiz-question {
-  --color1: #F0F0F8;
-  --color2: #5B4B8A;
-  --border-color: #5B4B8A;
-  --background-color: rgba(91, 75, 138, 0.04);
-  --title-background-color: rgba(91, 75, 138, 0.04);
-  --dark-background-color: rgba(91, 75, 138, 0.12);
-  --dark-title-background-color: rgba(91, 75, 138, 0.12);
-}
 .callout-caution {
   --color1: #FFFBEB;
   --color2: #D97706;
@@ -5993,15 +5932,6 @@ $$
   --title-background-color: rgba(217, 119, 6, 0.04);
   --dark-background-color: rgba(217, 119, 6, 0.12);
   --dark-title-background-color: rgba(217, 119, 6, 0.12);
-}
-.callout-takeaways {
-  --color1: #FCF4F8;
-  --color2: #9D3C72;
-  --border-color: #9D3C72;
-  --background-color: rgba(157, 60, 114, 0.04);
-  --title-background-color: rgba(157, 60, 114, 0.04);
-  --dark-background-color: rgba(157, 60, 114, 0.12);
-  --dark-title-background-color: rgba(157, 60, 114, 0.12);
 }
 .callout-resource-exercises {
   --color1: #E0F2F1;
@@ -6012,33 +5942,6 @@ $$
   --dark-background-color: rgba(32, 178, 170, 0.12);
   --dark-title-background-color: rgba(32, 178, 170, 0.12);
 }
-.callout-theorem {
-  --color1: #F5F0FA;
-  --color2: #6B46C1;
-  --border-color: #6B46C1;
-  --background-color: rgba(107, 70, 193, 0.04);
-  --title-background-color: rgba(107, 70, 193, 0.04);
-  --dark-background-color: rgba(107, 70, 193, 0.12);
-  --dark-title-background-color: rgba(107, 70, 193, 0.12);
-}
-.callout-checkpoint {
-  --color1: #F7FEE7;
-  --color2: #4D7C0F;
-  --border-color: #4D7C0F;
-  --background-color: rgba(77, 124, 15, 0.04);
-  --title-background-color: rgba(77, 124, 15, 0.04);
-  --dark-background-color: rgba(77, 124, 15, 0.12);
-  --dark-title-background-color: rgba(77, 124, 15, 0.12);
-}
-.callout-learning-objectives {
-  --color1: #E8F2EA;
-  --color2: #4A7C59;
-  --border-color: #4A7C59;
-  --background-color: rgba(74, 124, 89, 0.04);
-  --title-background-color: rgba(74, 124, 89, 0.04);
-  --dark-background-color: rgba(74, 124, 89, 0.12);
-  --dark-title-background-color: rgba(74, 124, 89, 0.12);
-}
 .callout-lighthouse {
   --color1: #FDF8E6;
   --color2: #B8860B;
@@ -6048,59 +5951,14 @@ $$
   --dark-background-color: rgba(184, 134, 11, 0.12);
   --dark-title-background-color: rgba(184, 134, 11, 0.12);
 }
-.callout-definition {
-  --color1: #F2F7FA;
-  --color2: #4F7396;
-  --border-color: #4F7396;
-  --background-color: rgba(79, 115, 150, 0.04);
-  --title-background-color: rgba(79, 115, 150, 0.04);
-  --dark-background-color: rgba(79, 115, 150, 0.12);
-  --dark-title-background-color: rgba(79, 115, 150, 0.12);
-}
-.callout-notebook {
-  --color1: #F4F7FA;
-  --color2: #3F6077;
-  --border-color: #3F6077;
-  --background-color: rgba(63, 96, 119, 0.04);
-  --title-background-color: rgba(63, 96, 119, 0.04);
-  --dark-background-color: rgba(63, 96, 119, 0.12);
-  --dark-title-background-color: rgba(63, 96, 119, 0.12);
-}
-.callout-resource-videos {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-principle {
-  --color1: #F3F2FA;
-  --color2: #3D3B8E;
-  --border-color: #3D3B8E;
-  --background-color: rgba(61, 59, 142, 0.04);
-  --title-background-color: rgba(61, 59, 142, 0.04);
-  --dark-background-color: rgba(61, 59, 142, 0.12);
-  --dark-title-background-color: rgba(61, 59, 142, 0.12);
-}
-.callout-chapter-connection {
-  --color1: #F1F5F9;
-  --color2: #64748B;
-  --border-color: #64748B;
-  --background-color: rgba(100, 116, 139, 0.04);
-  --title-background-color: rgba(100, 116, 139, 0.04);
-  --dark-background-color: rgba(100, 116, 139, 0.12);
-  --dark-title-background-color: rgba(100, 116, 139, 0.12);
-}
-.callout-colab {
-  --color1: #FFF5E6;
-  --color2: #FF6B35;
-  --border-color: #FF6B35;
-  --background-color: rgba(255, 107, 53, 0.04);
-  --title-background-color: rgba(255, 107, 53, 0.04);
-  --dark-background-color: rgba(255, 107, 53, 0.12);
-  --dark-title-background-color: rgba(255, 107, 53, 0.12);
+.callout-perspective {
+  --color1: #F7F8FA;
+  --color2: #4A5568;
+  --border-color: #4A5568;
+  --background-color: rgba(74, 85, 104, 0.04);
+  --title-background-color: rgba(74, 85, 104, 0.04);
+  --dark-background-color: rgba(74, 85, 104, 0.12);
+  --dark-title-background-color: rgba(74, 85, 104, 0.12);
 }
 .callout-research-questions {
   --color1: #F0F0F8;
@@ -6111,6 +5969,96 @@ $$
   --dark-background-color: rgba(91, 75, 138, 0.12);
   --dark-title-background-color: rgba(91, 75, 138, 0.12);
 }
+.callout-chapter-connection {
+  --color1: #F1F5F9;
+  --color2: #64748B;
+  --border-color: #64748B;
+  --background-color: rgba(100, 116, 139, 0.04);
+  --title-background-color: rgba(100, 116, 139, 0.04);
+  --dark-background-color: rgba(100, 116, 139, 0.12);
+  --dark-title-background-color: rgba(100, 116, 139, 0.12);
+}
+.callout-warning {
+  --color1: #FEF2F2;
+  --color2: #DC2626;
+  --border-color: #DC2626;
+  --background-color: rgba(220, 38, 38, 0.04);
+  --title-background-color: rgba(220, 38, 38, 0.04);
+  --dark-background-color: rgba(220, 38, 38, 0.12);
+  --dark-title-background-color: rgba(220, 38, 38, 0.12);
+}
+.callout-theorem {
+  --color1: #F5F0FA;
+  --color2: #6B46C1;
+  --border-color: #6B46C1;
+  --background-color: rgba(107, 70, 193, 0.04);
+  --title-background-color: rgba(107, 70, 193, 0.04);
+  --dark-background-color: rgba(107, 70, 193, 0.12);
+  --dark-title-background-color: rgba(107, 70, 193, 0.12);
+}
+.callout-principle {
+  --color1: #F3F2FA;
+  --color2: #3D3B8E;
+  --border-color: #3D3B8E;
+  --background-color: rgba(61, 59, 142, 0.04);
+  --title-background-color: rgba(61, 59, 142, 0.04);
+  --dark-background-color: rgba(61, 59, 142, 0.12);
+  --dark-title-background-color: rgba(61, 59, 142, 0.12);
+}
+.callout-definition {
+  --color1: #F2F7FA;
+  --color2: #4F7396;
+  --border-color: #4F7396;
+  --background-color: rgba(79, 115, 150, 0.04);
+  --title-background-color: rgba(79, 115, 150, 0.04);
+  --dark-background-color: rgba(79, 115, 150, 0.12);
+  --dark-title-background-color: rgba(79, 115, 150, 0.12);
+}
+.callout-takeaways {
+  --color1: #FCF4F8;
+  --color2: #9D3C72;
+  --border-color: #9D3C72;
+  --background-color: rgba(157, 60, 114, 0.04);
+  --title-background-color: rgba(157, 60, 114, 0.04);
+  --dark-background-color: rgba(157, 60, 114, 0.12);
+  --dark-title-background-color: rgba(157, 60, 114, 0.12);
+}
+.callout-quiz-question {
+  --color1: #F0F0F8;
+  --color2: #5B4B8A;
+  --border-color: #5B4B8A;
+  --background-color: rgba(91, 75, 138, 0.04);
+  --title-background-color: rgba(91, 75, 138, 0.04);
+  --dark-background-color: rgba(91, 75, 138, 0.12);
+  --dark-title-background-color: rgba(91, 75, 138, 0.12);
+}
+.callout-code {
+  --color1: #F2F4F8;
+  --color2: #3C4858;
+  --border-color: #3C4858;
+  --background-color: rgba(60, 72, 88, 0.04);
+  --title-background-color: rgba(60, 72, 88, 0.04);
+  --dark-background-color: rgba(60, 72, 88, 0.12);
+  --dark-title-background-color: rgba(60, 72, 88, 0.12);
+}
+.callout-learning-objectives {
+  --color1: #E8F2EA;
+  --color2: #4A7C59;
+  --border-color: #4A7C59;
+  --background-color: rgba(74, 124, 89, 0.04);
+  --title-background-color: rgba(74, 124, 89, 0.04);
+  --dark-background-color: rgba(74, 124, 89, 0.12);
+  --dark-title-background-color: rgba(74, 124, 89, 0.12);
+}
+.callout-notebook {
+  --color1: #F4F7FA;
+  --color2: #3F6077;
+  --border-color: #3F6077;
+  --background-color: rgba(63, 96, 119, 0.04);
+  --title-background-color: rgba(63, 96, 119, 0.04);
+  --dark-background-color: rgba(63, 96, 119, 0.12);
+  --dark-title-background-color: rgba(63, 96, 119, 0.12);
+}
 .callout-resource-slides {
   --color1: #E0F2F1;
   --color2: #20B2AA;
@@ -6119,6 +6067,42 @@ $$
   --title-background-color: rgba(32, 178, 170, 0.04);
   --dark-background-color: rgba(32, 178, 170, 0.12);
   --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-resource-videos {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-checkpoint {
+  --color1: #F7FEE7;
+  --color2: #4D7C0F;
+  --border-color: #4D7C0F;
+  --background-color: rgba(77, 124, 15, 0.04);
+  --title-background-color: rgba(77, 124, 15, 0.04);
+  --dark-background-color: rgba(77, 124, 15, 0.12);
+  --dark-title-background-color: rgba(77, 124, 15, 0.12);
+}
+.callout-colab {
+  --color1: #FFF5E6;
+  --color2: #FF6B35;
+  --border-color: #FF6B35;
+  --background-color: rgba(255, 107, 53, 0.04);
+  --title-background-color: rgba(255, 107, 53, 0.04);
+  --dark-background-color: rgba(255, 107, 53, 0.12);
+  --dark-title-background-color: rgba(255, 107, 53, 0.12);
+}
+.callout-case-study {
+  --color1: #FEF2F2;
+  --color2: #C53030;
+  --border-color: #C53030;
+  --background-color: rgba(197, 48, 48, 0.04);
+  --title-background-color: rgba(197, 48, 48, 0.04);
+  --dark-background-color: rgba(197, 48, 48, 0.12);
+  --dark-title-background-color: rgba(197, 48, 48, 0.12);
 }
 .callout-war-story {
   --color1: #FEF2F2;
@@ -6129,93 +6113,18 @@ $$
   --dark-background-color: rgba(197, 48, 48, 0.12);
   --dark-title-background-color: rgba(197, 48, 48, 0.12);
 }
+.callout-example {
+  --color1: #F0F8F6;
+  --color2: #148F77;
+  --border-color: #148F77;
+  --background-color: rgba(20, 143, 119, 0.04);
+  --title-background-color: rgba(20, 143, 119, 0.04);
+  --dark-background-color: rgba(20, 143, 119, 0.12);
+  --dark-title-background-color: rgba(20, 143, 119, 0.12);
+}
 </style>
 <style>
 @media (prefers-color-scheme: dark) {
-  details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-  details.callout-code summary,
-  details.callout-code summary strong,
-  details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-  details.callout-perspective summary,
-  details.callout-perspective summary strong,
-  details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-  details.callout-example summary,
-  details.callout-example summary strong,
-  details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-case-study {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-  details.callout-case-study summary,
-  details.callout-case-study summary strong,
-  details.callout-case-study > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-case-study code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-warning {
-    --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
-  }
-  details.callout-warning summary,
-  details.callout-warning summary strong,
-  details.callout-warning > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-quiz-question {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-  details.callout-quiz-question summary,
-  details.callout-quiz-question summary strong,
-  details.callout-quiz-question > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-quiz-question code {
-    color: #e6e6e6 !important;
-  }
   details.callout-caution {
     --text-color: #e6e6e6;
     --background-color: rgba(217, 119, 6, 0.12);
@@ -6228,20 +6137,6 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-caution code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-  details.callout-takeaways summary,
-  details.callout-takeaways summary strong,
-  details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-takeaways code {
     color: #e6e6e6 !important;
   }
   details.callout-resource-exercises {
@@ -6258,48 +6153,6 @@ $$
   details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
-  details.callout-theorem {
-    --text-color: #e6e6e6;
-    --background-color: rgba(107, 70, 193, 0.12);
-    --title-background-color: rgba(107, 70, 193, 0.12);
-    border-color: #6B46C1;
-  }
-  details.callout-theorem summary,
-  details.callout-theorem summary strong,
-  details.callout-theorem > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-theorem code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-  details.callout-checkpoint summary,
-  details.callout-checkpoint summary strong,
-  details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-checkpoint code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-  details.callout-learning-objectives summary,
-  details.callout-learning-objectives summary strong,
-  details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
   details.callout-lighthouse {
     --text-color: #e6e6e6;
     --background-color: rgba(184, 134, 11, 0.12);
@@ -6314,88 +6167,18 @@ $$
   details.callout-lighthouse code {
     color: #e6e6e6 !important;
   }
-  details.callout-definition {
+  details.callout-perspective {
     --text-color: #e6e6e6;
-    --background-color: rgba(79, 115, 150, 0.12);
-    --title-background-color: rgba(79, 115, 150, 0.12);
-    border-color: #4F7396;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
   }
-  details.callout-definition summary,
-  details.callout-definition summary strong,
-  details.callout-definition > summary {
+  details.callout-perspective summary,
+  details.callout-perspective summary strong,
+  details.callout-perspective > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-definition code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-  details.callout-notebook summary,
-  details.callout-notebook summary strong,
-  details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-  details.callout-resource-videos summary,
-  details.callout-resource-videos summary strong,
-  details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-  details.callout-principle summary,
-  details.callout-principle summary strong,
-  details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-  details.callout-chapter-connection summary,
-  details.callout-chapter-connection summary strong,
-  details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-colab {
-    --text-color: #e6e6e6;
-    --background-color: rgba(255, 107, 53, 0.12);
-    --title-background-color: rgba(255, 107, 53, 0.12);
-    border-color: #FF6B35;
-  }
-  details.callout-colab summary,
-  details.callout-colab summary strong,
-  details.callout-colab > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-colab code {
+  details.callout-perspective code {
     color: #e6e6e6 !important;
   }
   details.callout-research-questions {
@@ -6412,6 +6195,146 @@ $$
   details.callout-research-questions code {
     color: #e6e6e6 !important;
   }
+  details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+  details.callout-chapter-connection summary,
+  details.callout-chapter-connection summary strong,
+  details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-warning {
+    --text-color: #e6e6e6;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
+  }
+  details.callout-warning summary,
+  details.callout-warning summary strong,
+  details.callout-warning > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-theorem {
+    --text-color: #e6e6e6;
+    --background-color: rgba(107, 70, 193, 0.12);
+    --title-background-color: rgba(107, 70, 193, 0.12);
+    border-color: #6B46C1;
+  }
+  details.callout-theorem summary,
+  details.callout-theorem summary strong,
+  details.callout-theorem > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-theorem code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+  details.callout-principle summary,
+  details.callout-principle summary strong,
+  details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-definition {
+    --text-color: #e6e6e6;
+    --background-color: rgba(79, 115, 150, 0.12);
+    --title-background-color: rgba(79, 115, 150, 0.12);
+    border-color: #4F7396;
+  }
+  details.callout-definition summary,
+  details.callout-definition summary strong,
+  details.callout-definition > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-definition code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+  details.callout-takeaways summary,
+  details.callout-takeaways summary strong,
+  details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-quiz-question {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+  details.callout-quiz-question summary,
+  details.callout-quiz-question summary strong,
+  details.callout-quiz-question > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-quiz-question code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+  details.callout-code summary,
+  details.callout-code summary strong,
+  details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-code code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+  details.callout-learning-objectives summary,
+  details.callout-learning-objectives summary strong,
+  details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-notebook {
+    --text-color: #e6e6e6;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
+  }
+  details.callout-notebook summary,
+  details.callout-notebook summary strong,
+  details.callout-notebook > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-notebook code {
+    color: #e6e6e6 !important;
+  }
   details.callout-resource-slides {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
@@ -6424,6 +6347,62 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-resource-slides code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+  details.callout-resource-videos summary,
+  details.callout-resource-videos summary strong,
+  details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+  details.callout-checkpoint summary,
+  details.callout-checkpoint summary strong,
+  details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-colab {
+    --text-color: #e6e6e6;
+    --background-color: rgba(255, 107, 53, 0.12);
+    --title-background-color: rgba(255, 107, 53, 0.12);
+    border-color: #FF6B35;
+  }
+  details.callout-colab summary,
+  details.callout-colab summary strong,
+  details.callout-colab > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-colab code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-case-study {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+  details.callout-case-study summary,
+  details.callout-case-study summary strong,
+  details.callout-case-study > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-case-study code {
     color: #e6e6e6 !important;
   }
   details.callout-war-story {
@@ -6440,91 +6419,21 @@ $$
   details.callout-war-story code {
     color: #e6e6e6 !important;
   }
-}
-body.quarto-dark details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-body.quarto-dark details.callout-code summary,
-body.quarto-dark details.callout-code summary strong,
-body.quarto-dark details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-body.quarto-dark details.callout-perspective summary,
-body.quarto-dark details.callout-perspective summary strong,
-body.quarto-dark details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-example {
+  details.callout-example {
     --text-color: #e6e6e6;
     --background-color: rgba(20, 143, 119, 0.12);
     --title-background-color: rgba(20, 143, 119, 0.12);
     border-color: #148F77;
   }
-body.quarto-dark details.callout-example summary,
-body.quarto-dark details.callout-example summary strong,
-body.quarto-dark details.callout-example > summary {
+  details.callout-example summary,
+  details.callout-example summary strong,
+  details.callout-example > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-example code {
+  details.callout-example code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-case-study {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-body.quarto-dark details.callout-case-study summary,
-body.quarto-dark details.callout-case-study summary strong,
-body.quarto-dark details.callout-case-study > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-case-study code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-warning {
-    --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
-  }
-body.quarto-dark details.callout-warning summary,
-body.quarto-dark details.callout-warning summary strong,
-body.quarto-dark details.callout-warning > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-quiz-question {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-body.quarto-dark details.callout-quiz-question summary,
-body.quarto-dark details.callout-quiz-question summary strong,
-body.quarto-dark details.callout-quiz-question > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-quiz-question code {
-    color: #e6e6e6 !important;
-  }
+}
 body.quarto-dark details.callout-caution {
     --text-color: #e6e6e6;
     --background-color: rgba(217, 119, 6, 0.12);
@@ -6537,20 +6446,6 @@ body.quarto-dark details.callout-caution > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-caution code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-body.quarto-dark details.callout-takeaways summary,
-body.quarto-dark details.callout-takeaways summary strong,
-body.quarto-dark details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-takeaways code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-resource-exercises {
@@ -6567,48 +6462,6 @@ body.quarto-dark details.callout-resource-exercises > summary {
 body.quarto-dark details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-theorem {
-    --text-color: #e6e6e6;
-    --background-color: rgba(107, 70, 193, 0.12);
-    --title-background-color: rgba(107, 70, 193, 0.12);
-    border-color: #6B46C1;
-  }
-body.quarto-dark details.callout-theorem summary,
-body.quarto-dark details.callout-theorem summary strong,
-body.quarto-dark details.callout-theorem > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-theorem code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-body.quarto-dark details.callout-checkpoint summary,
-body.quarto-dark details.callout-checkpoint summary strong,
-body.quarto-dark details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-checkpoint code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-body.quarto-dark details.callout-learning-objectives summary,
-body.quarto-dark details.callout-learning-objectives summary strong,
-body.quarto-dark details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
 body.quarto-dark details.callout-lighthouse {
     --text-color: #e6e6e6;
     --background-color: rgba(184, 134, 11, 0.12);
@@ -6623,88 +6476,18 @@ body.quarto-dark details.callout-lighthouse > summary {
 body.quarto-dark details.callout-lighthouse code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-definition {
+body.quarto-dark details.callout-perspective {
     --text-color: #e6e6e6;
-    --background-color: rgba(79, 115, 150, 0.12);
-    --title-background-color: rgba(79, 115, 150, 0.12);
-    border-color: #4F7396;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
   }
-body.quarto-dark details.callout-definition summary,
-body.quarto-dark details.callout-definition summary strong,
-body.quarto-dark details.callout-definition > summary {
+body.quarto-dark details.callout-perspective summary,
+body.quarto-dark details.callout-perspective summary strong,
+body.quarto-dark details.callout-perspective > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-definition code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-body.quarto-dark details.callout-notebook summary,
-body.quarto-dark details.callout-notebook summary strong,
-body.quarto-dark details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-videos summary,
-body.quarto-dark details.callout-resource-videos summary strong,
-body.quarto-dark details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-body.quarto-dark details.callout-principle summary,
-body.quarto-dark details.callout-principle summary strong,
-body.quarto-dark details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-body.quarto-dark details.callout-chapter-connection summary,
-body.quarto-dark details.callout-chapter-connection summary strong,
-body.quarto-dark details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-colab {
-    --text-color: #e6e6e6;
-    --background-color: rgba(255, 107, 53, 0.12);
-    --title-background-color: rgba(255, 107, 53, 0.12);
-    border-color: #FF6B35;
-  }
-body.quarto-dark details.callout-colab summary,
-body.quarto-dark details.callout-colab summary strong,
-body.quarto-dark details.callout-colab > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-colab code {
+body.quarto-dark details.callout-perspective code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-research-questions {
@@ -6721,6 +6504,146 @@ body.quarto-dark details.callout-research-questions > summary {
 body.quarto-dark details.callout-research-questions code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+body.quarto-dark details.callout-chapter-connection summary,
+body.quarto-dark details.callout-chapter-connection summary strong,
+body.quarto-dark details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-warning {
+    --text-color: #e6e6e6;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
+  }
+body.quarto-dark details.callout-warning summary,
+body.quarto-dark details.callout-warning summary strong,
+body.quarto-dark details.callout-warning > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-theorem {
+    --text-color: #e6e6e6;
+    --background-color: rgba(107, 70, 193, 0.12);
+    --title-background-color: rgba(107, 70, 193, 0.12);
+    border-color: #6B46C1;
+  }
+body.quarto-dark details.callout-theorem summary,
+body.quarto-dark details.callout-theorem summary strong,
+body.quarto-dark details.callout-theorem > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-theorem code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+body.quarto-dark details.callout-principle summary,
+body.quarto-dark details.callout-principle summary strong,
+body.quarto-dark details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-definition {
+    --text-color: #e6e6e6;
+    --background-color: rgba(79, 115, 150, 0.12);
+    --title-background-color: rgba(79, 115, 150, 0.12);
+    border-color: #4F7396;
+  }
+body.quarto-dark details.callout-definition summary,
+body.quarto-dark details.callout-definition summary strong,
+body.quarto-dark details.callout-definition > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-definition code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+body.quarto-dark details.callout-takeaways summary,
+body.quarto-dark details.callout-takeaways summary strong,
+body.quarto-dark details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-quiz-question {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+body.quarto-dark details.callout-quiz-question summary,
+body.quarto-dark details.callout-quiz-question summary strong,
+body.quarto-dark details.callout-quiz-question > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-quiz-question code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+body.quarto-dark details.callout-code summary,
+body.quarto-dark details.callout-code summary strong,
+body.quarto-dark details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-code code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+body.quarto-dark details.callout-learning-objectives summary,
+body.quarto-dark details.callout-learning-objectives summary strong,
+body.quarto-dark details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-notebook {
+    --text-color: #e6e6e6;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
+  }
+body.quarto-dark details.callout-notebook summary,
+body.quarto-dark details.callout-notebook summary strong,
+body.quarto-dark details.callout-notebook > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-notebook code {
+    color: #e6e6e6 !important;
+  }
 body.quarto-dark details.callout-resource-slides {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
@@ -6733,6 +6656,62 @@ body.quarto-dark details.callout-resource-slides > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-resource-slides code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-videos summary,
+body.quarto-dark details.callout-resource-videos summary strong,
+body.quarto-dark details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+body.quarto-dark details.callout-checkpoint summary,
+body.quarto-dark details.callout-checkpoint summary strong,
+body.quarto-dark details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-colab {
+    --text-color: #e6e6e6;
+    --background-color: rgba(255, 107, 53, 0.12);
+    --title-background-color: rgba(255, 107, 53, 0.12);
+    border-color: #FF6B35;
+  }
+body.quarto-dark details.callout-colab summary,
+body.quarto-dark details.callout-colab summary strong,
+body.quarto-dark details.callout-colab > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-colab code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-case-study {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+body.quarto-dark details.callout-case-study summary,
+body.quarto-dark details.callout-case-study summary strong,
+body.quarto-dark details.callout-case-study > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-case-study code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-war-story {
@@ -6749,73 +6728,87 @@ body.quarto-dark details.callout-war-story > summary {
 body.quarto-dark details.callout-war-story code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+body.quarto-dark details.callout-example summary,
+body.quarto-dark details.callout-example summary strong,
+body.quarto-dark details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-example code {
+    color: #e6e6e6 !important;
+  }
 </style>
 <style>
-details.callout-code > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
-}
-details.callout-perspective > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
-}
-details.callout-example > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
-}
-details.callout-case-study > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
-}
-details.callout-warning > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
-}
-details.callout-quiz-question > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
-}
 details.callout-caution > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
-}
-details.callout-takeaways > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
 }
 details.callout-resource-exercises > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
 }
-details.callout-theorem > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_theorem.png");
-}
-details.callout-checkpoint > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
-}
-details.callout-learning-objectives > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
-}
 details.callout-lighthouse > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
 }
-details.callout-definition > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_definition.png");
-}
-details.callout-notebook > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
-}
-details.callout-resource-videos > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
-}
-details.callout-principle > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
-}
-details.callout-chapter-connection > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
-}
-details.callout-colab > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_colab.png");
+details.callout-perspective > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
 }
 details.callout-research-questions > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
 }
+details.callout-chapter-connection > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
+}
+details.callout-warning > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
+}
+details.callout-theorem > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_theorem.png");
+}
+details.callout-principle > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
+}
+details.callout-definition > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_definition.png");
+}
+details.callout-takeaways > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
+}
+details.callout-quiz-question > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
+}
+details.callout-code > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
+}
+details.callout-learning-objectives > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
+}
+details.callout-notebook > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
+}
 details.callout-resource-slides > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
 }
+details.callout-resource-videos > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
+}
+details.callout-checkpoint > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
+}
+details.callout-colab > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_colab.png");
+}
+details.callout-case-study > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
+}
 details.callout-war-story > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
+}
+details.callout-example > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
 }
 </style>
     <style type="text/css">
@@ -6922,6 +6915,11 @@ window.Quarto = {
     <a class="dropdown-item" href="https://mlsysbook.ai/tinytorch/"><i class="bi bi-fire" role="img">
 </i> 
  <span class="dropdown-text">TinyTorch (Standalone Book)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://mlsysbook.ai/about/editions.html"><i class="bi bi-book" role="img">
+</i> 
+ <span class="dropdown-text">Volume I in Print (MIT Press)</span></a>
   </li>  
     </ul>
   </li>
@@ -7128,9 +7126,9 @@ window.Quarto = {
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="b740dd0f83a81be4c426a654e01cf5fd" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">88573b72</code> • 2026-12-25 07:34 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
-<p><span class="mls-ann-line"><strong>DRAFT, not yet released: Physical AI: Machine Learning Systems That Sense and Act (Volume IV).</strong> This draft changes as chapters are written. The target release is late 2027 or early 2028.</span> <span class="mls-ann-line"><strong>The other volumes:</strong> <a href="../../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../../../vol2/">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="../../../vol3/">Agentic Machine Learning Systems</a> (draft)</span></span> <span class="mls-ann-line mls-ann-siblings"><strong>Alongside the book:</strong> <a href="https://mlsysbook.ai/tinytorch/">TinyTorch</a> (build) · <a href="https://mlsysbook.ai/kits/">Hardware Kits</a> (deploy) · <a href="https://mlsysbook.ai/mlsysim/">MLSys·im</a> (model) · <a href="https://mlsysbook.ai/studysheets/">Study Sheets</a> (review)</span> <span class="mls-ann-line"><strong>Newsletter:</strong> news about the books and their companion tools. <a href="https://mlsysbook.ai/newsletter/">Subscribe →</a></span></p>
+  <div id="quarto-announcement" data-announcement-id="9ebb004772cafeed6b96c5369ba0d10e" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">59338ebc</code> • 2026-12-29 01:59 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Read</span> <strong>Volume IV</strong> <span class="mls-ctx-blurb">Physical AI</span> <span class="mls-ctx-status">draft</span></span><span class="mls-ctx-next" role="navigation" aria-label="Volumes"><a class="mls-ctx-link no-external" href="../../../vol1/">Vol I</a><a class="mls-ctx-link no-external" href="../../../vol2/">Vol II</a><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../../vol3/">Vol III</a></span><span class="mls-ctx-link is-current no-external" aria-current="true">Vol IV</span></span></span></p>
 </div></div>
 </header>
 <!-- content -->
@@ -7683,7 +7681,7 @@ window.Quarto = {
 <li><strong>Exact zero-order hold (matrix exponential):</strong> The discrete transition operator is <span class="math inline">\(\DiscreteStateSpaceSystemMatrix = e^{\StateSpaceSystemMatrix \SamplingPeriod}\)</span>. Its eigenvalues lie on the unit circle: <span class="math display">\[ |\MatrixEigenvalue(\DiscreteStateSpaceSystemMatrix)| = |e^{\pm \ImaginaryUnit \OscillatorNaturalFrequency \SamplingPeriod}| = 1 \]</span> In the scaled coordinates <span class="math inline">\([\OscillatorNaturalFrequency\OscillatorPosition, \OscillatorVelocity]^\top\)</span>, the exact update is a rotation through an angle of magnitude <span class="math inline">\(\OscillatorNaturalFrequency \SamplingPeriod\)</span>. A rotation preserves the squared length of this vector, so it preserves the physical energy <span class="math inline">\(\MechanicalEnergy = \frac{1}{2}\OscillatorVelocity^2 + \frac{1}{2}\OscillatorNaturalFrequency^2 \OscillatorPosition^2\)</span> at every step.</li>
 <li><strong>Forward Euler discretization:</strong> Approximating the transition as <span class="math inline">\(\ForwardEulerTransitionMatrix = \IdentityMatrix + \StateSpaceSystemMatrix \SamplingPeriod = \begin{bmatrix} 1 &amp; \SamplingPeriod \\ -\OscillatorNaturalFrequency^2 \SamplingPeriod &amp; 1 \end{bmatrix}\)</span> yields eigenvalues <span class="math inline">\(\ForwardEulerEigenvalue = 1 \pm \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod\)</span>. Their complex modulus is: <span class="math display">\[ |\ForwardEulerEigenvalue| = \sqrt{1 + \OscillatorNaturalFrequency^2 \SamplingPeriod^2} &gt; 1 \quad \forall \SamplingPeriod &gt; 0 \]</span> Because the spectral radius strictly exceeds unity, forward Euler simulation injects artificial numerical energy at every step, converting an intrinsically conservative physical oscillator into an exponentially diverging explosion. In differentiable simulation and policy learning, this causes exploding gradients during backpropagation through time.</li>
 <li><strong>Backward (implicit) Euler discretization:</strong> Approximating transitions via <span class="math inline">\(\MechanicalPlantState_{k+1} = \MechanicalPlantState_k + \SamplingPeriod \StateSpaceSystemMatrix \MechanicalPlantState_{k+1}\)</span> yields <span class="math inline">\(\BackwardEulerTransitionMatrix = (\IdentityMatrix - \StateSpaceSystemMatrix \SamplingPeriod)^{-1}\)</span>. The discrete eigenvalues evaluate to <span class="math inline">\(\BackwardEulerEigenvalue = \frac{1}{1 \mp \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod}\)</span>, with modulus: <span class="math display">\[ |\BackwardEulerEigenvalue| = \frac{1}{\sqrt{1 + \OscillatorNaturalFrequency^2 \SamplingPeriod^2}} &lt; 1 \quad \forall \SamplingPeriod &gt; 0 \]</span> While unconditionally stable, backward Euler introduces artificial numerical dissipation (numerical damping) that bleeds energy from the physical system. In unrolled optimization, that artificial contraction causes gradient vanishing over long horizons.</li>
-<li><strong>Bilinear (Tustin / Crank-Nicolson) discretization:</strong> Employing the trapezoidal integration operator <span class="math inline">\(\LaplaceVariable \approx \frac{2}{\SamplingPeriod}\frac{\ZTransformVariable-1}{\ZTransformVariable+1}\)</span> (where <span class="math inline">\(\LaplaceVariable\)</span> is the continuous-time Laplace differentiation variable) yields: <span class="math display">\[ \TustinTransitionMatrix = \left(\IdentityMatrix - \frac{\SamplingPeriod}{2}\StateSpaceSystemMatrix\right)^{-1} \left(\IdentityMatrix + \frac{\SamplingPeriod}{2}\StateSpaceSystemMatrix\right) \]</span> For purely imaginary continuous poles <span class="math inline">\(\LaplaceVariable = \pm \ImaginaryUnit\OscillatorNaturalFrequency\)</span>, the discrete eigenvalues evaluate to <span class="math inline">\(\TustinEigenvalue = \frac{1 \pm \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod / 2}{1 \mp \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod / 2}\)</span>. Their modulus is identically unity: <span class="math display">\[ |\TustinEigenvalue| = \left| \frac{1 \pm \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod / 2}{1 \mp \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod / 2} \right| = \frac{\sqrt{1 + (\OscillatorNaturalFrequency \SamplingPeriod / 2)^2}}{\sqrt{1 + (\OscillatorNaturalFrequency \SamplingPeriod / 2)^2}} = 1 \quad \forall \SamplingPeriod &gt; 0 \]</span> For this oscillator, the bilinear update also rotates the scaled coordinates, so it preserves the physical energy. Higher frequencies undergo frequency warping, however, because <span class="math inline">\(\arctan(\OscillatorNaturalFrequency \SamplingPeriod / 2)\)</span> compresses the phase advance per step.</li>
+<li><strong>Bilinear (Tustin / Crank-Nicolson) discretization:</strong> Employing the trapezoidal integration operator <span class="math inline">\(\LaplaceVariable \approx \frac{2}{\SamplingPeriod}\frac{\ZTransformVariable-1}{\ZTransformVariable+1}\)</span> (where <span class="math inline">\(\LaplaceVariable\)</span> is the continuous-time Laplace differentiation variable) yields: <span class="math display">\[ \TustinTransitionMatrix = \left(\IdentityMatrix - \frac{\SamplingPeriod}{2}\StateSpaceSystemMatrix\right)^{-1} \left(\IdentityMatrix + \frac{\SamplingPeriod}{2}\StateSpaceSystemMatrix\right) \]</span> For purely imaginary continuous poles <span class="math inline">\(\LaplaceVariable = \pm \ImaginaryUnit\OscillatorNaturalFrequency\)</span>, the discrete eigenvalues evaluate to <span class="math inline">\(\TustinEigenvalue = \frac{1 \pm \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod / 2}{1 \mp \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod / 2}\)</span>. Their modulus is identically unity: <span class="math display">\[ |\TustinEigenvalue| = \left| \frac{1 \pm \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod / 2}{1 \mp \ImaginaryUnit\OscillatorNaturalFrequency \SamplingPeriod / 2} \right| = \frac{\sqrt{1 + (\OscillatorNaturalFrequency \SamplingPeriod / 2)^2}}{\sqrt{1 + (\OscillatorNaturalFrequency \SamplingPeriod / 2)^2}} = 1 \quad \forall \SamplingPeriod &gt; 0 \]</span> For this oscillator, the bilinear update also rotates the scaled coordinates, so it preserves the physical energy. Higher frequencies undergo frequency warping, however, because the step phase advance <span class="math inline">\(2\arctan(\OscillatorNaturalFrequency \SamplingPeriod / 2)\)</span> compresses below the exact advance <span class="math inline">\(\OscillatorNaturalFrequency \SamplingPeriod\)</span>.</li>
 <li><strong>Semi-implicit (symplectic) Euler discretization:</strong> Staggering state updates by updating velocity with current acceleration and then updating position with the updated velocity: <span class="math display">\[ \OscillatorStepVelocity_{k+1} = \OscillatorStepVelocity_k - \OscillatorNaturalFrequency^2 \SamplingPeriod {\OscillatorPosition}_k, \quad {\OscillatorPosition}_{k+1} = {\OscillatorPosition}_k + \SamplingPeriod \OscillatorStepVelocity_{k+1} = (1 - \OscillatorNaturalFrequency^2 \SamplingPeriod^2) {\OscillatorPosition}_k + \SamplingPeriod \OscillatorStepVelocity_k \]</span> yields the discrete transition matrix: <span class="math display">\[ \SymplecticEulerTransitionMatrix = \begin{bmatrix} 1 - \OscillatorNaturalFrequency^2 \SamplingPeriod^2 &amp; \SamplingPeriod \\ -\OscillatorNaturalFrequency^2 \SamplingPeriod &amp; 1 \end{bmatrix} \]</span> The determinant evaluates to <span class="math inline">\(\det(\SymplecticEulerTransitionMatrix) = (1 - \OscillatorNaturalFrequency^2 \SamplingPeriod^2)(1) - (\SamplingPeriod)(-\OscillatorNaturalFrequency^2 \SamplingPeriod) = 1\)</span> identically for all <span class="math inline">\(\SamplingPeriod &gt; 0\)</span>. For this oscillator, the method is symplectic and preserves phase-space area. It conserves a modified quadratic energy rather than the original energy exactly; determinant one alone does not establish symplecticity in higher dimensions. For stable step sizes (<span class="math inline">\(\OscillatorNaturalFrequency \SamplingPeriod &lt; 2\)</span>), physical energy oscillates within bounded limits over infinite horizons rather than exploding or vanishing. The bounded energy error makes this method useful for conservative mechanical models, although contact, damping, and solver choices require separate analysis.</li>
 </ol>
 <p>The spectral radius, the largest eigenvalue magnitude, puts these updates on a shared scale in <a href="#fig-appdx-control-integrator-stability" class="quarto-xref">figure&nbsp;1</a>. The horizontal axis is the dimensionless product <span class="math inline">\(\OscillatorNaturalFrequency \SamplingPeriod\)</span>.</p>
@@ -7839,8 +7837,8 @@ Bellman, Richard. 1957. <em>Dynamic Programming</em>. Princeton University Press
 </section>
 <section id="the-separation-principle-and-linear-quadratic-gaussian-control" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="the-separation-principle-and-linear-quadratic-gaussian-control">The separation principle and linear quadratic Gaussian control</h3>
-<p>In physical deployments, full-state access is rarely available; controllers must estimate <span class="math inline">\(\StateEstimate\)</span> from noisy sensor observations <span class="math inline">\(\MeasurementVector = \MeasurementMatrix\MechanicalPlantState + \MeasurementNoiseVector\)</span>. Under a linear model with independent Gaussian white process and measurement noises of intensities <span class="math inline">\(\ProcessNoiseIntensity\)</span> and <span class="math inline">\(\ContinuousMeasurementNoiseIntensity\)</span>, the optimal continuous state estimator is the continuous-time <strong>Kalman-Bucy filter</strong> (<a href="#sec-appendix-control-covariance" class="quarto-xref">section&nbsp;1.8</a>; the discrete filter the machine runs is in <strong><a href="../../09_memory/09_memory.html#sec-perception-state-estimation">Estimating State from Dated Measurements</a></strong>): <span class="math display">\[ \StateEstimateDerivative(\TimeInstant) = \StateSpaceSystemMatrix\StateEstimate(\TimeInstant) + \StateSpaceInputMatrix\ControlInput(\TimeInstant) + \KalmanBucyObserverGain\left(\MeasurementVector(\TimeInstant) - \MeasurementMatrix\StateEstimate(\TimeInstant)\right) \]</span> where <span class="math inline">\(\MeasurementVector(\TimeInstant) - \MeasurementMatrix\StateEstimate(\TimeInstant)\)</span> is the <strong>innovation</strong> (the measurement residual), and the optimal Kalman observer gain is: <span class="math display">\[ \KalmanBucyObserverGain = \SteadyStateErrorCovariance\MeasurementMatrix^\top \ContinuousMeasurementNoiseIntensity^{-1} \]</span> At steady state, <span class="math inline">\(\SteadyStateErrorCovariance = \mathbb{E}[(\MechanicalPlantState - \StateEstimate)(\MechanicalPlantState - \StateEstimate)^\top]\)</span> is the state estimation error covariance matrix, which solves the dual filter algebraic Riccati equation under the usual stabilizability and detectability conditions: <span class="math display">\[ \StateSpaceSystemMatrix \SteadyStateErrorCovariance + \SteadyStateErrorCovariance \StateSpaceSystemMatrix^\top - \SteadyStateErrorCovariance \MeasurementMatrix^\top \ContinuousMeasurementNoiseIntensity^{-1} \MeasurementMatrix \SteadyStateErrorCovariance + \ProcessNoiseIntensity = \ZeroMatrix \]</span></p>
-<p>To an ML practitioner, the Kalman filter with a Gaussian initial state is the exact recursive Bayesian minimum mean square error (MMSE) estimator. It continuously updates the posterior state distribution <span class="math inline">\(\GaussianDistribution(\StateEstimate, \SteadyStateErrorCovariance)\)</span> by balancing dynamic model propagation (growing uncertainty via process noise <span class="math inline">\(\ProcessNoiseIntensity\)</span>) against empirical sensor evidence (contracting uncertainty via inverse continuous measurement-noise intensity <span class="math inline">\(\ContinuousMeasurementNoiseIntensity^{-1}\)</span>). For discrete measurements, the analogous update uses the per-sample measurement covariance <span class="math inline">\(\MeasurementNoiseCovariance\)</span>, not the continuous noise intensity. With invertible prior and measurement covariances, it evaluates as: <span class="math display">\[ \UpdatedErrorCovariance^{-1} = \PredictedErrorCovariance^{-1} + \MeasurementMatrix^\top \MeasurementNoiseCovariance^{-1} \MeasurementMatrix, \quad \UpdatedErrorCovariance^{-1} \UpdatedStateEstimate = \PredictedErrorCovariance^{-1} \PredictedStateEstimate + \MeasurementMatrix^\top \MeasurementNoiseCovariance^{-1} \MeasurementVector_k \]</span> In information (precision) space, the posterior precision is the linear addition of prior dynamic precision <span class="math inline">\(\PredictedErrorCovariance^{-1}\)</span> and measurement evidence precision <span class="math inline">\(\MeasurementMatrix^\top \MeasurementNoiseCovariance^{-1} \MeasurementMatrix\)</span>. This reveals the Kalman filter as the exact recursive, online counterpart of Bayesian linear regression and Gaussian process conditioning, and highlights the mathematical duality between optimal control (LQR) and optimal estimation (Kalman filter):</p>
+<p>In physical deployments, full-state access is rarely available; controllers must estimate <span class="math inline">\(\StateEstimate\)</span> from noisy sensor observations <span class="math inline">\(\MeasurementVector = \MeasurementMatrix\MechanicalPlantState + \MeasurementNoiseVector\)</span>. Under a linear model with independent Gaussian white process and measurement noises of intensities <span class="math inline">\(\ProcessNoiseIntensity\)</span> and <span class="math inline">\(\ContinuousMeasurementNoiseIntensity\)</span>, the optimal continuous state estimator is the continuous-time <strong>Kalman-Bucy filter</strong> <span class="citation" data-cites="kalman1961new">(<a href="#ref-kalman1961new" role="doc-biblioref">Kalman and Bucy 1961</a>)</span> (<a href="#sec-appendix-control-covariance" class="quarto-xref">section&nbsp;1.8</a>; the discrete filter the machine runs is in <strong><a href="../../09_memory/09_memory.html#sec-perception-state-estimation">Estimating State from Dated Measurements</a></strong>): <span class="math display">\[ \StateEstimateDerivative(\TimeInstant) = \StateSpaceSystemMatrix\StateEstimate(\TimeInstant) + \StateSpaceInputMatrix\ControlInput(\TimeInstant) + \KalmanBucyObserverGain\left(\MeasurementVector(\TimeInstant) - \MeasurementMatrix\StateEstimate(\TimeInstant)\right) \]</span> where <span class="math inline">\(\MeasurementVector(\TimeInstant) - \MeasurementMatrix\StateEstimate(\TimeInstant)\)</span> is the <strong>innovation</strong> (the measurement residual), and the optimal Kalman observer gain is: <span class="math display">\[ \KalmanBucyObserverGain = \SteadyStateErrorCovariance\MeasurementMatrix^\top \ContinuousMeasurementNoiseIntensity^{-1} \]</span> At steady state, <span class="math inline">\(\SteadyStateErrorCovariance = \mathbb{E}[(\MechanicalPlantState - \StateEstimate)(\MechanicalPlantState - \StateEstimate)^\top]\)</span> is the state estimation error covariance matrix, which solves the dual filter algebraic Riccati equation under the usual stabilizability and detectability conditions: <span class="math display">\[ \StateSpaceSystemMatrix \SteadyStateErrorCovariance + \SteadyStateErrorCovariance \StateSpaceSystemMatrix^\top - \SteadyStateErrorCovariance \MeasurementMatrix^\top \ContinuousMeasurementNoiseIntensity^{-1} \MeasurementMatrix \SteadyStateErrorCovariance + \ProcessNoiseIntensity = \ZeroMatrix \]</span></p>
+<div class="no-row-height column-margin column-container"></div><p>To an ML practitioner, the Kalman filter with a Gaussian initial state is the exact recursive Bayesian minimum mean square error (MMSE) estimator. It continuously updates the posterior state distribution <span class="math inline">\(\GaussianDistribution(\StateEstimate, \SteadyStateErrorCovariance)\)</span> by balancing dynamic model propagation (growing uncertainty via process noise <span class="math inline">\(\ProcessNoiseIntensity\)</span>) against empirical sensor evidence (contracting uncertainty via inverse continuous measurement-noise intensity <span class="math inline">\(\ContinuousMeasurementNoiseIntensity^{-1}\)</span>). For discrete measurements, the analogous update uses the per-sample measurement covariance <span class="math inline">\(\MeasurementNoiseCovariance\)</span>, not the continuous noise intensity. With invertible prior and measurement covariances, it evaluates as: <span class="math display">\[ \UpdatedErrorCovariance^{-1} = \PredictedErrorCovariance^{-1} + \MeasurementMatrix^\top \MeasurementNoiseCovariance^{-1} \MeasurementMatrix, \quad \UpdatedErrorCovariance^{-1} \UpdatedStateEstimate = \PredictedErrorCovariance^{-1} \PredictedStateEstimate + \MeasurementMatrix^\top \MeasurementNoiseCovariance^{-1} \MeasurementVector_k \]</span> In information (precision) space, the posterior precision is the linear addition of prior dynamic precision <span class="math inline">\(\PredictedErrorCovariance^{-1}\)</span> and measurement evidence precision <span class="math inline">\(\MeasurementMatrix^\top \MeasurementNoiseCovariance^{-1} \MeasurementMatrix\)</span>. This reveals the Kalman filter as the exact recursive, online counterpart of Bayesian linear regression and Gaussian process conditioning, and highlights the mathematical duality between optimal control (LQR) and optimal estimation (Kalman filter):</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 11%">
@@ -7918,18 +7916,20 @@ Doyle, John C. 1978. <span>“Guaranteed Margins for <span>LQG</span> Regulators
 </section>
 <section id="sec-appendix-control-clf" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="sec-appendix-control-clf">Control Lyapunov functions and stabilization</h3>
-<p>To extend Lyapunov analysis from autonomous trajectories to active control synthesis, for a controlled system <span class="math inline">\(\PlantStateRate = \ControlAffineDriftField(\MechanicalPlantState) + \ControlAffineInputField(\MechanicalPlantState)\ControlInput\)</span>, the directional derivative along the closed-loop dynamics splits linearly into unforced drift and control effectiveness: <span class="math display">\[ \LyapunovFunctionDerivative(\MechanicalPlantState, \ControlInput) = \nabla \LyapunovFunction(\MechanicalPlantState) \cdot (\ControlAffineDriftField(\MechanicalPlantState) + \ControlAffineInputField(\MechanicalPlantState)\ControlInput) = \DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) + \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \ControlInput \]</span> where <span class="math inline">\(\DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) = \nabla \LyapunovFunction(\MechanicalPlantState) \cdot \ControlAffineDriftField(\MechanicalPlantState) \in \mathbb{R}\)</span> is the unforced directional drift and <span class="math inline">\(\InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) = \nabla \LyapunovFunction(\MechanicalPlantState)^\top \ControlAffineInputField(\MechanicalPlantState) \in \mathbb{R}^{1 \times \ControlInputDimension}\)</span> is the control effectiveness gradient. A candidate Lyapunov function <span class="math inline">\(\LyapunovFunction(\MechanicalPlantState)\)</span> is a <strong>control Lyapunov function (CLF)</strong> <span class="citation" data-cites="ames2014control slotine1991applied">(<a href="#ref-ames2014control" role="doc-biblioref">Ames et al. 2014</a>; <a href="#ref-slotine1991applied" role="doc-biblioref">Slotine and Li 1991</a>)</span> if, at every non-equilibrium state, there exists an admissible control input <span class="math inline">\(\ControlInput \in \AdmissibleControlSet\)</span> that forces <span class="math inline">\(\LyapunovFunction\)</span> to decrease: <span class="math display">\[ \inf_{\ControlInput \in \AdmissibleControlSet} \left[ \DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) + \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \ControlInput + \ClfClassKFunction(\LyapunovFunction(\MechanicalPlantState)) \right] \le 0 \quad \forall \MechanicalPlantState \in \LyapunovAnalysisDomain \setminus \{\ZeroMatrix\} \]</span> where <span class="math inline">\(\ClfClassKFunction\)</span> is an extended class <span class="math inline">\(\ClassKFunctionSet\)</span> function (a strictly increasing function with <span class="math inline">\(\ClfClassKFunction(0)=0\)</span>). For ML practitioners, <span class="math inline">\(\ClfClassKFunction(\LyapunovFunction(\MechanicalPlantState))\)</span> acts as a state-dependent convergence rate floor: the larger the current error <span class="math inline">\(\LyapunovFunction(\MechanicalPlantState)\)</span>, the steeper the required rate of descent. Geometrically, the CLF inequality defines a closed affine half-space, whose intersection with the admissible controls is <span class="math inline">\(\ClfDescentControlSet(\MechanicalPlantState) = \{ \ControlInput \in \AdmissibleControlSet \mid \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \ControlInput \le -\DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) - \ClfClassKFunction(\LyapunovFunction(\MechanicalPlantState)) \}\)</span>; any control input chosen inside this half-space guarantees monotonic descent of the continuous state-space loss.</p>
+<p>To extend Lyapunov analysis from autonomous trajectories to active control synthesis, for a controlled system <span class="math inline">\(\PlantStateRate = \ControlAffineDriftField(\MechanicalPlantState) + \ControlAffineInputField(\MechanicalPlantState)\ControlInput\)</span>, the directional derivative along the closed-loop dynamics splits linearly into unforced drift and control effectiveness: <span class="math display">\[ \LyapunovFunctionDerivative(\MechanicalPlantState, \ControlInput) = \nabla \LyapunovFunction(\MechanicalPlantState) \cdot (\ControlAffineDriftField(\MechanicalPlantState) + \ControlAffineInputField(\MechanicalPlantState)\ControlInput) = \DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) + \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \ControlInput \]</span> where <span class="math inline">\(\DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) = \nabla \LyapunovFunction(\MechanicalPlantState) \cdot \ControlAffineDriftField(\MechanicalPlantState) \in \mathbb{R}\)</span> is the unforced directional drift and <span class="math inline">\(\InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) = \nabla \LyapunovFunction(\MechanicalPlantState)^\top \ControlAffineInputField(\MechanicalPlantState) \in \mathbb{R}^{1 \times \ControlInputDimension}\)</span> is the control effectiveness gradient. A candidate Lyapunov function <span class="math inline">\(\LyapunovFunction(\MechanicalPlantState)\)</span> is a <strong>control Lyapunov function (CLF)</strong> <span class="citation" data-cites="sontag1989universal ames2014control">(<a href="#ref-sontag1989universal" role="doc-biblioref">Sontag 1989</a>; <a href="#ref-ames2014control" role="doc-biblioref">Ames et al. 2014</a>)</span> if, at every non-equilibrium state, there exists an admissible control input <span class="math inline">\(\ControlInput \in \AdmissibleControlSet\)</span> that forces <span class="math inline">\(\LyapunovFunction\)</span> to decrease: <span class="math display">\[ \inf_{\ControlInput \in \AdmissibleControlSet} \left[ \DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) + \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \ControlInput + \ClfClassKFunction(\LyapunovFunction(\MechanicalPlantState)) \right] \le 0 \quad \forall \MechanicalPlantState \in \LyapunovAnalysisDomain \setminus \{\ZeroMatrix\} \]</span> where <span class="math inline">\(\ClfClassKFunction\)</span> is an extended class <span class="math inline">\(\ClassKFunctionSet\)</span> function (a strictly increasing function with <span class="math inline">\(\ClfClassKFunction(0)=0\)</span>). For ML practitioners, <span class="math inline">\(\ClfClassKFunction(\LyapunovFunction(\MechanicalPlantState))\)</span> acts as a state-dependent convergence rate floor: the larger the current error <span class="math inline">\(\LyapunovFunction(\MechanicalPlantState)\)</span>, the steeper the required rate of descent. Geometrically, the CLF inequality defines a closed affine half-space, whose intersection with the admissible controls is <span class="math inline">\(\ClfDescentControlSet(\MechanicalPlantState) = \{ \ControlInput \in \AdmissibleControlSet \mid \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \ControlInput \le -\DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) - \ClfClassKFunction(\LyapunovFunction(\MechanicalPlantState)) \}\)</span>; any control input chosen inside this half-space guarantees monotonic descent of the continuous state-space loss.</p>
 <div class="no-row-height column-margin column-container"><div id="ref-ames2014control" class="csl-entry" role="listitem">
 Ames, Aaron D, Jessy W Grizzle, and Paulo Tabuada. 2014. <span>“Control Barrier Function Based Quadratic Programs with Application to Adaptive Cruise Control.”</span> <em>53rd IEEE Conference on Decision and Control</em>, 6271–78.
 </div></div><section id="sontags-universal-stabilizing-formula" class="level4 page-columns page-full">
 <h4 class="anchored" data-anchor-id="sontags-universal-stabilizing-formula">Sontag’s universal stabilizing formula</h4>
-<p>For an unconstrained control-affine system, a smooth CLF admits the following stabilizing feedback construction <span class="citation" data-cites="slotine1991applied">(<a href="#ref-slotine1991applied" role="doc-biblioref">Slotine and Li 1991</a>)</span>: <span class="math display">\[
+<p>For an unconstrained control-affine system, a smooth CLF admits the following stabilizing feedback construction <span class="citation" data-cites="sontag1989universal">(<a href="#ref-sontag1989universal" role="doc-biblioref">Sontag 1989</a>)</span>: <span class="math display">\[
 \SontagStabilizingControl(\MechanicalPlantState) = \begin{cases}
 -\left( \frac{\DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) + \sqrt{(\DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState))^2 + \|\InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState)\|^4}}{\|\InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState)\|^2} \right) \left( \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \right)^\top &amp; \text{if } \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \neq \ZeroMatrix \\[8pt]
 \ZeroMatrix &amp; \text{if } \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) = \ZeroMatrix
 \end{cases}
 \]</span> The formula makes <span class="math inline">\(\LyapunovFunctionDerivative&lt;0\)</span> away from the origin when the CLF condition holds. Continuity at the origin additionally requires the <em>small control property</em>: arbitrarily small states can be stabilized with arbitrarily small inputs. The condition <span class="math inline">\(\DriftLieDerivativeOperator \LyapunovFunction&lt;0\)</span> wherever <span class="math inline">\(\InputLieDerivativeOperator \LyapunovFunction=0\)</span> is the CLF’s uncontrollable-direction condition, not the small control property itself. The formula does not impose actuator limits; clipping its output can destroy the decrease condition.</p>
-<div class="no-row-height column-margin column-container"></div></section>
+<div class="no-row-height column-margin column-container"><div id="ref-sontag1989universal" class="csl-entry" role="listitem">
+Sontag, Eduardo D. 1989. <span>“A <span>‘Universal’</span> Construction of <span>Artstein</span>’s Theorem on Nonlinear Stabilization.”</span> <em>Systems &amp; Control Letters</em> 13 (2): 117–23. https://doi.org/10.1016/0167-6911(89)90028-5.
+</div></div></section>
 <section id="the-duality-between-clfs-and-cbfs" class="level4">
 <h4 class="anchored" data-anchor-id="the-duality-between-clfs-and-cbfs">The duality between CLFs and CBFs</h4>
 <p>Control Lyapunov functions and control barrier functions (<a href="#sec-appendix-control-cbf" class="quarto-xref">section&nbsp;1.4</a>) form the central duality of modern safety-critical control:</p>
@@ -7976,11 +7976,11 @@ Ames, Aaron D, Jessy W Grizzle, and Paulo Tabuada. 2014. <span>“Control Barrie
 </table>
 <p>When combining performance tracking (such as following an uncertified trajectory proposed by a vision-language-action policy) with guaranteed collision avoidance, the enforcer solves a unified <strong>CLF-CBF quadratic program (CLF-CBF-QP)</strong>: <span class="math display">\[
 \begin{align*}
-\min_{\ControlInput \in \ControlInputSet, \TrackingRelaxationSlack \ge 0} \quad &amp; \frac{1}{2} \|\ControlInput - \NominalControlCommand\|^2 + \TrackingSlackPenaltyWeight \TrackingRelaxationSlack^2 \\
+\min_{\ControlInput \in \AdmissibleControlSet, \TrackingRelaxationSlack \ge 0} \quad &amp; \frac{1}{2} \|\ControlInput - \NominalControlCommand\|^2 + \TrackingSlackPenaltyWeight \TrackingRelaxationSlack^2 \\
 \text{subject to:} \quad &amp; \LieDerivativeAlongDrift(\MechanicalPlantState) + \LieDerivativeAlongControl(\MechanicalPlantState) \ControlInput \ge -\ClassKFunction(\BarrierFunction(\MechanicalPlantState)) \quad \text{(hard safety constraint)} \\
 &amp; \DriftLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) + \InputLieDerivativeOperator \LyapunovFunction(\MechanicalPlantState) \ControlInput \le -\ClfClassKFunction(\LyapunovFunction(\MechanicalPlantState)) + \TrackingRelaxationSlack \quad \text{(soft tracking constraint)}
 \end{align*}
-\]</span> where <span class="math inline">\(\NominalControlCommand\)</span> is the nominal proposed control command, <span class="math inline">\(\ControlInputSet\)</span> is the admissible control set, <span class="math inline">\(\ClassKFunction(\cdot)\)</span> is the barrier decay function developed in <a href="#sec-appendix-control-cbf" class="quarto-xref">section&nbsp;1.4</a>, and <span class="math inline">\(\TrackingSlackPenaltyWeight \gg 1\)</span> heavily penalizes the tracking relaxation slack <span class="math inline">\(\TrackingRelaxationSlack \ge 0\)</span>. The slack can relax tracking while leaving the modeled barrier condition hard. This only helps when at least one admissible input satisfies the barrier; tracking relaxation cannot repair an infeasible safety constraint.</p>
+\]</span> where <span class="math inline">\(\NominalControlCommand\)</span> is the nominal proposed control command, <span class="math inline">\(\AdmissibleControlSet\)</span> is the admissible control set, <span class="math inline">\(\ClassKFunction(\cdot)\)</span> is the barrier decay function developed in <a href="#sec-appendix-control-cbf" class="quarto-xref">section&nbsp;1.4</a>, and <span class="math inline">\(\TrackingSlackPenaltyWeight \gg 1\)</span> heavily penalizes the tracking relaxation slack <span class="math inline">\(\TrackingRelaxationSlack \ge 0\)</span>. The slack can relax tracking while leaving the modeled barrier condition hard. This only helps when at least one admissible input satisfies the barrier; tracking relaxation cannot repair an infeasible safety constraint.</p>
 </section>
 </section>
 <section id="sec-appendix-control-mpc" class="level3 page-columns page-full">
@@ -8080,7 +8080,7 @@ Mayne, David Q., James B. Rawlings, Christopher V. Rao, and Pierre O. M. Scokaer
 <section id="sec-appendix-control-cbf" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="sec-appendix-control-cbf">Safety and Control Barrier Functions</h2>
 <p>When a learned policy proposes moving an arm toward a rack post at <span class="math inline">\(1.0\text{ m/s}\)</span>, a position check that triggers only at contact is too late because inertia carries the link into the post. An independent enforcer can instead check a control barrier constraint before actuation. In reliable software systems, safety properties are proven using inductive loop invariants: if an invariant holds initially and is preserved across every state transition, it holds for all executions. A control barrier function (CBF) lifts this principle to continuous physical systems, framing safety as an inductive loop invariant over continuous state trajectories.</p>
-<p>Let the system state be <span class="math inline">\(\MechanicalPlantState \in \PlantStateSpace \subset \mathbb{R}^{\PlantStateDimension}\)</span> and the control input be <span class="math inline">\(\ControlInput \in \ControlInputSet \subset \mathbb{R}^{\ControlInputDimension}\)</span>. Suppose we define a safe operating set <span class="math inline">\(\ForwardInvariantSafeSet\)</span> as the superlevel set of a continuously differentiable scalar certificate function <span class="math inline">\(\BarrierFunction(\MechanicalPlantState)\)</span>, with a nonzero gradient on its zero-level boundary: <span class="math display">\[ \ForwardInvariantSafeSet = \{ \MechanicalPlantState \in \PlantStateSpace \mid \BarrierFunction(\MechanicalPlantState) \ge 0 \}, \quad \partial \ForwardInvariantSafeSet = \{ \MechanicalPlantState \in \PlantStateSpace \mid \BarrierFunction(\MechanicalPlantState) = 0 \} \]</span></p>
+<p>Let the system state be <span class="math inline">\(\MechanicalPlantState \in \PlantStateSpace \subset \mathbb{R}^{\PlantStateDimension}\)</span> and the control input be <span class="math inline">\(\ControlInput \in \AdmissibleControlSet \subset \mathbb{R}^{\ControlInputDimension}\)</span>. Suppose we define a safe operating set <span class="math inline">\(\ForwardInvariantSafeSet\)</span> as the superlevel set of a continuously differentiable scalar certificate function <span class="math inline">\(\BarrierFunction(\MechanicalPlantState)\)</span>, with a nonzero gradient on its zero-level boundary: <span class="math display">\[ \ForwardInvariantSafeSet = \{ \MechanicalPlantState \in \PlantStateSpace \mid \BarrierFunction(\MechanicalPlantState) \ge 0 \}, \quad \partial \ForwardInvariantSafeSet = \{ \MechanicalPlantState \in \PlantStateSpace \mid \BarrierFunction(\MechanicalPlantState) = 0 \} \]</span></p>
 <ul>
 <li><span class="math inline">\(\BarrierFunction(\MechanicalPlantState) &gt; 0\)</span> when the system is strictly inside the safe interior.</li>
 <li><span class="math inline">\(\BarrierFunction(\MechanicalPlantState) = 0\)</span> on the boundary of the safe set.</li>
@@ -8136,7 +8136,7 @@ Mayne, David Q., James B. Rawlings, Christopher V. Rao, and Pierre O. M. Scokaer
 <p>The CBF safety proof follows the same induction in four steps, with the Grönwall-Bellman comparison lemma carrying the inductive step into continuous time:</p>
 <ol type="1">
 <li><strong>Base case:</strong> The system initializes within the safe set: <span class="math inline">\(\BarrierFunction(\MechanicalPlantState_0) \ge 0\)</span>.</li>
-<li><strong>Inductive step:</strong> Along all continuous transitions governed by plant dynamics and control inputs <span class="math inline">\(\ControlInput_t \in \ControlInputSet\)</span>, the instantaneous rate of change satisfies: <span class="math display">\[ \BarrierFunctionRate(\MechanicalPlantState_t, \ControlInput_t) \ge -\ClassKFunction(\BarrierFunction(\MechanicalPlantState_t)) \]</span> where <span class="math inline">\(\ClassKFunction(\cdot)\)</span> is an extended class <span class="math inline">\(\ExtendedClassKInfinityFamily\)</span> function (or linear decay <span class="math inline">\(\ClassKFunction(\BarrierFunction) = \LinearBarrierDecayRate \BarrierFunction\)</span> with design bandwidth <span class="math inline">\(\LinearBarrierDecayRate &gt; 0\)</span>).</li>
+<li><strong>Inductive step:</strong> Along all continuous transitions governed by plant dynamics and control inputs <span class="math inline">\(\ControlInput_t \in \AdmissibleControlSet\)</span>, the instantaneous rate of change satisfies: <span class="math display">\[ \BarrierFunctionRate(\MechanicalPlantState_t, \ControlInput_t) \ge -\ClassKFunction(\BarrierFunction(\MechanicalPlantState_t)) \]</span> where <span class="math inline">\(\ClassKFunction(\cdot)\)</span> is an extended class <span class="math inline">\(\ExtendedClassKInfinityFamily\)</span> function (or linear decay <span class="math inline">\(\ClassKFunction(\BarrierFunction) = \LinearBarrierDecayRate \BarrierFunction\)</span> with design bandwidth <span class="math inline">\(\LinearBarrierDecayRate &gt; 0\)</span>).</li>
 <li><strong>Continuous induction via comparison lemma:</strong> For the linear choice <span class="math inline">\(\ClassKFunction(\BarrierFunction)=\LinearBarrierDecayRate \BarrierFunction\)</span>, consider the scalar comparison differential equation: <span class="math display">\[ \ComparisonTrajectoryDerivative(\TimeInstant) = -\LinearBarrierDecayRate \ComparisonTrajectory(\TimeInstant), \quad \ComparisonTrajectory(0) = \BarrierFunction(\MechanicalPlantState_0) \ge 0 \]</span> whose exact analytical solution is <span class="math inline">\(\ComparisonTrajectory(\TimeInstant) = \BarrierFunction(\MechanicalPlantState_0) e^{-\LinearBarrierDecayRate \TimeInstant}\)</span>. Because <span class="math inline">\(\BarrierFunction(\MechanicalPlantState_0) \ge 0\)</span> and <span class="math inline">\(e^{-\LinearBarrierDecayRate \TimeInstant} &gt; 0\)</span> for all finite <span class="math inline">\(\TimeInstant \ge 0\)</span>, the comparison trajectory remains non-negative: <span class="math inline">\(\ComparisonTrajectory(\TimeInstant) \ge 0\)</span>. By the Grönwall-Bellman comparison lemma <span class="citation" data-cites="slotine1991applied">(<a href="#ref-slotine1991applied" role="doc-biblioref">Slotine and Li 1991</a>)</span>, the condition <span class="math inline">\(\BarrierFunctionRate(\MechanicalPlantState_t, \ControlInput_t) \ge -\LinearBarrierDecayRate \BarrierFunction(\MechanicalPlantState_t)\)</span> guarantees: <span class="math display">\[ \BarrierFunction(\MechanicalPlantState_t) \ge \ComparisonTrajectory(\TimeInstant) = \BarrierFunction(\MechanicalPlantState_0) e^{-\LinearBarrierDecayRate \TimeInstant} \ge 0 \quad \forall \TimeInstant \ge 0 \]</span></li>
 <li><strong>Conclusion:</strong> By induction over continuous time, <span class="math inline">\(\BarrierFunction(\MechanicalPlantState_t) \ge 0\)</span> for all <span class="math inline">\(\TimeInstant \ge 0\)</span>, guaranteeing forward invariance of the safe set <span class="math inline">\(\ForwardInvariantSafeSet\)</span>. As the state approaches the boundary (<span class="math inline">\(\BarrierFunction(\MechanicalPlantState_t) \to 0^+\)</span>), the permissible rate of decrease <span class="math inline">\(-\ClassKFunction(\BarrierFunction)\)</span> contracts to zero, enforcing <span class="math inline">\(\BarrierFunctionRate(\MechanicalPlantState_t, \ControlInput_t) \ge 0\)</span>. The barrier value <span class="math inline">\(\BarrierFunction(\MechanicalPlantState_t)\)</span> can therefore never cross zero with a negative slope.</li>
 </ol>
@@ -8152,7 +8152,7 @@ Mayne, David Q., James B. Rawlings, Christopher V. Rao, and Pierre O. M. Scokaer
 \ControlAffineDriftField(\MechanicalPlantState) \in \BouligandContingentCone(\MechanicalPlantState) \quad \forall \MechanicalPlantState \in \ForwardInvariantSafeSet
 \]</span> In the interior <span class="math inline">\(\operatorname{int}(\ForwardInvariantSafeSet)\)</span>, <span class="math inline">\(\BouligandContingentCone(\MechanicalPlantState) = \mathbb{R}^{\PlantStateDimension}\)</span>, so the condition is trivially satisfied. On the boundary <span class="math inline">\(\partial \ForwardInvariantSafeSet\)</span> of a smooth set defined by the zero-superlevel set of <span class="math inline">\(\BarrierFunction(\MechanicalPlantState)\)</span> (<span class="math inline">\(\ForwardInvariantSafeSet = \{\MechanicalPlantState \mid \BarrierFunction(\MechanicalPlantState) \ge 0\}\)</span> with <span class="math inline">\(\nabla \BarrierFunction(\MechanicalPlantState) \neq \ZeroMatrix\)</span>), the inward normal is <span class="math inline">\(\nabla \BarrierFunction(\MechanicalPlantState)\)</span>. The contingent cone becomes the closed half-space of inward or tangent velocities: <span class="math display">\[
 \BouligandContingentCone(\MechanicalPlantState) = \left\{ \TangentDirection \in \mathbb{R}^{\PlantStateDimension} \;\middle|\; \nabla \BarrierFunction(\MechanicalPlantState)^\top \TangentDirection \ge 0 \right\} \quad \forall \MechanicalPlantState \in \partial \ForwardInvariantSafeSet
-\]</span> The system therefore cannot exit the set if and only if the directional derivative satisfies <span class="math inline">\(\BarrierFunctionRate(\MechanicalPlantState) = \nabla \BarrierFunction(\MechanicalPlantState)^\top \ControlAffineDriftField(\MechanicalPlantState) \ge 0\)</span> whenever <span class="math inline">\(\BarrierFunction(\MechanicalPlantState) = 0\)</span>. Control barrier functions <span class="citation" data-cites="ames2019control">(<a href="#ref-ames2019control" role="doc-biblioref">Ames et al. 2019</a>)</span> extend Nagumo’s subtangentiality to controlled affine systems <span class="math inline">\(\PlantStateRate = \ControlAffineDriftField(\MechanicalPlantState) + \ControlAffineInputField(\MechanicalPlantState)\ControlInput\)</span>. For safety, there must exist an admissible control <span class="math inline">\(\ControlInput \in \ControlInputSet\)</span> such that <span class="math inline">\(\ControlAffineDriftField(\MechanicalPlantState) + \ControlAffineInputField(\MechanicalPlantState)\ControlInput \in \BouligandContingentCone(\MechanicalPlantState)\)</span>. Introducing an extended class <span class="math inline">\(\ExtendedClassKInfinityFamily\)</span> decay rate <span class="math inline">\(\ClassKFunction(\BarrierFunction(\MechanicalPlantState))\)</span> with <span class="math inline">\(\ClassKFunction(0) = 0\)</span> yields the CBF inequality: <span class="math display">\[
+\]</span> The system therefore cannot exit the set if and only if the directional derivative satisfies <span class="math inline">\(\BarrierFunctionRate(\MechanicalPlantState) = \nabla \BarrierFunction(\MechanicalPlantState)^\top \ControlAffineDriftField(\MechanicalPlantState) \ge 0\)</span> whenever <span class="math inline">\(\BarrierFunction(\MechanicalPlantState) = 0\)</span>. Control barrier functions <span class="citation" data-cites="ames2019control">(<a href="#ref-ames2019control" role="doc-biblioref">Ames et al. 2019</a>)</span> extend Nagumo’s subtangentiality to controlled affine systems <span class="math inline">\(\PlantStateRate = \ControlAffineDriftField(\MechanicalPlantState) + \ControlAffineInputField(\MechanicalPlantState)\ControlInput\)</span>. For safety, there must exist an admissible control <span class="math inline">\(\ControlInput \in \AdmissibleControlSet\)</span> such that <span class="math inline">\(\ControlAffineDriftField(\MechanicalPlantState) + \ControlAffineInputField(\MechanicalPlantState)\ControlInput \in \BouligandContingentCone(\MechanicalPlantState)\)</span>. Introducing an extended class <span class="math inline">\(\ExtendedClassKInfinityFamily\)</span> decay rate <span class="math inline">\(\ClassKFunction(\BarrierFunction(\MechanicalPlantState))\)</span> with <span class="math inline">\(\ClassKFunction(0) = 0\)</span> yields the CBF inequality: <span class="math display">\[
 \BarrierFunctionRate(\MechanicalPlantState, \ControlInput) = \LieDerivativeAlongDrift(\MechanicalPlantState) + \LieDerivativeAlongControl(\MechanicalPlantState)\ControlInput \ge -\ClassKFunction(\BarrierFunction(\MechanicalPlantState))
 \]</span> This condition ensures that as the state approaches the boundary (<span class="math inline">\(\BarrierFunction(\MechanicalPlantState) \to 0\)</span>), the admissible decay rate contracts to zero (<span class="math inline">\(-\ClassKFunction(\BarrierFunction(\MechanicalPlantState)) \to 0\)</span>). At the boundary <span class="math inline">\(\BarrierFunction(\MechanicalPlantState) = 0\)</span>, it strictly enforces <span class="math inline">\(\BarrierFunctionRate(\MechanicalPlantState, \ControlInput) \ge 0\)</span>, directly preserving Nagumo’s subtangentiality invariant and preventing trajectory exit into the unsafe set.</p>
 <div class="no-row-height column-margin column-container"><div id="ref-blanchini1999set" class="csl-entry" role="listitem">
@@ -8174,10 +8174,10 @@ Blanchini, Franco. 1999. <span>“Set Invariance in Control.”</span> <em>Autom
 <h3 class="anchored" data-anchor-id="sec-appendix-control-cbf-qp">Minimal-intervention quadratic program</h3>
 <p>The control barrier function quadratic program (CBF-QP) changes a nominal command only as much as needed to satisfy the modeled barrier and actuator constraints. At a fixed state, the barrier condition is affine in the control input, so the filter solves a convex projection problem: <span class="math display">\[
 \begin{align*}
-\ControlInput^* &amp;= \arg\min_{\ControlInput \in \ControlInputSet} \frac{1}{2} \| \ControlInput - \NominalControlCommand \|^2 \\
-&amp;\text{subject to:} \quad \LieDerivativeAlongDrift(\MechanicalPlantState) + \LieDerivativeAlongControl(\MechanicalPlantState) \ControlInput \ge -\ClassKFunction(\BarrierFunction(\MechanicalPlantState)), \quad \ControlInputLowerLimit \le \ControlInput \le \ControlInputUpperLimit
+\ControlInput^* &amp;= \arg\min_{\ControlInput \in \AdmissibleControlSet} \frac{1}{2} \| \ControlInput - \NominalControlCommand \|^2 \\
+&amp;\text{subject to:} \quad \LieDerivativeAlongDrift(\MechanicalPlantState) + \LieDerivativeAlongControl(\MechanicalPlantState) \ControlInput \ge -\ClassKFunction(\BarrierFunction(\MechanicalPlantState))
 \end{align*}
-\]</span> To a machine learning engineer, the CBF-QP is the continuous physical counterpart of <strong>projection operators</strong> used in optimization:</p>
+\]</span> where <span class="math inline">\(\AdmissibleControlSet = \{ \ControlInput \in \mathbb{R}^{\ControlInputDimension} \mid \ControlInputLowerLimit \le \ControlInput \le \ControlInputUpperLimit \}\)</span> is the box of admissible control inputs bounded by actuator limits <span class="math inline">\(\ControlInputLowerLimit\)</span> and <span class="math inline">\(\ControlInputUpperLimit\)</span>. To a machine learning engineer, the CBF-QP is the continuous physical counterpart of <strong>projection operators</strong> used in optimization:</p>
 <ul>
 <li>In deep learning optimization, <strong>projected gradient descent (PGD)</strong> enforces hard weight or adversarial perturbation constraints by projecting updated parameters back onto an <span class="math inline">\(\ProjectionBallRadius\)</span>-ball: <span class="math inline">\(\ConstrainedParameterVector_{k+1} = \operatorname{proj}_{\ProjectionConstraintSet}(\ConstrainedParameterVector_k - \LearningRate \TaskLossGradient)\)</span>. In multi-task gradient learning (such as PCGrad), conflicting task gradients <span class="math inline">\(\TaskLossGradient_i\)</span> are projected onto the normal hyperplane of <span class="math inline">\(\TaskLossGradient_j\)</span> via <span class="math inline">\(\TaskLossGradient_i \leftarrow \TaskLossGradient_i - \frac{\TaskLossGradient_i^\top \TaskLossGradient_j}{\|\TaskLossGradient_j\|^2}\TaskLossGradient_j\)</span> whenever their inner product is negative.</li>
 <li>In physical AI systems, the box-constrained CBF-QP projects uncertified action vectors <span class="math inline">\(\NominalControlCommand \in \mathbb{R}^{\ControlInputDimension}\)</span> onto the convex polyhedron <span class="math inline">\(\BarrierHalfSpaceControlSet(\MechanicalPlantState) \cap \AdmissibleControlSet\)</span>, where <span class="math inline">\(\BarrierHalfSpaceControlSet(\MechanicalPlantState) = \{ \ControlInput \in \mathbb{R}^{\ControlInputDimension} \mid \LieDerivativeAlongDrift(\MechanicalPlantState) + \LieDerivativeAlongControl(\MechanicalPlantState)\ControlInput \ge -\ClassKFunction(\BarrierFunction(\MechanicalPlantState)) \}\)</span> is the unconstrained barrier half-space.</li>
@@ -8535,9 +8535,9 @@ Ferrari, Carlo, and John Canny. 1992. <span>“Planning Optimal Grasps.”</span
 <section id="continuous-lyapunov-and-riccati-covariance-dynamics" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="continuous-lyapunov-and-riccati-covariance-dynamics">Continuous Lyapunov and Riccati covariance dynamics</h3>
 <p>To track how state-estimation uncertainty grows from process noise and contracts under sensor updates, consider a continuous-time linear dynamic system governed by: <span class="math display">\[ \PlantStateRate(\TimeInstant) = \StateSpaceSystemMatrix \MechanicalPlantState(\TimeInstant) + \StateSpaceInputMatrix \ControlInput(\TimeInstant) + \ProcessNoiseVector(\TimeInstant) \]</span> <span class="math display">\[ \MeasurementVector(\TimeInstant) = \MeasurementMatrix \MechanicalPlantState(\TimeInstant) + \MeasurementNoiseVector(\TimeInstant) \]</span> For the continuous white-noise model, <span class="math inline">\(\ProcessNoiseIntensity\)</span> and <span class="math inline">\(\ContinuousMeasurementNoiseIntensity\)</span> are process and measurement noise <em>intensities</em>, with covariance kernels <span class="math inline">\(\mathbb{E}[\ProcessNoiseVector(\TimeInstant)\ProcessNoiseVector(\PairedTimeInstant)^\top]=\ProcessNoiseIntensity\UnitImpulseFunction(\TimeInstant-\PairedTimeInstant)\)</span> and <span class="math inline">\(\mathbb{E}[\MeasurementNoiseVector(\TimeInstant)\MeasurementNoiseVector(\PairedTimeInstant)^\top]=\ContinuousMeasurementNoiseIntensity\UnitImpulseFunction(\TimeInstant-\PairedTimeInstant)\)</span>. The model assumes suitable independence and <span class="math inline">\(\ContinuousMeasurementNoiseIntensity\succ0\)</span>. Measurement-noise intensity carries products of measurement-component units times seconds; per-sample measurement covariance carries products of measurement-component units.</p>
-<p>Under an optimal continuous-time estimator (the Kalman-Bucy filter <span class="citation" data-cites="kalman1960new">(<a href="#ref-kalman1960new" role="doc-biblioref">Kalman 1960</a>)</span>), the error covariance matrix <span class="math inline">\(\EstimationErrorCovariance(\TimeInstant) = \mathbb{E}[(\MechanicalPlantState - \EstimatedPlantState)(\MechanicalPlantState - \EstimatedPlantState)^\top]\)</span> evolves according to the continuous matrix differential Riccati equation:<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> <span class="math display">\[ \ErrorCovarianceDerivative(\TimeInstant) = \StateSpaceSystemMatrix \EstimationErrorCovariance(\TimeInstant) + \EstimationErrorCovariance(\TimeInstant) \StateSpaceSystemMatrix^\top + \ProcessNoiseIntensity - \EstimationErrorCovariance(\TimeInstant) \MeasurementMatrix^\top \ContinuousMeasurementNoiseIntensity^{-1} \MeasurementMatrix \EstimationErrorCovariance(\TimeInstant) \]</span></p>
-<div class="no-row-height column-margin column-container"><div id="ref-kalman1960new" class="csl-entry" role="listitem">
-Kalman, Rudolph Emil. 1960. <span>“A New Approach to Linear Filtering and Prediction Problems.”</span> <em>Journal of Basic Engineering</em> 82 (1): 35–45. https://doi.org/10.1115/1.3662552.
+<p>Under an optimal continuous-time estimator (the Kalman-Bucy filter <span class="citation" data-cites="kalman1961new">(<a href="#ref-kalman1961new" role="doc-biblioref">Kalman and Bucy 1961</a>)</span>), the error covariance matrix <span class="math inline">\(\EstimationErrorCovariance(\TimeInstant) = \mathbb{E}[(\MechanicalPlantState - \EstimatedPlantState)(\MechanicalPlantState - \EstimatedPlantState)^\top]\)</span> evolves according to the continuous matrix differential Riccati equation:<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> <span class="math display">\[ \ErrorCovarianceDerivative(\TimeInstant) = \StateSpaceSystemMatrix \EstimationErrorCovariance(\TimeInstant) + \EstimationErrorCovariance(\TimeInstant) \StateSpaceSystemMatrix^\top + \ProcessNoiseIntensity - \EstimationErrorCovariance(\TimeInstant) \MeasurementMatrix^\top \ContinuousMeasurementNoiseIntensity^{-1} \MeasurementMatrix \EstimationErrorCovariance(\TimeInstant) \]</span></p>
+<div class="no-row-height column-margin column-container"><div id="ref-kalman1961new" class="csl-entry" role="listitem">
+Kalman, Rudolph Emil, and Richard Snowden Bucy. 1961. <span>“New Results in Linear Filtering and Prediction Theory.”</span> <em>Journal of Basic Engineering</em> 83 (1): 95–108. https://doi.org/10.1115/1.3658902.
 </div><div id="fn6"><p><sup>6</sup>&nbsp;<strong>Continuous matrix Riccati equation</strong>: The measurement term reduces modeled covariance when valid measurements arrive. During occlusion, propagation follows the plant and process-noise model. Its growth may be bounded, linear, polynomial, or exponential depending on the dynamics and noise; the estimator must compare the resulting bound with the task tolerance.</p></div></div><p>When direct sensing is occluded or dropped (<span class="math inline">\(\MeasurementMatrix = \ZeroMatrix\)</span>), the measurement correction term vanishes. The covariance growth collapses to the open-loop <strong>continuous Lyapunov differential equation</strong>: <span class="math display">\[ \ErrorCovarianceDerivative(\TimeInstant) = \StateSpaceSystemMatrix \EstimationErrorCovariance(\TimeInstant) + \EstimationErrorCovariance(\TimeInstant) \StateSpaceSystemMatrix^\top + \ProcessNoiseIntensity \]</span> The solution propagates initial uncertainty and accumulated <span class="math inline">\(\ProcessNoiseIntensity\)</span> through <span class="math inline">\(e^{\StateSpaceSystemMatrix{}\TimeInstant}\)</span>. Unstable modes can grow exponentially; a random walk with <span class="math inline">\(\StateSpaceSystemMatrix=0\)</span> grows linearly in covariance. A belief record should carry the calibrated growth model and expire tracking permission before its declared error bound crosses the physical tolerance. Covariance alone is not a hard error envelope unless its tail and model assumptions are justified.</p>
 </section>
 <section id="closed-form-double-integrator-covariance-expansion" class="level3">
@@ -8597,8 +8597,10 @@ Hermann, Robert, and Arthur J. Krener. 1977. <span>“Nonlinear Controllability 
 </section>
 <section id="centroidal-momentum-dynamics" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="centroidal-momentum-dynamics">Centroidal momentum dynamics</h3>
-<p>Projecting the multi-body floating-base dynamics onto the robot’s center of mass <span class="math inline">\(\MassCenterPosition \in \mathbb{R}^3\)</span> yields the Newton-Euler <strong>centroidal momentum equations</strong> <span class="citation" data-cites="lynch2017modern">(<a href="#ref-lynch2017modern" role="doc-biblioref">Lynch and Park 2017</a>)</span>: <span class="math display">\[ \CentroidalLinearMomentumDerivative = \Mass \MassCenterAcceleration = \sum_{k=1}^{\ContactCount} \ContactPointForce_{k} + \Mass \GravityVector \]</span> <span class="math display">\[ \CentroidalAngularMomentumDerivative = \sum_{k=1}^{\ContactCount}\left[(\CartesianPosition_k - \MassCenterPosition) \times \ContactPointForce_{k} + {\ContactPointTorque}_k\right] \]</span> where <span class="math inline">\(\CentroidalLinearMomentum\)</span> is linear momentum, <span class="math inline">\(\CentroidalAngularMomentum\)</span> is angular momentum about the CoM, <span class="math inline">\(\Mass\)</span> is the total robot mass, <span class="math inline">\(\GravityVector\)</span> is the gravitational acceleration vector, and <span class="math inline">\((\CartesianPosition_k, \ContactPointForce_{k}, {\ContactPointTorque}_k)\)</span> are the position, force, and moment at each active contact patch.<a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a></p>
-<div class="no-row-height column-margin column-container"><div id="fn8"><p><sup>8</sup>&nbsp;<strong>Centroidal momentum matrix</strong>: Centroidal dynamics summarize the external wrench needed for a proposed CoM and angular-momentum change. A controller still needs feasible contacts and actuator torque; omitting angular momentum can mispredict the required contact moments.</p></div></div><p>The total centroidal momentum <span class="math inline">\(\CentroidalMomentum = [\CentroidalLinearMomentum^\top, \CentroidalAngularMomentum^\top]^\top \in \mathbb{R}^6\)</span> linearly maps from generalized velocities through the <strong>centroidal momentum matrix (CMM)</strong> <span class="math inline">\(\CentroidalMomentumMatrix(\GeneralizedCoordinates) \in \mathbb{R}^{6 \times (\JointCount+6)}\)</span> <span class="citation" data-cites="lynch2017modern">(<a href="#ref-lynch2017modern" role="doc-biblioref">Lynch and Park 2017</a>)</span>: <span class="math display">\[ \CentroidalMomentum = \CentroidalMomentumMatrix(\GeneralizedCoordinates) \GeneralizedVelocities \]</span> Differentiating with respect to time relates generalized accelerations to external contact wrenches: <span class="math display">\[ \CentroidalMomentumRate = \CentroidalMomentumMatrix(\GeneralizedCoordinates) \GeneralizedAccelerations + \CentroidalMomentumMatrixDerivative(\GeneralizedCoordinates, \GeneralizedVelocities) \GeneralizedVelocities = \sum_{k=1}^{\ContactCount} \ContactWrenchTransform \ContactWrench_k + \begin{bmatrix} \Mass \GravityVector \\ \ZeroMatrix \end{bmatrix} \]</span> where <span class="math inline">\(\ContactWrenchTransform\)</span> transforms contact wrench <span class="math inline">\(\ContactWrench_k = [\ContactPointForce_{k}^\top, {\ContactPointTorque}_k^\top]^\top\)</span> to the center of mass frame.</p>
+<p>Projecting the multi-body floating-base dynamics onto the robot’s center of mass <span class="math inline">\(\MassCenterPosition \in \mathbb{R}^3\)</span> yields the Newton-Euler <strong>centroidal momentum equations</strong> <span class="citation" data-cites="orin2013centroidal">(<a href="#ref-orin2013centroidal" role="doc-biblioref">Orin et al. 2013</a>)</span>: <span class="math display">\[ \CentroidalLinearMomentumDerivative = \Mass \MassCenterAcceleration = \sum_{k=1}^{\ContactCount} \ContactPointForce_{k} + \Mass \GravityVector \]</span> <span class="math display">\[ \CentroidalAngularMomentumDerivative = \sum_{k=1}^{\ContactCount}\left[(\CartesianPosition_k - \MassCenterPosition) \times \ContactPointForce_{k} + {\ContactPointTorque}_k\right] \]</span> where <span class="math inline">\(\CentroidalLinearMomentum\)</span> is linear momentum, <span class="math inline">\(\CentroidalAngularMomentum\)</span> is angular momentum about the CoM, <span class="math inline">\(\Mass\)</span> is the total robot mass, <span class="math inline">\(\GravityVector\)</span> is the gravitational acceleration vector, and <span class="math inline">\((\CartesianPosition_k, \ContactPointForce_{k}, {\ContactPointTorque}_k)\)</span> are the position, force, and moment at each active contact patch.<a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="ref-orin2013centroidal" class="csl-entry" role="listitem">
+Orin, David E., Ambarish Goswami, and Sung-Hee Lee. 2013. <span>“Centroidal Dynamics of a Humanoid Robot.”</span> <em>Autonomous Robots</em> 35 (2-3): 161–76. https://doi.org/10.1007/s10514-013-9341-4.
+</div><div id="fn8"><p><sup>8</sup>&nbsp;<strong>Centroidal momentum matrix</strong>: Centroidal dynamics summarize the external wrench needed for a proposed CoM and angular-momentum change. A controller still needs feasible contacts and actuator torque; omitting angular momentum can mispredict the required contact moments.</p></div></div><p>The total centroidal momentum <span class="math inline">\(\CentroidalMomentum = [\CentroidalLinearMomentum^\top, \CentroidalAngularMomentum^\top]^\top \in \mathbb{R}^6\)</span> linearly maps from generalized velocities through the <strong>centroidal momentum matrix (CMM)</strong> <span class="math inline">\(\CentroidalMomentumMatrix(\GeneralizedCoordinates) \in \mathbb{R}^{6 \times (\JointCount+6)}\)</span> <span class="citation" data-cites="orin2013centroidal">(<a href="#ref-orin2013centroidal" role="doc-biblioref">Orin et al. 2013</a>)</span>: <span class="math display">\[ \CentroidalMomentum = \CentroidalMomentumMatrix(\GeneralizedCoordinates) \GeneralizedVelocities \]</span> Differentiating with respect to time relates generalized accelerations to external contact wrenches: <span class="math display">\[ \CentroidalMomentumRate = \CentroidalMomentumMatrix(\GeneralizedCoordinates) \GeneralizedAccelerations + \CentroidalMomentumMatrixDerivative(\GeneralizedCoordinates, \GeneralizedVelocities) \GeneralizedVelocities = \sum_{k=1}^{\ContactCount} \ContactWrenchTransform \ContactWrench_k + \begin{bmatrix} \Mass \GravityVector \\ \ZeroMatrix \end{bmatrix} \]</span> where <span class="math inline">\(\ContactWrenchTransform\)</span> transforms contact wrench <span class="math inline">\(\ContactWrench_k = [\ContactPointForce_{k}^\top, {\ContactPointTorque}_k^\top]^\top\)</span> to the center of mass frame.</p>
 </section>
 <section id="physical-contact-feasibility-constraints" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="physical-contact-feasibility-constraints">Physical contact feasibility constraints</h3>
@@ -8609,7 +8611,7 @@ Hermann, Robert, and Arthur J. Krener. 1977. <span>“Nonlinear Controllability 
 <li><strong>Support condition for coplanar contacts:</strong> Under flat-ground assumptions, the zero moment point (ZMP) should remain inside the support polygon, by a margin chosen for the case:<a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a> <span class="math display">\[ \ZeroMomentPoint\in\SupportPolygon,\qquad \SupportPolygon=\operatorname{Conv}\!\left(\bigcup_k\ContactPatchRegion_k\right), \]</span> where <span class="math inline">\(\ContactPatchRegion_k\)</span> is each active contact patch projected onto that plane.</li>
 </ol>
 <div class="no-row-height column-margin column-container"><div id="fn9"><p><sup>9</sup>&nbsp;<strong>Zero moment point (ZMP)</strong>: The ZMP is the point on the support plane about which the net ground reaction has no horizontal (tipping) moment. It is useful for a specified coplanar support model. Edge contact, friction loss, and multi-height supports require more general wrench feasibility checks; crossing a modeled polygon edge does not by itself predict a particular fall.</p></div></div></section>
-<section id="sec-appendix-control-wbc" class="level3">
+<section id="sec-appendix-control-wbc" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="sec-appendix-control-wbc">Hierarchical whole-body control quadratic program</h3>
 <p>In floating-base humanoid and legged systems, high-level policies (such as learned vision-language-action models or action chunking policies) propose desired kinematic behaviors: end-effector manipulation paths, torso orientation, gaze directions, or swing-foot trajectories. However, because the 6-DoF floating base is unactuated, these kinematic proposals cannot be executed directly by joint motors. The <strong>hierarchical whole-body control (WBC) quadratic program</strong> acts as a real-time multi-task constrained optimization projection layer. It projects competing operational-space task accelerations <span class="math inline">\(\DesiredTaskSpaceAcceleration_i\)</span> through a prioritized optimization hierarchy while strictly enforcing rigid-body Newton-Euler dynamics, friction cones, and actuator limits. In optimization and machine learning terms, whole-body control solves the physical counterpart of multi-task learning with conflicting gradients:</p>
 <table class="caption-top table">
@@ -8634,7 +8636,7 @@ Hermann, Robert, and Arthur J. Krener. 1977. <span>“Nonlinear Controllability 
 <tr class="even">
 <td style="text-align: left;"><strong>Shared resource</strong></td>
 <td style="text-align: left;">Parameter weight vector <span class="math inline">\(\ModelParameters \in \mathbb{R}^{\Parameters}\)</span></td>
-<td style="text-align: left;">Generalized joint accelerations <span class="math inline">\(\GeneralizedAccelerations \in \mathbb{R}^{\JointCount+6}\)</span> and torques <span class="math inline">\(\JointTorque\)</span></td>
+<td style="text-align: left;">Generalized accelerations <span class="math inline">\(\GeneralizedAccelerations \in \mathbb{R}^{\JointCount+6}\)</span> and joint torques <span class="math inline">\(\JointTorque\)</span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Task conflict</strong></td>
@@ -8658,11 +8660,11 @@ Hermann, Robert, and Arthur J. Krener. 1977. <span>“Nonlinear Controllability 
 </tr>
 </tbody>
 </table>
-<section id="operational-space-tasks-and-analytical-null-space-projection" class="level4">
+<section id="operational-space-tasks-and-analytical-null-space-projection" class="level4 page-columns page-full">
 <h4 class="anchored" data-anchor-id="operational-space-tasks-and-analytical-null-space-projection">Operational-space tasks and analytical null-space projection</h4>
 <p>Let task <span class="math inline">\(\ControlTaskIndex\)</span> be defined by a kinematics mapping <span class="math inline">\(\TaskSpaceCoordinates_i = \TaskKinematicMap_i(\GeneralizedCoordinates) \in \mathbb{R}^{{\TaskSpaceDimension}_i}\)</span> (e.g., end-effector Cartesian pose, center of mass position, or torso orientation). Differentiating twice yields the task acceleration: <span class="math display">\[ \TaskSpaceAcceleration_i = \TaskJacobian_i(\GeneralizedCoordinates) \GeneralizedAccelerations + \TaskJacobianDerivative_i(\GeneralizedCoordinates, \GeneralizedVelocities) \GeneralizedVelocities \]</span> A tracking controller generates desired task acceleration via proportional-derivative feedback: <span class="math display">\[ \DesiredTaskSpaceAcceleration_i = \TaskSpaceReferenceAcceleration_i + \TaskProportionalGain (\TaskSpaceReference_i - \TaskSpaceCoordinates_i) + \TaskDerivativeGain (\TaskSpaceReferenceVelocity_i - \TaskSpaceVelocity_i) \]</span> In complex humanoids, multiple tasks compete for limited degrees of freedom. Consider two prioritized tasks: Task 1 (highest priority, e.g., CoM balance and stance-foot ground contact) and Task 2 (secondary priority, e.g., end-effector trajectory tracking).</p>
-<p>To ensure Task 2 never compromises Task 1, analytical whole-body control projects Task 2 into the <strong>kinematic null space</strong> of Task 1. The unconstrained acceleration for Task 1 is: <span class="math display">\[ \GeneralizedAccelerations_1^* = \TaskJacobianPseudoinverse_1 \left( \DesiredTaskSpaceAcceleration_1 - \TaskJacobianDerivative_1 \GeneralizedVelocities \right) \]</span> Assuming <span class="math inline">\(\TaskJacobian_1\)</span> has full row rank, <span class="math inline">\(\TaskJacobianPseudoinverse_1 = \TaskJacobian_1^\top (\TaskJacobian_1 \TaskJacobian_1^\top)^{-1}\)</span> is the Moore-Penrose pseudo-inverse. The null-space projection matrix of Task 1 is: <span class="math display">\[ \NullSpaceProjector_1 = \IdentityMatrix - \TaskJacobianPseudoinverse_1 \TaskJacobian_1 \]</span> The projector satisfies the algebraic property: <span class="math display">\[ \TaskJacobian_1 \NullSpaceProjector_1 = \TaskJacobian_1 \left( \IdentityMatrix - \TaskJacobianPseudoinverse_1 \TaskJacobian_1 \right) = \TaskJacobian_1 - \TaskJacobian_1 \TaskJacobianPseudoinverse_1 \TaskJacobian_1 = \ZeroMatrix \]</span> Projecting the secondary task command <span class="math inline">\(\GeneralizedAccelerations_2\)</span> through <span class="math inline">\(\NullSpaceProjector_1\)</span>: <span class="math display">\[ \GeneralizedAccelerations^* = \GeneralizedAccelerations_1^* + \NullSpaceProjector_1 \GeneralizedAccelerations_2^* \]</span> guarantees that Task 2 produces strictly zero acceleration in the direction of Task 1: <span class="math display">\[ \TaskJacobian_1 \GeneralizedAccelerations^* = \TaskJacobian_1 \GeneralizedAccelerations_1^* + \TaskJacobian_1 \NullSpaceProjector_1 \GeneralizedAccelerations_2^* = \TaskJacobian_1 \GeneralizedAccelerations_1^* + \ZeroMatrix = \DesiredTaskSpaceAcceleration_1 - \TaskJacobianDerivative_1 \GeneralizedVelocities \]</span> Task 2 operates exclusively within the redundant internal degrees of freedom left unconstrained by Task 1.</p>
-</section>
+<p>To ensure Task 2 never compromises Task 1, analytical whole-body control projects Task 2 into the <strong>kinematic null space</strong> of Task 1. The unconstrained acceleration for Task 1 is: <span class="math display">\[ \GeneralizedAccelerations_1^* = \TaskJacobianPseudoinverse_1 \left( \DesiredTaskSpaceAcceleration_1 - \TaskJacobianDerivative_1 \GeneralizedVelocities \right) \]</span> Assuming <span class="math inline">\(\TaskJacobian_1\)</span> has full row rank, <span class="math inline">\(\TaskJacobianPseudoinverse_1 = \TaskJacobian_1^\top (\TaskJacobian_1 \TaskJacobian_1^\top)^{-1}\)</span> is the Moore-Penrose pseudo-inverse. The null-space projection matrix of Task 1 is: <span class="math display">\[ \NullSpaceProjector_1 = \IdentityMatrix - \TaskJacobianPseudoinverse_1 \TaskJacobian_1 \]</span> The projector satisfies the algebraic property: <span class="math display">\[ \TaskJacobian_1 \NullSpaceProjector_1 = \TaskJacobian_1 \left( \IdentityMatrix - \TaskJacobianPseudoinverse_1 \TaskJacobian_1 \right) = \TaskJacobian_1 - \TaskJacobian_1 \TaskJacobianPseudoinverse_1 \TaskJacobian_1 = \ZeroMatrix \]</span> Solving Task 2 inside the null space of Task 1 while accounting for the Task-1 acceleration coupling <span class="math inline">\(\TaskJacobian_2 \GeneralizedAccelerations_1^*\)</span> yields the Siciliano–Slotine prioritized operational-space solution <span class="citation" data-cites="siciliano2009robotics">(<a href="#ref-siciliano2009robotics" role="doc-biblioref">Siciliano et al. 2009</a>)</span>: <span class="math display">\[ \GeneralizedAccelerations^* = \GeneralizedAccelerations_1^* + (\TaskJacobian_2 \NullSpaceProjector_1)^\dagger \left( \DesiredTaskSpaceAcceleration_2 - \TaskJacobianDerivative_2 \GeneralizedVelocities - \TaskJacobian_2 \GeneralizedAccelerations_1^* \right) \]</span> Because <span class="math inline">\(\NullSpaceProjector_1\)</span> is an orthogonal projector (<span class="math inline">\(\NullSpaceProjector_1^\top = \NullSpaceProjector_1 = \NullSpaceProjector_1^2\)</span>), the Moore-Penrose pseudo-inverse satisfies <span class="math inline">\(\NullSpaceProjector_1 (\TaskJacobian_2 \NullSpaceProjector_1)^\dagger = (\TaskJacobian_2 \NullSpaceProjector_1)^\dagger\)</span>, which implies <span class="math inline">\(\TaskJacobian_1 (\TaskJacobian_2 \NullSpaceProjector_1)^\dagger = \TaskJacobian_1 \NullSpaceProjector_1 (\TaskJacobian_2 \NullSpaceProjector_1)^\dagger = \ZeroMatrix\)</span>. Task 2 therefore produces strictly zero acceleration in the direction of Task 1: <span class="math display">\[ \TaskJacobian_1 \GeneralizedAccelerations^* = \TaskJacobian_1 \GeneralizedAccelerations_1^* + \TaskJacobian_1 (\TaskJacobian_2 \NullSpaceProjector_1)^\dagger \left( \DesiredTaskSpaceAcceleration_2 - \TaskJacobianDerivative_2 \GeneralizedVelocities - \TaskJacobian_2 \GeneralizedAccelerations_1^* \right) = \DesiredTaskSpaceAcceleration_1 - \TaskJacobianDerivative_1 \GeneralizedVelocities \]</span> When <span class="math inline">\(\TaskJacobian_2 \NullSpaceProjector_1\)</span> has full row rank, the secondary term also tracks <span class="math inline">\(\DesiredTaskSpaceAcceleration_2\)</span> exactly (<span class="math inline">\(\TaskJacobian_2 \GeneralizedAccelerations^* = \DesiredTaskSpaceAcceleration_2 - \TaskJacobianDerivative_2 \GeneralizedVelocities\)</span>); otherwise it minimizes the Task-2 residual solely within the redundant internal degrees of freedom left unconstrained by Task 1.</p>
+<div class="no-row-height column-margin column-container"></div></section>
 <section id="embedded-whole-body-control-quadratic-program" class="level4">
 <h4 class="anchored" data-anchor-id="embedded-whole-body-control-quadratic-program">Embedded whole-body control quadratic program</h4>
 <p>While analytical pseudo-inverse projections provide elegant decoupling, they cannot enforce inequality constraints such as unilateral contact forces, friction cones, and motor torque limits. Real-time controller firmware resolves this by formulating whole-body control as a convex quadratic program whose execution deadline is part of the controller design.</p>
@@ -8672,7 +8674,7 @@ Hermann, Robert, and Arthur J. Krener. 1977. <span>“Nonlinear Controllability 
 \text{subject to:} \quad &amp; \GeneralizedInertiaMatrix(\GeneralizedCoordinates) \GeneralizedAccelerations + \CoriolisCentrifugalMatrix(\GeneralizedCoordinates, \GeneralizedVelocities) \GeneralizedVelocities + \GravitationalTorqueVector(\GeneralizedCoordinates) = \ActuationSelectionMatrix^\top \JointTorque + \sum_{k=1}^{\ContactCount} {\ContactPointJacobian}_k(\GeneralizedCoordinates)^\top \ContactPointForce_{k} \\
 &amp; {\ContactPointJacobian}_k(\GeneralizedCoordinates) \GeneralizedAccelerations + {\ContactPointJacobianDerivative{}}_k(\GeneralizedCoordinates, \GeneralizedVelocities) \GeneralizedVelocities = \ZeroMatrix \quad \forall \ActiveContactIndex \in \{1,\dots,\ContactCount\} \quad \text{(stationary sticking contacts)} \\
 &amp; \FrictionPyramidMatrix_k \ContactPointForce_{k} \le \ZeroMatrix, \quad \NormalContactForce \ge 0 \quad \forall \ActiveContactIndex \in \{1, \dots, \ContactCount\} \quad \text{(friction pyramid)} \\
-&amp; -\JointTorqueLimits \le \JointTorque \le \JointTorqueLimits, \quad \GeneralizedAccelerationLowerBound(\GeneralizedCoordinates, \GeneralizedVelocities) \le \GeneralizedAccelerations \le \GeneralizedAccelerationUpperBound(\GeneralizedCoordinates, \GeneralizedVelocities)
+&amp; -\JointTorqueLimits \le \JointTorque \le \JointTorqueLimits, \quad \GeneralizedAccelerationLowerBound(\ActuatedJointCoordinates, \ActuationSelectionMatrix\GeneralizedVelocities) \le \ActuationSelectionMatrix\GeneralizedAccelerations \le \GeneralizedAccelerationUpperBound(\ActuatedJointCoordinates, \ActuationSelectionMatrix\GeneralizedVelocities)
 \end{aligned}
 \]</span> In this multi-task optimization architecture:</p>
 <ul>
@@ -8681,7 +8683,7 @@ Hermann, Robert, and Arthur J. Krener. 1977. <span>“Nonlinear Controllability 
 <li><strong>Physical contact and torque protection:</strong> The linear inequalities enforce contact friction pyramids (<span class="math inline">\(\FrictionPyramidMatrix_k \ContactPointForce_{k} \le \ZeroMatrix\)</span>) and motor saturation limits (<span class="math inline">\(|\JointTorque| \le \JointTorqueLimits\)</span>), restricting the solution to the chosen friction and torque model. Actual slip, electrical current, and joint-limit containment also depend on model error, sampling, and actuator response.</li>
 <li><strong>The physical AI synthesis:</strong> Whole-body control serves as a real-time, model-based tracking and feasibility layer below the proposal boundary; it does not replace the permission check of the deterministic gatekeeper (<strong><a href="../../12_enforcement/12_enforcement.html#sec-enforcement-deterministic-gatekeeper">The Per-Tick Gatekeeper</a></strong>). High-level learned policies (such as vision-language-action foundation models or diffusion trajectory planners) propose uncertified task goals <span class="math inline">\(\TaskSpaceReference\)</span>, while the WBC QP checks modeled task, contact, and torque feasibility before admission.</li>
 </ul>
-<p>In the QP objective and constraints, the regularization weights <span class="math inline">\(\TorqueRegularizationWeight\)</span> and <span class="math inline">\(\ContactForceRegularizationWeight\)</span> penalize motor torque magnitude and contact-force deviation from the nominal equilibrium contact forces <span class="math inline">\(\NominalContactForces\)</span>, while <span class="math inline">\(\FrictionPyramidMatrix_k\)</span> encodes the chosen inner approximation to the measured friction cone. A feasible numerical solution guarantees only consistency with the modeled dynamics and friction pyramid at the current instant, not that a real foothold will support the load. On a physical machine, the joint-acceleration bounds <span class="math inline">\(\GeneralizedAccelerationLowerBound, \GeneralizedAccelerationUpperBound\)</span> must be derived to preserve velocity and position limits over the integration step with reserves for uncertainty. Hardware validation must also confirm the solve deadline for the selected contact count, solver, processor, friction estimate, and fallback.</p>
+<p>In the QP objective and constraints, the regularization weights <span class="math inline">\(\TorqueRegularizationWeight\)</span> and <span class="math inline">\(\ContactForceRegularizationWeight\)</span> penalize motor torque magnitude and contact-force deviation from the nominal equilibrium contact forces <span class="math inline">\(\NominalContactForces\)</span>, while <span class="math inline">\(\FrictionPyramidMatrix_k\)</span> encodes the chosen inner approximation to the measured friction cone. A feasible numerical solution guarantees only consistency with the modeled dynamics and friction pyramid at the current instant, not that a real foothold will support the load. On a physical machine, the actuated joint-acceleration bounds <span class="math inline">\(\GeneralizedAccelerationLowerBound, \GeneralizedAccelerationUpperBound \in \mathbb{R}^{\JointCount}\)</span> apply only to the <span class="math inline">\(\JointCount\)</span> actuated joint coordinates <span class="math inline">\(\ActuatedJointAccelerations = \ActuationSelectionMatrix\GeneralizedAccelerations\)</span>—not to the six unactuated floating-base degrees of freedom, whose acceleration is governed by gravity and contact forces—and must be derived to preserve joint velocity and position limits over the integration step with reserves for uncertainty. Hardware validation must also confirm the solve deadline for the selected contact count, solver, processor, friction estimate, and fallback.</p>
 </section>
 </section>
 </section>

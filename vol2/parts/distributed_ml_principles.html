@@ -34,7 +34,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../">
+<meta name="quarto:offset" content="../">
 <link href="../05_collective_communication/05_collective_communication.html" rel="next">
 <link href="../04_data_storage/04_data_storage.html" rel="prev">
 <link href="../shared/assets/images/icons/favicon.png" rel="icon" type="image/png">
@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-300cd2ebec3d32404a30b63866215404.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-a6ef64766011813df5c10aae1b82096f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-4a41a4bebb8ea0623bc2c83da1ca5889.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-a6ef64766011813df5c10aae1b82096f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c7c8108450cddf516a0443e1be1db240.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-77cf6fec7406aa094c0782c9443526e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c7c8108450cddf516a0443e1be1db240.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/quarto-contrib/foldbox/foldbox.css" rel="stylesheet">
 <script src="../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
 <link href="../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
@@ -100,6 +100,9 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -110,9 +113,11 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -183,7 +188,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -234,12 +245,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -839,7 +849,7 @@ $$
 \newcommand{\ActiveContactIndex}{k}
 \newcommand{\ActiveControlTorque}{\mathbf{u}_{\text{active}}}
 \newcommand{\ActiveInferencePower}{P_{\text{active}}}
-\newcommand{\ActiveLeaseCount}{N_{\text{active}}}
+\newcommand{\ActiveLeaseCount}{N_{\text{lease}}}
 \newcommand{\ActiveMotionDuration}{T_{\text{motion}}}
 \newcommand{\ActiveParameterCount}{P_{\text{model}}}
 \newcommand{\ActivePrefillRequestSet}{\mathcal{P}_{\text{active}}}
@@ -925,7 +935,7 @@ $$
 \newcommand{\AisleWidth}{w}
 \newcommand{\AlertCheckCount}{N_{\text{tests}}}
 \newcommand{\AlertFalsePositiveRate}{\alpha_{\text{fp}}}
-\newcommand{\AlgorithmTaxonomyAxis}{\mathsf{Algorithm}}
+\newcommand{\AlgorithmTaxonomyAxis}{\text{A}}
 \newcommand{\AliasedVibrationFrequency}{f_{\text{alias}}}
 \newcommand{\AliasingHarmonicIndex}{k}
 \newcommand{\AllGatherCompletionTime}{T_{\text{allgather}}}
@@ -1316,7 +1326,6 @@ $$
 \newcommand{\CallPreparationTime}{T_{\text{prep}}}
 \newcommand{\CallTailProbability}{p_{\text{tail}}}
 \newcommand{\CallUsefulWorkTime}{W}
-\newcommand{\CameraCenterArcPosition}{x_{\text{rot}}}
 \newcommand{\CameraExtrinsicRotation}{\mathbf{R}_{bc}}
 \newcommand{\CameraExtrinsicTransform}{\mathbf{T}_{bc}}
 \newcommand{\CameraExtrinsicTranslation}{\mathbf{p}_{bc}}
@@ -1525,7 +1534,7 @@ $$
 \newcommand{\ClockConversionBound}{\epsilon_{\text{sync}}}
 \newcommand{\ClockConversionIntercept}{b_{\text{clk}}}
 \newcommand{\ClockConversionSlope}{a}
-\newcommand{\ClockFrequency}{f}
+\newcommand{\ClockFrequency}{f_{\text{clk}}}
 \newcommand{\ClockOffset}{\theta_{\text{offset}}}
 \newcommand{\ClockPeriod}{T_{\text{clk}}}
 \newcommand{\ClockSynchronizationSkew}{\delta_{\text{skew}}}
@@ -1805,7 +1814,6 @@ $$
 \newcommand{\CountedFailureIndicator}{e}
 \newcommand{\CovariateDriftBound}{\mathcal{O}(S^2 \epsilon)}
 \newcommand{\CoverageFactor}{k}
-\newcommand{\CpuEnergy}{E_{\text{CPU}}}
 \newcommand{\CredibleBrakingDeceleration}{a_{\text{brake}}}
 \newcommand{\CreditWindowCapacity}{N_{\text{win}}}
 \newcommand{\CriticActionReturnEstimate}{Q_{\phi}}
@@ -1878,13 +1886,13 @@ $$
 \newcommand{\DataStallFraction}{f_{\text{stall}}}
 \newcommand{\DataStorageCost}{C_{\text{store}}}
 \newcommand{\DataSupplyRate}{R_{\text{data}}}
-\newcommand{\DataTaxonomyAxis}{\mathsf{Data}}
+\newcommand{\DataTaxonomyAxis}{\text{D}}
 \newcommand{\DataVolume}{D_{\text{vol}}}
 \newcommand{\DatasetQuery}{f}
 \newcommand{\DatasetQueryResult}{v}
 \newcommand{\DatasetShardCount}{K_{\text{shards}}}
 \newcommand{\DatasetSize}{D}
-\newcommand{\DatasetTransferTime}{T}
+\newcommand{\DatasetTransferTime}{T_{\text{xfer}}}
 \newcommand{\DcBusBulkCapacitance}{C_{\text{bus}}}
 \newcommand{\DcBusOvervoltageThreshold}{V_{\text{max\_safe}}}
 \newcommand{\DcBusVoltage}{V_{\text{bus}}}
@@ -2229,7 +2237,7 @@ $$
 \newcommand{\ErasureDataFragmentCount}{d}
 \newcommand{\ErasureParityFragmentCount}{m}
 \newcommand{\ErroneousPredictionCost}{C_{\text{error}}}
-\newcommand{\ErrorBudgetConsumption}{B}
+\newcommand{\ErrorBudgetConsumption}{B_{\text{err}}}
 \newcommand{\ErrorCovarianceDerivative}{\dot{\mathbf{P}}}
 \newcommand{\ErrorFeedbackResidual}{\mathbf{e}}
 \newcommand{\ErrorFeedbackResidualElement}{e}
@@ -2640,7 +2648,6 @@ $$
 \newcommand{\GpdCumulativeDistribution}{F_{\text{GPD}}}
 \newcommand{\GpdScaleParameter}{\tilde{\sigma}}
 \newcommand{\GpuAvailability}{A_{\text{GPU}}}
-\newcommand{\GpuEnergy}{E_{\text{GPU}}}
 \newcommand{\GpuFailureRate}{\lambda_{\text{GPU}}}
 \newcommand{\GpuMttf}{\text{MTTF}_{\text{GPU}}}
 \newcommand{\GpuTopologicalDistance}{d}
@@ -2880,7 +2887,7 @@ $$
 \newcommand{\InputChannelCount}{C_{\text{in}}}
 \newcommand{\InputChannelIndex}{c}
 \newcommand{\InputColumnLieDerivativeOperator}{L_{\mathbf{g}_j}}
-\newcommand{\InputConsumerAcceleratorCount}{N_{\text{GPU}}}
+\newcommand{\InputConsumerAcceleratorCount}{N_{\text{in}}}
 \newcommand{\InputCoordinateCount}{d}
 \newcommand{\InputDistribution}{p(x)}
 \newcommand{\InputFeatureIndex}{i}
@@ -3116,7 +3123,6 @@ $$
 \newcommand{\LatencyQuantileFunction}{Q_p}
 \newcommand{\LatencyRewardExponent}{\beta_{\text{lat}}}
 \newcommand{\LatencySlo}{L_{\text{lat,SLO}}}
-\newcommand{\LatentActionComponent}{u}
 \newcommand{\LatentComponentMean}{\mu_{\phi, j}}
 \newcommand{\LatentComponentStandardDeviation}{\sigma_{\phi, j}}
 \newcommand{\LatentDimension}{d_z}
@@ -3287,7 +3293,7 @@ $$
 \newcommand{\LyapunovPositivityMargin}{\epsilon_{\text{pos}}}
 \newcommand{\LyapunovSublevelSet}{\Omega_c}
 \newcommand{\MacAccumulator}{\text{acc}}
-\newcommand{\MachineTaxonomyAxis}{\mathsf{Machine}}
+\newcommand{\MachineTaxonomyAxis}{\text{M}}
 \newcommand{\MahalanobisDistance}{d_M}
 \newcommand{\ManifestTrackIndex}{k}
 \newcommand{\ManipulatorBaseFrame}{\mathcal{F}_{\text{base}}}
@@ -3389,7 +3395,6 @@ $$
 \newcommand{\MeasurementWindowStart}{t_{\text{start}}}
 \newcommand{\MechanicalEnergy}{E_{\text{mech}}}
 \newcommand{\MechanicalEnergyDerivative}{\dot{E}_{\text{mech}}}
-\newcommand{\MechanicalImpedanceMap}{Z}
 \newcommand{\MechanicalPlantState}{\mathbf{x}}
 \newcommand{\MechanicalWork}{W}
 \newcommand{\MechanismAcceptanceProbability}{p'_{\text{acc}}}
@@ -3404,7 +3409,6 @@ $$
 \newcommand{\MemoryEntryDeathGeneration}{g_{\text{death}}}
 \newcommand{\MemoryHierarchyLevelCount}{N_{\text{mem}}}
 \newcommand{\MemoryHoldDuringWait}{O_{\text{mem}}}
-\newcommand{\MemorySubsystemEnergy}{E_{\text{memory}}}
 \newcommand{\MergedAttentionOutput}{\mathbf{O}^{\text{new}}}
 \newcommand{\MergedSoftmaxMaximum}{m^{\text{new}}}
 \newcommand{\MergedSoftmaxNormalizer}{z^{\text{new}}}
@@ -3871,7 +3875,6 @@ $$
 \newcommand{\PerWorkerBatchSize}{B_{\text{per-worker}}}
 \newcommand{\PerceptionDepthCovariance}{\boldsymbol{\Sigma}_{\text{depth}}}
 \newcommand{\PerceptionDispatchTime}{t_{\text{IPC}}}
-\newcommand{\PerceptionErrorScale}{\epsilon_{\text{scale}}}
 \newcommand{\PeriodicPeakWindingTemperature}{T_{\text{peak}}}
 \newcommand{\PeriodicTaskCount}{n}
 \newcommand{\PermanentMagnetFluxLinkage}{\lambda_{\text{pm}}}
@@ -3962,7 +3965,6 @@ $$
 \newcommand{\PolicyEnsembleCovariance}{\boldsymbol{\Sigma}_{\pi}}
 \newcommand{\PolicyEntropy}{\mathcal{H}}
 \newcommand{\PolicyGaussianMean}{\boldsymbol{\mu}_{\theta}}
-\newcommand{\PolicyGaussianMeanComponent}{\mu^{\pi}}
 \newcommand{\PolicyGaussianStandardDeviation}{\boldsymbol{\sigma}_{\theta}}
 \newcommand{\PolicyGradientBaseline}{b}
 \newcommand{\PolicyGradientEstimate}{\widehat{g}}
@@ -4154,7 +4156,7 @@ $$
 \newcommand{\ProposedGripperCommandSequence}{\mathbf{g}_{1:H}}
 \newcommand{\ProposedJointPositionSequence}{\mathbf{Q}_{1:H}}
 \newcommand{\ProposedJointVelocitySequence}{\dot{\mathbf{Q}}_{1:H}}
-\newcommand{\ProposedOperation}{o}
+\newcommand{\ProposedOperation}{o_{\text{prop}}}
 \newcommand{\ProposerConfidenceScore}{\hat{p}}
 \newcommand{\ProposerEvaluationRate}{f}
 \newcommand{\ProposerInferenceTime}{t_{\text{infer}}}
@@ -4237,7 +4239,6 @@ $$
 \newcommand{\QueueingLatency}{L_{\text{lat,queue}}}
 \newcommand{\QuiescentJunctionTemperature}{T_{\text{j},\text{target}}}
 \newcommand{\QuiescentSocPower}{P_{\text{base}}}
-\newcommand{\QuinticBlendCoefficient}{\mathbf{a}}
 \newcommand{\QuotaReductionSensitivity}{\gamma_{\text{rate}}}
 \newcommand{\RadarChirpSweepSpan}{\text{BW}_{\text{chirp}}}
 \newcommand{\RadarRangeResolution}{\Delta R}
@@ -4339,7 +4340,6 @@ $$
 \newcommand{\ReferenceJointPosition}{q_{\text{reference}}}
 \newcommand{\ReferenceJointPositions}{\mathbf{q}^{\text{ref}}}
 \newcommand{\ReferenceJointVelocities}{\dot{\mathbf{q}}^{\text{ref}}}
-\newcommand{\ReferenceLogProbabilitySum}{\Delta_{\text{ref}}}
 \newcommand{\ReferenceMixingProbability}{\lambda}
 \newcommand{\ReferenceNextTokenDistribution}{q}
 \newcommand{\ReferencePolicy}{\pi_{\text{ref}}}
@@ -4660,7 +4660,6 @@ $$
 \newcommand{\SeamActualAccelerations}{\ddot{\mathbf{q}}_{\text{actual}}}
 \newcommand{\SeamActualConfiguration}{\mathbf{q}_{\text{actual}}}
 \newcommand{\SeamActualVelocities}{\dot{\mathbf{q}}_{\text{actual}}}
-\newcommand{\SeamBlendReference}{\mathbf{s}}
 \newcommand{\SeamBridgeDuration}{T_{\text{blend}}}
 \newcommand{\SeamBridgePosition}{q_{\text{blend}}}
 \newcommand{\SeamInstant}{t_{\text{seam}}}
@@ -4817,7 +4816,6 @@ $$
 \newcommand{\SisaShardCount}{K}
 \newcommand{\SisaTrainingShard}{S}
 \newcommand{\SixthHarmonicTorqueRipple}{\tau_{\text{ripple}}}
-\newcommand{\SkewDisplacementEnvelope}{d_{\text{skew}}}
 \newcommand{\SkillSelectionDistribution}{p_{\text{skill}}}
 \newcommand{\SlaveDriveCount}{S}
 \newcommand{\SlaveDriveIndex}{s}
@@ -4899,7 +4897,6 @@ $$
 \newcommand{\SquareGemmDimension}{N}
 \newcommand{\SquaredGaussianSumQuantile}{\chi}
 \newcommand{\SquaredRadiusSubstitution}{u}
-\newcommand{\SquashedActionComponent}{a_{\text{sq}}}
 \newcommand{\SramCapacity}{M_{\text{SRAM}}}
 \newcommand{\StabilizationErrorThreshold}{\epsilon_{\text{stable}}}
 \newcommand{\StabilizationSlewCeiling}{j_{\text{stable}}}
@@ -5280,7 +5277,7 @@ $$
 \newcommand{\TokenVocabulary}{\mathcal{V}}
 \newcommand{\TokenizationTime}{T_{\text{tokenize}}}
 \newcommand{\ToleranceEllipsoidMatrix}{\mathbf{E}}
-\newcommand{\ToleratedFailureProbability}{\epsilon}
+\newcommand{\ToleratedFailureProbability}{\epsilon_{\text{fail}}}
 \newcommand{\ToleratedPositionError}{\epsilon_{\text{pos}}}
 \newcommand{\TombstonedNodeSet}{V_{\text{tomb}}}
 \newcommand{\TombstonedRecordFraction}{\rho_{\text{dead}}}
@@ -5539,12 +5536,10 @@ $$
 \newcommand{\UnloadedTickExecutionTime}{t_{\text{unloaded}}}
 \newcommand{\UnmitigatedHardwareFaultRate}{\lambda_{\text{unmitigated}}}
 \newcommand{\UnmodeledCommandPathDelay}{\Delta t_{\text{bus}}}
-\newcommand{\UnobservableForceOffset}{\Delta}
 \newcommand{\UnobservedUnknownSpace}{\mathcal{M}_{\text{unknown}}}
 \newcommand{\UnprojectionJacobian}{\mathbf{J}_{\text{unproj}}}
 \newcommand{\UnreservedStopDelay}{\delta}
 \newcommand{\UnshardedLocalExecutionTime}{T_{\text{compute}}}
-\newcommand{\UnsquashedLatentAction}{\mathbf{u}}
 \newcommand{\UntilPrefixTime}{t''}
 \newcommand{\UpdatedErrorCovariance}{\mathbf{P}_{k|k}}
 \newcommand{\UpdatedModelParameters}{\theta_{\text{new}}}
@@ -5588,8 +5583,7 @@ $$
 \newcommand{\VerifierFalseRejectionRate}{\epsilon_{\text{FR}}}
 \newcommand{\VerifierPassProbability}{q}
 \newcommand{\VerifierPrecision}{\Pi_{V}}
-\newcommand{\VerifierTimeout}{T_{\text{out}}}
-\newcommand{\VerifierTrueAcceptanceRate}{u}
+\newcommand{\VerifierTimeout}{T_{\text{ver}}}
 \newcommand{\VersionSkewBound}{k_{\text{skew}}}
 \newcommand{\VertexSlotTime}{d}
 \newcommand{\VerticalFocalLength}{f_y}
@@ -5611,7 +5605,6 @@ $$
 \newcommand{\VoxelBlockCoordinate}{\mathbf{b}}
 \newcommand{\VoxelBlockEdgeLength}{L_{\text{blk}}}
 \newcommand{\VoxelCenterPosition}{\mathbf{p}_{\text{vox}}}
-\newcommand{\VoxelIndex}{i_{\text{vox}}}
 \newcommand{\VoxelOccupancyState}{m}
 \newcommand{\VoxelPitch}{r}
 \newcommand{\VoxelStorageSize}{s_{\text{voxel}}}
@@ -5918,23 +5911,23 @@ $$
 <script src="../shared/assets/scripts/version-link.js" defer=""></script>
 <script src="../shared/assets/scripts/subscribe-modal.js" defer=""></script>
 <style>
-.callout-takeaways {
-  --color1: #FCF4F8;
-  --color2: #9D3C72;
-  --border-color: #9D3C72;
-  --background-color: rgba(157, 60, 114, 0.04);
-  --title-background-color: rgba(157, 60, 114, 0.04);
-  --dark-background-color: rgba(157, 60, 114, 0.12);
-  --dark-title-background-color: rgba(157, 60, 114, 0.12);
+.callout-perspective {
+  --color1: #F7F8FA;
+  --color2: #4A5568;
+  --border-color: #4A5568;
+  --background-color: rgba(74, 85, 104, 0.04);
+  --title-background-color: rgba(74, 85, 104, 0.04);
+  --dark-background-color: rgba(74, 85, 104, 0.12);
+  --dark-title-background-color: rgba(74, 85, 104, 0.12);
 }
-.callout-checkpoint {
-  --color1: #F7FEE7;
-  --color2: #4D7C0F;
-  --border-color: #4D7C0F;
-  --background-color: rgba(77, 124, 15, 0.04);
-  --title-background-color: rgba(77, 124, 15, 0.04);
-  --dark-background-color: rgba(77, 124, 15, 0.12);
-  --dark-title-background-color: rgba(77, 124, 15, 0.12);
+.callout-resource-videos {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
 }
 .callout-case-study {
   --color1: #FEF2F2;
@@ -5945,14 +5938,32 @@ $$
   --dark-background-color: rgba(197, 48, 48, 0.12);
   --dark-title-background-color: rgba(197, 48, 48, 0.12);
 }
-.callout-learning-objectives {
-  --color1: #E8F2EA;
-  --color2: #4A7C59;
-  --border-color: #4A7C59;
-  --background-color: rgba(74, 124, 89, 0.04);
-  --title-background-color: rgba(74, 124, 89, 0.04);
-  --dark-background-color: rgba(74, 124, 89, 0.12);
-  --dark-title-background-color: rgba(74, 124, 89, 0.12);
+.callout-resource-slides {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-example {
+  --color1: #F0F8F6;
+  --color2: #148F77;
+  --border-color: #148F77;
+  --background-color: rgba(20, 143, 119, 0.04);
+  --title-background-color: rgba(20, 143, 119, 0.04);
+  --dark-background-color: rgba(20, 143, 119, 0.12);
+  --dark-title-background-color: rgba(20, 143, 119, 0.12);
+}
+.callout-chapter-connection {
+  --color1: #F1F5F9;
+  --color2: #64748B;
+  --border-color: #64748B;
+  --background-color: rgba(100, 116, 139, 0.04);
+  --title-background-color: rgba(100, 116, 139, 0.04);
+  --dark-background-color: rgba(100, 116, 139, 0.12);
+  --dark-title-background-color: rgba(100, 116, 139, 0.12);
 }
 .callout-code {
   --color1: #F2F4F8;
@@ -5963,15 +5974,6 @@ $$
   --dark-background-color: rgba(60, 72, 88, 0.12);
   --dark-title-background-color: rgba(60, 72, 88, 0.12);
 }
-.callout-resource-exercises {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
 .callout-caution {
   --color1: #FFFBEB;
   --color2: #D97706;
@@ -5980,6 +5982,42 @@ $$
   --title-background-color: rgba(217, 119, 6, 0.04);
   --dark-background-color: rgba(217, 119, 6, 0.12);
   --dark-title-background-color: rgba(217, 119, 6, 0.12);
+}
+.callout-checkpoint {
+  --color1: #F7FEE7;
+  --color2: #4D7C0F;
+  --border-color: #4D7C0F;
+  --background-color: rgba(77, 124, 15, 0.04);
+  --title-background-color: rgba(77, 124, 15, 0.04);
+  --dark-background-color: rgba(77, 124, 15, 0.12);
+  --dark-title-background-color: rgba(77, 124, 15, 0.12);
+}
+.callout-quiz-question {
+  --color1: #F0F0F8;
+  --color2: #5B4B8A;
+  --border-color: #5B4B8A;
+  --background-color: rgba(91, 75, 138, 0.04);
+  --title-background-color: rgba(91, 75, 138, 0.04);
+  --dark-background-color: rgba(91, 75, 138, 0.12);
+  --dark-title-background-color: rgba(91, 75, 138, 0.12);
+}
+.callout-lighthouse {
+  --color1: #FDF8E6;
+  --color2: #B8860B;
+  --border-color: #B8860B;
+  --background-color: rgba(184, 134, 11, 0.04);
+  --title-background-color: rgba(184, 134, 11, 0.04);
+  --dark-background-color: rgba(184, 134, 11, 0.12);
+  --dark-title-background-color: rgba(184, 134, 11, 0.12);
+}
+.callout-learning-objectives {
+  --color1: #E8F2EA;
+  --color2: #4A7C59;
+  --border-color: #4A7C59;
+  --background-color: rgba(74, 124, 89, 0.04);
+  --title-background-color: rgba(74, 124, 89, 0.04);
+  --dark-background-color: rgba(74, 124, 89, 0.12);
+  --dark-title-background-color: rgba(74, 124, 89, 0.12);
 }
 .callout-principle {
   --color1: #F3F2FA;
@@ -5999,7 +6037,7 @@ $$
   --dark-background-color: rgba(220, 38, 38, 0.12);
   --dark-title-background-color: rgba(220, 38, 38, 0.12);
 }
-.callout-resource-slides {
+.callout-resource-exercises {
   --color1: #E0F2F1;
   --color2: #20B2AA;
   --border-color: #20B2AA;
@@ -6007,42 +6045,6 @@ $$
   --title-background-color: rgba(32, 178, 170, 0.04);
   --dark-background-color: rgba(32, 178, 170, 0.12);
   --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-lighthouse {
-  --color1: #FDF8E6;
-  --color2: #B8860B;
-  --border-color: #B8860B;
-  --background-color: rgba(184, 134, 11, 0.04);
-  --title-background-color: rgba(184, 134, 11, 0.04);
-  --dark-background-color: rgba(184, 134, 11, 0.12);
-  --dark-title-background-color: rgba(184, 134, 11, 0.12);
-}
-.callout-notebook {
-  --color1: #F4F7FA;
-  --color2: #3F6077;
-  --border-color: #3F6077;
-  --background-color: rgba(63, 96, 119, 0.04);
-  --title-background-color: rgba(63, 96, 119, 0.04);
-  --dark-background-color: rgba(63, 96, 119, 0.12);
-  --dark-title-background-color: rgba(63, 96, 119, 0.12);
-}
-.callout-perspective {
-  --color1: #F7F8FA;
-  --color2: #4A5568;
-  --border-color: #4A5568;
-  --background-color: rgba(74, 85, 104, 0.04);
-  --title-background-color: rgba(74, 85, 104, 0.04);
-  --dark-background-color: rgba(74, 85, 104, 0.12);
-  --dark-title-background-color: rgba(74, 85, 104, 0.12);
-}
-.callout-chapter-connection {
-  --color1: #F1F5F9;
-  --color2: #64748B;
-  --border-color: #64748B;
-  --background-color: rgba(100, 116, 139, 0.04);
-  --title-background-color: rgba(100, 116, 139, 0.04);
-  --dark-background-color: rgba(100, 116, 139, 0.12);
-  --dark-title-background-color: rgba(100, 116, 139, 0.12);
 }
 .callout-research-questions {
   --color1: #F0F0F8;
@@ -6053,6 +6055,15 @@ $$
   --dark-background-color: rgba(91, 75, 138, 0.12);
   --dark-title-background-color: rgba(91, 75, 138, 0.12);
 }
+.callout-notebook {
+  --color1: #F4F7FA;
+  --color2: #3F6077;
+  --border-color: #3F6077;
+  --background-color: rgba(63, 96, 119, 0.04);
+  --title-background-color: rgba(63, 96, 119, 0.04);
+  --dark-background-color: rgba(63, 96, 119, 0.12);
+  --dark-title-background-color: rgba(63, 96, 119, 0.12);
+}
 .callout-definition {
   --color1: #F2F7FA;
   --color2: #4F7396;
@@ -6061,6 +6072,24 @@ $$
   --title-background-color: rgba(79, 115, 150, 0.04);
   --dark-background-color: rgba(79, 115, 150, 0.12);
   --dark-title-background-color: rgba(79, 115, 150, 0.12);
+}
+.callout-takeaways {
+  --color1: #FCF4F8;
+  --color2: #9D3C72;
+  --border-color: #9D3C72;
+  --background-color: rgba(157, 60, 114, 0.04);
+  --title-background-color: rgba(157, 60, 114, 0.04);
+  --dark-background-color: rgba(157, 60, 114, 0.12);
+  --dark-title-background-color: rgba(157, 60, 114, 0.12);
+}
+.callout-theorem {
+  --color1: #F5F0FA;
+  --color2: #6B46C1;
+  --border-color: #6B46C1;
+  --background-color: rgba(107, 70, 193, 0.04);
+  --title-background-color: rgba(107, 70, 193, 0.04);
+  --dark-background-color: rgba(107, 70, 193, 0.12);
+  --dark-title-background-color: rgba(107, 70, 193, 0.12);
 }
 .callout-war-story {
   --color1: #FEF2F2;
@@ -6080,71 +6109,35 @@ $$
   --dark-background-color: rgba(255, 107, 53, 0.12);
   --dark-title-background-color: rgba(255, 107, 53, 0.12);
 }
-.callout-example {
-  --color1: #F0F8F6;
-  --color2: #148F77;
-  --border-color: #148F77;
-  --background-color: rgba(20, 143, 119, 0.04);
-  --title-background-color: rgba(20, 143, 119, 0.04);
-  --dark-background-color: rgba(20, 143, 119, 0.12);
-  --dark-title-background-color: rgba(20, 143, 119, 0.12);
-}
-.callout-resource-videos {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-quiz-question {
-  --color1: #F0F0F8;
-  --color2: #5B4B8A;
-  --border-color: #5B4B8A;
-  --background-color: rgba(91, 75, 138, 0.04);
-  --title-background-color: rgba(91, 75, 138, 0.04);
-  --dark-background-color: rgba(91, 75, 138, 0.12);
-  --dark-title-background-color: rgba(91, 75, 138, 0.12);
-}
-.callout-theorem {
-  --color1: #F5F0FA;
-  --color2: #6B46C1;
-  --border-color: #6B46C1;
-  --background-color: rgba(107, 70, 193, 0.04);
-  --title-background-color: rgba(107, 70, 193, 0.04);
-  --dark-background-color: rgba(107, 70, 193, 0.12);
-  --dark-title-background-color: rgba(107, 70, 193, 0.12);
-}
 </style>
 <style>
 @media (prefers-color-scheme: dark) {
-  details.callout-takeaways {
+  details.callout-perspective {
     --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
   }
-  details.callout-takeaways summary,
-  details.callout-takeaways summary strong,
-  details.callout-takeaways > summary {
+  details.callout-perspective summary,
+  details.callout-perspective summary strong,
+  details.callout-perspective > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-takeaways code {
+  details.callout-perspective code {
     color: #e6e6e6 !important;
   }
-  details.callout-checkpoint {
+  details.callout-resource-videos {
     --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
   }
-  details.callout-checkpoint summary,
-  details.callout-checkpoint summary strong,
-  details.callout-checkpoint > summary {
+  details.callout-resource-videos summary,
+  details.callout-resource-videos summary strong,
+  details.callout-resource-videos > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-checkpoint code {
+  details.callout-resource-videos code {
     color: #e6e6e6 !important;
   }
   details.callout-case-study {
@@ -6161,18 +6154,46 @@ $$
   details.callout-case-study code {
     color: #e6e6e6 !important;
   }
-  details.callout-learning-objectives {
+  details.callout-resource-slides {
     --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
   }
-  details.callout-learning-objectives summary,
-  details.callout-learning-objectives summary strong,
-  details.callout-learning-objectives > summary {
+  details.callout-resource-slides summary,
+  details.callout-resource-slides summary strong,
+  details.callout-resource-slides > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-learning-objectives code {
+  details.callout-resource-slides code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+  details.callout-example summary,
+  details.callout-example summary strong,
+  details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-example code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+  details.callout-chapter-connection summary,
+  details.callout-chapter-connection summary strong,
+  details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-chapter-connection code {
     color: #e6e6e6 !important;
   }
   details.callout-code {
@@ -6189,20 +6210,6 @@ $$
   details.callout-code code {
     color: #e6e6e6 !important;
   }
-  details.callout-resource-exercises {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-  details.callout-resource-exercises summary,
-  details.callout-resource-exercises summary strong,
-  details.callout-resource-exercises > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-resource-exercises code {
-    color: #e6e6e6 !important;
-  }
   details.callout-caution {
     --text-color: #e6e6e6;
     --background-color: rgba(217, 119, 6, 0.12);
@@ -6215,6 +6222,62 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-caution code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+  details.callout-checkpoint summary,
+  details.callout-checkpoint summary strong,
+  details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-quiz-question {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+  details.callout-quiz-question summary,
+  details.callout-quiz-question summary strong,
+  details.callout-quiz-question > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-quiz-question code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+  details.callout-lighthouse summary,
+  details.callout-lighthouse summary strong,
+  details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+  details.callout-learning-objectives summary,
+  details.callout-learning-objectives summary strong,
+  details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-learning-objectives code {
     color: #e6e6e6 !important;
   }
   details.callout-principle {
@@ -6245,74 +6308,18 @@ $$
   details.callout-warning code {
     color: #e6e6e6 !important;
   }
-  details.callout-resource-slides {
+  details.callout-resource-exercises {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
     --title-background-color: rgba(32, 178, 170, 0.12);
     border-color: #20B2AA;
   }
-  details.callout-resource-slides summary,
-  details.callout-resource-slides summary strong,
-  details.callout-resource-slides > summary {
+  details.callout-resource-exercises summary,
+  details.callout-resource-exercises summary strong,
+  details.callout-resource-exercises > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-resource-slides code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-  details.callout-lighthouse summary,
-  details.callout-lighthouse summary strong,
-  details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-  details.callout-notebook summary,
-  details.callout-notebook summary strong,
-  details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-  details.callout-perspective summary,
-  details.callout-perspective summary strong,
-  details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-  details.callout-chapter-connection summary,
-  details.callout-chapter-connection summary strong,
-  details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-chapter-connection code {
+  details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
   details.callout-research-questions {
@@ -6329,6 +6336,20 @@ $$
   details.callout-research-questions code {
     color: #e6e6e6 !important;
   }
+  details.callout-notebook {
+    --text-color: #e6e6e6;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
+  }
+  details.callout-notebook summary,
+  details.callout-notebook summary strong,
+  details.callout-notebook > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-notebook code {
+    color: #e6e6e6 !important;
+  }
   details.callout-definition {
     --text-color: #e6e6e6;
     --background-color: rgba(79, 115, 150, 0.12);
@@ -6341,6 +6362,34 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-definition code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+  details.callout-takeaways summary,
+  details.callout-takeaways summary strong,
+  details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-theorem {
+    --text-color: #e6e6e6;
+    --background-color: rgba(107, 70, 193, 0.12);
+    --title-background-color: rgba(107, 70, 193, 0.12);
+    border-color: #6B46C1;
+  }
+  details.callout-theorem summary,
+  details.callout-theorem summary strong,
+  details.callout-theorem > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-theorem code {
     color: #e6e6e6 !important;
   }
   details.callout-war-story {
@@ -6371,89 +6420,33 @@ $$
   details.callout-colab code {
     color: #e6e6e6 !important;
   }
-  details.callout-example {
+}
+body.quarto-dark details.callout-perspective {
     --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
   }
-  details.callout-example summary,
-  details.callout-example summary strong,
-  details.callout-example > summary {
+body.quarto-dark details.callout-perspective summary,
+body.quarto-dark details.callout-perspective summary strong,
+body.quarto-dark details.callout-perspective > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-example code {
+body.quarto-dark details.callout-perspective code {
     color: #e6e6e6 !important;
   }
-  details.callout-resource-videos {
+body.quarto-dark details.callout-resource-videos {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
     --title-background-color: rgba(32, 178, 170, 0.12);
     border-color: #20B2AA;
   }
-  details.callout-resource-videos summary,
-  details.callout-resource-videos summary strong,
-  details.callout-resource-videos > summary {
+body.quarto-dark details.callout-resource-videos summary,
+body.quarto-dark details.callout-resource-videos summary strong,
+body.quarto-dark details.callout-resource-videos > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-quiz-question {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-  details.callout-quiz-question summary,
-  details.callout-quiz-question summary strong,
-  details.callout-quiz-question > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-quiz-question code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-theorem {
-    --text-color: #e6e6e6;
-    --background-color: rgba(107, 70, 193, 0.12);
-    --title-background-color: rgba(107, 70, 193, 0.12);
-    border-color: #6B46C1;
-  }
-  details.callout-theorem summary,
-  details.callout-theorem summary strong,
-  details.callout-theorem > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-theorem code {
-    color: #e6e6e6 !important;
-  }
-}
-body.quarto-dark details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-body.quarto-dark details.callout-takeaways summary,
-body.quarto-dark details.callout-takeaways summary strong,
-body.quarto-dark details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-takeaways code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-body.quarto-dark details.callout-checkpoint summary,
-body.quarto-dark details.callout-checkpoint summary strong,
-body.quarto-dark details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-checkpoint code {
+body.quarto-dark details.callout-resource-videos code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-case-study {
@@ -6470,18 +6463,46 @@ body.quarto-dark details.callout-case-study > summary {
 body.quarto-dark details.callout-case-study code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-learning-objectives {
+body.quarto-dark details.callout-resource-slides {
     --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
   }
-body.quarto-dark details.callout-learning-objectives summary,
-body.quarto-dark details.callout-learning-objectives summary strong,
-body.quarto-dark details.callout-learning-objectives > summary {
+body.quarto-dark details.callout-resource-slides summary,
+body.quarto-dark details.callout-resource-slides summary strong,
+body.quarto-dark details.callout-resource-slides > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-learning-objectives code {
+body.quarto-dark details.callout-resource-slides code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+body.quarto-dark details.callout-example summary,
+body.quarto-dark details.callout-example summary strong,
+body.quarto-dark details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-example code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+body.quarto-dark details.callout-chapter-connection summary,
+body.quarto-dark details.callout-chapter-connection summary strong,
+body.quarto-dark details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-chapter-connection code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-code {
@@ -6498,20 +6519,6 @@ body.quarto-dark details.callout-code > summary {
 body.quarto-dark details.callout-code code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-resource-exercises {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-exercises summary,
-body.quarto-dark details.callout-resource-exercises summary strong,
-body.quarto-dark details.callout-resource-exercises > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-exercises code {
-    color: #e6e6e6 !important;
-  }
 body.quarto-dark details.callout-caution {
     --text-color: #e6e6e6;
     --background-color: rgba(217, 119, 6, 0.12);
@@ -6524,6 +6531,62 @@ body.quarto-dark details.callout-caution > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-caution code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+body.quarto-dark details.callout-checkpoint summary,
+body.quarto-dark details.callout-checkpoint summary strong,
+body.quarto-dark details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-quiz-question {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+body.quarto-dark details.callout-quiz-question summary,
+body.quarto-dark details.callout-quiz-question summary strong,
+body.quarto-dark details.callout-quiz-question > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-quiz-question code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+body.quarto-dark details.callout-lighthouse summary,
+body.quarto-dark details.callout-lighthouse summary strong,
+body.quarto-dark details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+body.quarto-dark details.callout-learning-objectives summary,
+body.quarto-dark details.callout-learning-objectives summary strong,
+body.quarto-dark details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-learning-objectives code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-principle {
@@ -6554,74 +6617,18 @@ body.quarto-dark details.callout-warning > summary {
 body.quarto-dark details.callout-warning code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-resource-slides {
+body.quarto-dark details.callout-resource-exercises {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
     --title-background-color: rgba(32, 178, 170, 0.12);
     border-color: #20B2AA;
   }
-body.quarto-dark details.callout-resource-slides summary,
-body.quarto-dark details.callout-resource-slides summary strong,
-body.quarto-dark details.callout-resource-slides > summary {
+body.quarto-dark details.callout-resource-exercises summary,
+body.quarto-dark details.callout-resource-exercises summary strong,
+body.quarto-dark details.callout-resource-exercises > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-resource-slides code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-body.quarto-dark details.callout-lighthouse summary,
-body.quarto-dark details.callout-lighthouse summary strong,
-body.quarto-dark details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-body.quarto-dark details.callout-notebook summary,
-body.quarto-dark details.callout-notebook summary strong,
-body.quarto-dark details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-body.quarto-dark details.callout-perspective summary,
-body.quarto-dark details.callout-perspective summary strong,
-body.quarto-dark details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-body.quarto-dark details.callout-chapter-connection summary,
-body.quarto-dark details.callout-chapter-connection summary strong,
-body.quarto-dark details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-chapter-connection code {
+body.quarto-dark details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-research-questions {
@@ -6638,6 +6645,20 @@ body.quarto-dark details.callout-research-questions > summary {
 body.quarto-dark details.callout-research-questions code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-notebook {
+    --text-color: #e6e6e6;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
+  }
+body.quarto-dark details.callout-notebook summary,
+body.quarto-dark details.callout-notebook summary strong,
+body.quarto-dark details.callout-notebook > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-notebook code {
+    color: #e6e6e6 !important;
+  }
 body.quarto-dark details.callout-definition {
     --text-color: #e6e6e6;
     --background-color: rgba(79, 115, 150, 0.12);
@@ -6650,6 +6671,34 @@ body.quarto-dark details.callout-definition > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-definition code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+body.quarto-dark details.callout-takeaways summary,
+body.quarto-dark details.callout-takeaways summary strong,
+body.quarto-dark details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-theorem {
+    --text-color: #e6e6e6;
+    --background-color: rgba(107, 70, 193, 0.12);
+    --title-background-color: rgba(107, 70, 193, 0.12);
+    border-color: #6B46C1;
+  }
+body.quarto-dark details.callout-theorem summary,
+body.quarto-dark details.callout-theorem summary strong,
+body.quarto-dark details.callout-theorem > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-theorem code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-war-story {
@@ -6680,84 +6729,43 @@ body.quarto-dark details.callout-colab > summary {
 body.quarto-dark details.callout-colab code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-body.quarto-dark details.callout-example summary,
-body.quarto-dark details.callout-example summary strong,
-body.quarto-dark details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-videos summary,
-body.quarto-dark details.callout-resource-videos summary strong,
-body.quarto-dark details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-quiz-question {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-body.quarto-dark details.callout-quiz-question summary,
-body.quarto-dark details.callout-quiz-question summary strong,
-body.quarto-dark details.callout-quiz-question > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-quiz-question code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-theorem {
-    --text-color: #e6e6e6;
-    --background-color: rgba(107, 70, 193, 0.12);
-    --title-background-color: rgba(107, 70, 193, 0.12);
-    border-color: #6B46C1;
-  }
-body.quarto-dark details.callout-theorem summary,
-body.quarto-dark details.callout-theorem summary strong,
-body.quarto-dark details.callout-theorem > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-theorem code {
-    color: #e6e6e6 !important;
-  }
 </style>
 <style>
-details.callout-takeaways > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
+details.callout-perspective > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_perspective.png");
 }
-details.callout-checkpoint > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
+details.callout-resource-videos > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
 }
 details.callout-case-study > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_case_study.png");
 }
-details.callout-learning-objectives > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
+details.callout-resource-slides > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
+}
+details.callout-example > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_example.png");
+}
+details.callout-chapter-connection > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
 }
 details.callout-code > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_code.png");
 }
-details.callout-resource-exercises > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
-}
 details.callout-caution > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_caution.png");
+}
+details.callout-checkpoint > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
+}
+details.callout-quiz-question > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
+}
+details.callout-lighthouse > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
+}
+details.callout-learning-objectives > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
 }
 details.callout-principle > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_principle.png");
@@ -6765,44 +6773,29 @@ details.callout-principle > summary::before {
 details.callout-warning > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_warning.png");
 }
-details.callout-resource-slides > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
-}
-details.callout-lighthouse > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
-}
-details.callout-notebook > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_notebook.png");
-}
-details.callout-perspective > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_perspective.png");
-}
-details.callout-chapter-connection > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
+details.callout-resource-exercises > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
 }
 details.callout-research-questions > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
 }
+details.callout-notebook > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_notebook.png");
+}
 details.callout-definition > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_definition.png");
+}
+details.callout-takeaways > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
+}
+details.callout-theorem > summary::before {
+  background-image: url("../shared/assets/images/icons/callouts/icon_callout_theorem.png");
 }
 details.callout-war-story > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_case_study.png");
 }
 details.callout-colab > summary::before {
   background-image: url("../shared/assets/images/icons/callouts/icon_callout_colab.png");
-}
-details.callout-example > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_example.png");
-}
-details.callout-resource-videos > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
-}
-details.callout-quiz-question > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
-}
-details.callout-theorem > summary::before {
-  background-image: url("../shared/assets/images/icons/callouts/icon_callout_theorem.png");
 }
 </style>
     <style type="text/css">
@@ -6909,6 +6902,11 @@ window.Quarto = {
     <a class="dropdown-item" href="https://mlsysbook.ai/tinytorch/"><i class="bi bi-fire" role="img">
 </i> 
  <span class="dropdown-text">TinyTorch (Standalone Book)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://mlsysbook.ai/about/editions.html"><i class="bi bi-book" role="img">
+</i> 
+ <span class="dropdown-text">Volume I in Print (MIT Press)</span></a>
   </li>  
     </ul>
   </li>
@@ -7115,10 +7113,10 @@ window.Quarto = {
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e28d357ff29e90b64786fba0880b27f7" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">88573b72</code> • 2026-12-25 07:34 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
-<p><span class="mls-ann-line"><strong>Scaling Machine Learning Systems (Volume II)</strong>: the preview edition, on distributed training, fleet operations, and responsible deployment.</span> <span class="mls-ann-line"><strong>The books:</strong> <a href="../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="../../vol3/">Agentic Machine Learning Systems</a> (draft) · <a href="../../vol4/">Physical AI</a> (draft)</span>. All are open access.</span> <span class="mls-ann-line mls-ann-siblings"><strong>Companion resources:</strong> <a href="https://mlsysbook.ai/tinytorch/">TinyTorch</a> (build) · <a href="https://mlsysbook.ai/kits/">Hardware Kits</a> (deploy) · <a href="https://mlsysbook.ai/mlsysim/">MLSys·im</a> (model) · <a href="https://mlsysbook.ai/studysheets/#vol2">Study Sheets</a> (review) · <a href="https://mlsysbook.ai/slides/">Lecture Slides</a> (teach) · <a href="https://mlsysbook.ai/instructors/">Instructor Hub</a> (teach) · <a href="https://mlsysbook.ai/staffml/">StaffML</a> (practice) · <a href="https://mlsysbook.ai/newsletter/">Newsletter</a></span></p>
-</div><i class="bi bi-x-lg quarto-announcement-action" style="display: none;"></i></div>
+  <div id="quarto-announcement" data-announcement-id="bb7d7601c51a7d8004e4e52b431c1fcc" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">59338ebc</code> • 2026-12-29 01:59 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Read</span> <strong>Volume II</strong> <span class="mls-ctx-blurb">Scaling Machine Learning Systems</span> <span class="mls-ctx-status">preview</span></span><span class="mls-ctx-next" role="navigation" aria-label="Volumes"><a class="mls-ctx-link no-external" href="../../vol1/">Vol I</a><a class="mls-ctx-link is-current no-external" aria-current="true" href="../">Vol II</a><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../vol3/">Vol III</a></span><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../vol4/">Vol IV</a></span></span></span></p>
+</div></div>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
@@ -7419,52 +7417,52 @@ window.Quarto = {
 
 <section id="distributed-ml-principles" class="level1 unnumbered">
 <h1 class="unnumbered">Distributed ML Principles</h1>
-<p>Part II climbs into the Distribution band of the fleet stack (<strong><a href="../01_introduction/01_introduction.html#fig-fleet-stack">The Fleet Stack</a></strong>)—its Distributed Execution and Reliability and Control rows—to turn the physical substrate built in Part I into coordinated distributed computation. Without distributed protocols and control, model replicas diverge, partitioned layers stall on missing activations, a single failed GPU halts an entire run, and competing jobs fragment shared cluster capacity into unusable pieces. Part II therefore establishes the logic of distribution across four coupled problems: pricing collective communication across the fabric, partitioning training across devices, protecting long runs against routine failures, and orchestrating shared fleet capacity across competing training and serving workloads. The same physical rates fixed in Part I explain why adding accelerators rarely yields linear speedups and why communication or coordination, rather than local arithmetic, often sets the pace.</p>
-<p>At fleet scale, every execution design negotiates between parallelization and coordination. Partitioning a model relieves per-device memory pressure while creating cross-device activation and gradient traffic. Replicating a model across workers requires coordinating their updates. Growing the job exposes execution to more component failures, shortening its mean time between failures (MTBF) and making fault tolerance part of the run-level execution budget. Sharing a multi-tenant cluster requires scheduling allocations that jobs can actually run. Together, the seven principles of Part II decompose the communication and synchronization terms of the Fleet Law (<strong><a href="../01_introduction/01_introduction.html#sec-vol2-introduction-fleet-law">The Fleet Law</a></strong>), price the reliability cost of scale, and set the feasibility rules for cluster orchestration.</p>
-<p>The principles that follow preview the constraints developed in Part II; mechanisms named inside their implications are signposts to the chapters ahead rather than prerequisites. The first pressure is the economics of scale itself. Frontier capability demands compute, and each improvement costs more than the last, as the scaling laws (<strong><a href="../01_introduction/01_introduction.html#sec-vol2-intro-ai-scaling-laws-a043">AI Scaling Laws</a></strong>) showed. Part I priced the supply of that compute; the first principle states the demand in the form that later chapters cite.</p>
+<p>Part II climbs into the Distribution band of the fleet stack (<strong><a href="../01_introduction/01_introduction.html#fig-fleet-stack">The Fleet Stack</a></strong>), its Distributed Execution and Reliability and Control rows, to turn the physical substrate built in Part I into coordinated distributed computation. Without distributed protocols and control, model replicas diverge, partitioned layers stall on missing activations, a single failed GPU halts an entire run, and competing jobs fragment shared cluster capacity into unusable pieces. Part II therefore establishes the logic of distribution across four coupled problems: pricing collective communication across the fabric, partitioning training across devices, protecting long runs against routine failures, and orchestrating shared fleet capacity across competing training and serving workloads. The same physical rates fixed in Part I explain why adding accelerators rarely yields linear speedups and why communication or coordination, rather than local arithmetic, often sets the pace.</p>
+<p>At fleet scale, every execution design trades parallelization against coordination. Partitioning a model relieves per-device memory pressure but creates cross-device activation and gradient traffic. Replicating a model across workers requires coordinating their updates. Adding required components shortens a job’s mean time between failures (MTBF) when failures are independent and any one can interrupt the job, so fault tolerance becomes part of the run-level execution budget. Sharing a multi-tenant cluster requires scheduling allocations that jobs can actually run. Together, the seven principles of Part II decompose the communication and synchronization terms of the Fleet Law (<strong><a href="../01_introduction/01_introduction.html#sec-vol2-introduction-fleet-law">The Fleet Law</a></strong>), price the reliability cost of scale, and set the feasibility rules for cluster orchestration.</p>
+<p>The reader need not know the mechanisms named in the implications to follow the argument. It begins with the demand for compute. Within a fitted scaling regime, each equal reduction in loss requires more compute than the last, as <strong><a href="../01_introduction/01_introduction.html#sec-vol2-intro-ai-scaling-laws-a043">AI Scaling Laws</a></strong> shows.</p>
 <div id="pri-universal-scaling" class="callout callout-principle" title="The empirical scaling law">
 <p></p><details class="callout-principle fbx-simplebox fbx-default" open=""><summary><strong>Principle 9: The empirical scaling law</strong></summary><div><strong>Fitted model</strong>: Within empirically validated regimes, foundation-model loss (<span class="math inline">\(\ScalingLawLoss\)</span>) follows approximate power-law relationships with a resource quantity <span class="math inline">\(\ScaledResource\)</span> such as training compute, dataset size, or parameter count. The exponent <span class="math inline">\(\ScalingExponent\)</span> depends on the fitted regime. The single-resource simplification used to illustrate diminishing returns is: <span class="math display">\[ \ScalingLawLoss(\ScaledResource) \propto \ScaledResource^{-\ScalingExponent} \]</span><p></p>
 <p><strong>Implication</strong>: Within a fixed scaling regime, reducing loss further requires increasing resources. The diminishing return helps explain the move from single-server training to warehouse-scale clusters. Architecture, data quality, and training methods can change that regime, so a fitted scaling relation guides resource planning without guaranteeing improvements on every task.</p>
 </div></details>
 </div>
-<p>That demand for scale turns each training step into a negotiation between faster local work and slower global coordination. Splitting a batch or a model across more workers shrinks the arithmetic each device performs, but it also introduces network transfers and barrier waits that grow with cluster size.</p>
+<p>With a fixed model and global batch, adding replicas reduces the arithmetic each worker performs, but each worker still computes a gradient for the full model. In a ring AllReduce, each worker sends smaller pieces of the gradient in more rounds as the group grows. The number of bytes it sends approaches a constant, but each round incurs a startup delay. The shorter backward pass also leaves less time to hide the exchange, so waiting for it to finish can take a larger share of the step.</p>
 <div id="pri-distributed-step-time" class="callout callout-principle" title="The Fleet Law (distributed step-time model)">
 <p></p><details class="callout-principle fbx-simplebox fbx-default" open=""><summary><strong>Principle 10: The Fleet Law (distributed step-time model)</strong></summary><div><strong>Decomposition</strong>: Under ideal partitioning of a fixed amount of work across <span class="math inline">\(\DeviceCount\)</span> workers or accelerators, the step-time model adds computation, communication, and synchronization, then subtracts the portion hidden by overlap, with <span class="math inline">\(0 \le \OverlappedTime \le \min\!\left(\frac{\IronLawComputeTime}{\DeviceCount}, \CommunicationTime(\DeviceCount) + \SynchronizationTime(\DeviceCount)\right)\)</span>. <span class="math display">\[ \DistributedStepTime(\DeviceCount) = \frac{\IronLawComputeTime}{\DeviceCount} + \CommunicationTime(\DeviceCount) + \SynchronizationTime(\DeviceCount) - \OverlappedTime \]</span><p></p>
-<p><strong>Implication</strong>: Scaling is a race between parallelizable compute (which shrinks with <span class="math inline">\(\DeviceCount\)</span> under ideal partitioning), communication overhead, and synchronization overhead. To scale efficiently, algorithms must reduce or amortize <span class="math inline">\(\CommunicationTime(\DeviceCount)\)</span> and <span class="math inline">\(\SynchronizationTime(\DeviceCount)\)</span> (for example, through gradient accumulation, which alters the effective batch and convergence regime, or through compression, which can introduce numerical error). They must also maximize <span class="math inline">\(\OverlappedTime\)</span> through communication hiding and pipelined execution.</p>
+<p><strong>Implication</strong>: Scaling is a race between parallelizable compute (which shrinks with <span class="math inline">\(\DeviceCount\)</span> under ideal partitioning), communication overhead, and synchronization overhead. To scale efficiently, algorithms must reduce or amortize <span class="math inline">\(\CommunicationTime(\DeviceCount)\)</span> and <span class="math inline">\(\SynchronizationTime(\DeviceCount)\)</span>. Gradient accumulation, for example, amortizes communication over more local work but alters the effective batch and convergence regime, while compression shrinks the data exchanged but can introduce numerical error. Algorithms must also maximize <span class="math inline">\(\OverlappedTime\)</span> through communication hiding and pipelined execution.</p>
 </div></details>
 </div>
-<p>For data parallelism, the AllReduce that combines gradients from each participating worker (or rank) sets the size of the Fleet Law’s communication term. Because every replica must receive the full sum of gradients before advancing its weights, the volume moved per rank approaches a constant floor even as more workers join the job.</p>
+<p>In replicated synchronous data parallelism, the AllReduce that combines gradients from each participating worker (or rank) sets the size of the Fleet Law’s communication term. Each replica must receive the full sum of gradients before it can update its weights.</p>
 <div id="pri-allreduce-bandwidth-bound" class="callout callout-principle" title="The AllReduce bandwidth bound">
 <p></p><details class="callout-principle fbx-simplebox fbx-default" open=""><summary><strong>Principle 11: The AllReduce bandwidth bound</strong></summary><div><strong>Bound</strong>: An AllReduce of an uncompressed <span class="math inline">\(\CollectivePayloadSize\)</span>-byte tensor across <span class="math inline">\(\DeviceCount\)</span> ranks, built from point-to-point transfers, must send at least <span class="math inline">\(2(\DeviceCount-1)\CollectivePayloadSize/\DeviceCount\)</span> bytes from some rank. Ring AllReduce meets that bound, at the price of a startup term that grows linearly with <span class="math inline">\(\DeviceCount\)</span>: <span class="math display">\[ \RingAllReduceCompletionTime = 2(\DeviceCount-1)\MessageStartupLatency + 2\frac{\DeviceCount-1}{\DeviceCount}\frac{\CollectivePayloadSize}{\LinkBandwidth} \]</span> Here, <span class="math inline">\(\MessageStartupLatency\)</span> is the per-message startup latency and <span class="math inline">\(\LinkBandwidth\)</span> is the effective unidirectional link bandwidth from the bandwidth-latency trade-off (principle <a href="fleet_principles.html#pri-alpha-beta-model">5</a>).<p></p>
-<p><strong>Implication</strong>: The bandwidth term approaches <span class="math inline">\(2\CollectivePayloadSize/\LinkBandwidth\)</span> and does not shrink as workers are added, while each worker’s share of the compute keeps shrinking, so under pure data parallelism communication eventually dominates the step. Simple tree schedules give up some of the ring’s byte efficiency for logarithmic startup rounds when messages are small or <span class="math inline">\(\DeviceCount\)</span> is large. To keep logarithmic startup latency without that byte penalty, double-tree schedules split the tensor between two binary trees with complementary forwarding roles across ranks, recovering near-optimal byte volume. When <span class="math inline">\(\DeviceCount\)</span> is a power of two, recursive halving-doubling schedules achieve optimal byte volume through pairwise exchanges that halve and then double chunk sizes in logarithmic rounds (these schedules are developed in <strong><a href="../05_collective_communication/05_collective_communication.html#sec-collective-communication">Collective Communication</a></strong>). Hierarchical schedules instead preserve the ring’s total byte floor while keeping most traffic on fast intra-node links, so each accelerator sends only a fraction of the tensor across slower inter-node links.</p>
+<p><strong>Implication</strong>: The bandwidth term approaches <span class="math inline">\(2\CollectivePayloadSize/\LinkBandwidth\)</span> and does not shrink as workers are added, while each worker’s share of the compute keeps shrinking. Under pure data parallelism, communication therefore eventually dominates the step. Simple tree schedules give up some of the ring’s byte efficiency for logarithmic startup rounds when messages are small or <span class="math inline">\(\DeviceCount\)</span> is large. To keep logarithmic startup latency without that byte penalty, double-tree schedules split the tensor between two binary trees in which ranks take complementary forwarding roles, recovering near-optimal byte volume. When <span class="math inline">\(\DeviceCount\)</span> is a power of two, recursive halving-doubling schedules achieve optimal byte volume through pairwise exchanges that halve and then double chunk sizes in logarithmic rounds (these schedules are developed in <strong><a href="../05_collective_communication/05_collective_communication.html#sec-communication-collective-operations-collective-operations-allreduce-algorithms-7545">AllReduce Algorithms and Topologies</a></strong>). Hierarchical schedules instead preserve the ring’s total byte floor while keeping most traffic on fast intra-node links, so each accelerator sends only a fraction of the tensor across slower inter-node links.</p>
 </div></details>
 </div>
-<p>The Fleet Law and the AllReduce bound predict the time of one step; the scaling efficiency bound measures how far the resulting speedup falls short of ideal. Comparing multi-device runtime against a single-device baseline turns those exposed communication and synchronization terms into a direct measure of how much of the added hardware becomes speedup.</p>
+<p>For an uncompressed tensor, the AllReduce bound rules out any point-to-point schedule in which every rank sends fewer bytes than it would in the ring. To estimate the time of one step with the Fleet Law, an engineer uses the sustained compute rate for local work and the collective schedule, startup latency, and effective link bandwidth for the exchange. The engineer then adds synchronization waits and subtracts any time during which communication or coordination overlaps computation. The scaling efficiency bound measures how far the resulting speedup falls short of ideal. By comparing multi-device runtime against a single-device baseline, it turns those exposed communication and synchronization terms into a direct measure of how much of the added hardware becomes speedup.</p>
 <div id="pri-scaling-efficiency" class="callout callout-principle" title="The scaling efficiency bound">
 <p></p><details class="callout-principle fbx-simplebox fbx-default" open=""><summary><strong>Principle 12: The scaling efficiency bound</strong></summary><div><strong>Bound</strong>: For a fixed amount of training work, adding devices reduces the computation assigned to each device, but the communication and synchronization terms of the Fleet Law limit the resulting speedup. <span class="math display">\[ \ScalingEfficiency = \frac{\SingleDeviceRunTime}{\DeviceCount\times \MultiDeviceRunTime} \]</span> Here, <span class="math inline">\(\SingleDeviceRunTime\)</span> and <span class="math inline">\(\MultiDeviceRunTime\)</span> are the times to complete the same work on one and <span class="math inline">\(\DeviceCount\)</span> devices, respectively. The ratio measures achieved speedup as a fraction of ideal linear speedup.<p></p>
-<p><strong>Implication</strong>: Perfect linear scaling (<span class="math inline">\(\ScalingEfficiency = 1.0\)</span>) is the ideal baseline, not a practical target. Real systems fall short of it by an amount that depends on the workload, the fabric, and the parallelism layout. Under pure data parallelism at fixed global work, the shortfall grows with <span class="math inline">\(\DeviceCount\)</span> because the compute term keeps shrinking while the ring’s bandwidth term stays near <span class="math inline">\(2\CollectivePayloadSize/\LinkBandwidth\)</span>, the scaling wall of data parallelism. Trying to preserve per-device compute by growing the global batch with <span class="math inline">\(\DeviceCount\)</span> runs into a statistical limit instead: beyond a workload’s critical batch size (the crossover where averaging larger batches stops shrinking optimization steps proportionally), added data-parallel width buys little further loss reduction per step. The gap between <span class="math inline">\(\ScalingEfficiency = 1.0\)</span> and the achieved efficiency captures losses from communication and coordination as well as load imbalance or other limits on parallel execution.</p>
+<p><strong>Implication</strong>: Perfect linear scaling (<span class="math inline">\(\ScalingEfficiency = 1.0\)</span>) is the ideal baseline, not a practical target. Real systems fall short of it by an amount that depends on the workload, the fabric, and the parallelism layout. Under pure data parallelism at fixed global work, the shortfall grows with <span class="math inline">\(\DeviceCount\)</span> because the compute term keeps shrinking while the ring’s bandwidth term stays near <span class="math inline">\(2\CollectivePayloadSize/\LinkBandwidth\)</span>. This is the scaling wall of data parallelism. Trying to preserve per-device compute by growing the global batch with <span class="math inline">\(\DeviceCount\)</span> runs into a statistical limit instead. Beyond a workload’s critical batch size (the crossover where averaging larger batches stops shrinking optimization steps proportionally), added data-parallel width buys little further loss reduction per step. The gap between <span class="math inline">\(\ScalingEfficiency = 1.0\)</span> and the achieved efficiency captures losses from communication and coordination as well as load imbalance or other limits on parallel execution.</p>
 </div></details>
 </div>
 <p>Even when communication and coordination are tuned, a larger fleet fails often enough that progress itself must be protected. Without periodic state snapshots, a single device or link failure that ends the job discards every step completed since the run began.</p>
 <div id="pri-young-daly" class="callout callout-principle" title="The Young-Daly checkpoint interval">
 <p></p><details class="callout-principle fbx-simplebox fbx-default" open=""><summary><strong>Principle 13: The Young-Daly checkpoint interval</strong></summary><div><strong>Heuristic</strong>: The first-order checkpoint model balances the cost of writing the checkpoint (<span class="math inline">\(\CheckpointWriteTime\)</span>) against the expected cost of reworking lost progress when system-level failures occur with mean time between failures <span class="math inline">\(\SystemMtbf\)</span>. For long runs with approximately constant failure rates and checkpoint write times small relative to MTBF, its optimal checkpoint interval (<span class="math inline">\(\OptimalCheckpointInterval\)</span>) is: <span class="math display">\[ \OptimalCheckpointInterval = \sqrt{2 \cdot \CheckpointWriteTime \cdot \SystemMtbf} \]</span><p></p>
-<p><strong>Implication</strong>: Checkpointing consumes time and storage bandwidth. When more participating components reduce job MTBF, the model favors shorter intervals; if job MTBF falls in inverse proportion to the component count, the overhead at the optimum grows roughly as the square root of that count. Faster checkpoint writes can reduce that overhead. Correlated failures, variable write times, and recovery requirements need additional analysis before the interval becomes an operational schedule.</p>
+<p><strong>Implication</strong>: Checkpointing consumes time and storage bandwidth. When more participating components reduce job MTBF, the model favors shorter intervals. If checkpoint write time stays fixed and job MTBF falls in inverse proportion to the component count, the overhead at the optimum grows roughly as the square root of that count. Faster checkpoint writes can reduce that overhead. Correlated failures, variable write times, and recovery requirements need additional analysis before the interval becomes an operational schedule.</p>
 </div></details>
 </div>
 <p>Fault tolerance illustrates why reducing one cost requires checking the others. Saving more often reduces expected rework but increases storage traffic.</p>
 <div id="pri-conservation-overhead" class="callout callout-principle" title="The displacement of overhead">
 <p></p><details class="callout-principle fbx-simplebox fbx-default" open=""><summary><strong>Principle 14: The displacement of overhead</strong></summary><div><strong>Heuristic</strong>: Distributed ML optimizations often relocate overhead among Compute, Communication, and Coordination (the C<span class="math inline">\(^3\)</span> taxonomy). Reducing one term can increase another, so designs must evaluate all three.<p></p>
-<p><strong>Implication</strong>: Asynchronous training can eliminate global coordination barriers (<span class="math inline">\(\SynchronizationTime(\DeviceCount) \to 0\)</span>) but may introduce gradient staleness that requires additional training iterations—and therefore more total compute—to reach the same target quality. Pipeline parallelism can reduce communication volume relative to finer-grained model partitioning but adds pipeline bubble time (<span class="math inline">\(\SynchronizationTime(\DeviceCount) \uparrow\)</span>). Likewise, checkpointing more frequently cuts lost rework at the cost of extra storage and write traffic, and waiting for a compact placement reduces collective traffic over slower links while lengthening queue wait. The C<span class="math inline">\(^3\)</span> taxonomy reveals where each design pays its overhead.</p>
+<p><strong>Implication</strong>: Asynchronous training can eliminate global coordination barriers (<span class="math inline">\(\SynchronizationTime(\DeviceCount) \to 0\)</span>) but may introduce gradient staleness that requires additional training iterations and therefore more total compute to reach the same target quality. Pipeline parallelism can reduce communication volume relative to finer-grained model partitioning but adds pipeline bubble time (<span class="math inline">\(\SynchronizationTime(\DeviceCount) \uparrow\)</span>). Likewise, checkpointing more frequently cuts lost rework at the cost of extra storage and write traffic, and waiting for a compact placement reduces collective traffic over slower links but lengthens queue wait. The C<span class="math inline">\(^3\)</span> taxonomy reveals where each design pays its overhead.</p>
 </div></details>
 </div>
 <p>Accounting for overhead inside one job leaves a fleet-level question open, because many jobs compete for the same machines and a share of the fleet is worth something only if the job can run on it. Granting accelerators without the interconnect topology, power, or storage bandwidth a synchronous workload requires can leave those devices unusable or underused.</p>
 <div id="pri-feasibility-before-fairness" class="callout callout-principle" title="The feasibility-before-fairness principle">
-<p></p><details class="callout-principle fbx-simplebox fbx-default" open=""><summary><strong>Principle 15: The feasibility-before-fairness principle</strong></summary><div><strong>Policy</strong>: A gang allocation for a synchronous job requires atomic allocation (every member is granted at once) and topology-feasible placement (the members sit within the interconnect domains the job’s parallelism requires) to complete training steps. Its power and I/O allocation must also support the rate of progress promised at admission. Missing required gang members or placement can prevent execution; insufficient power or I/O capacity can reduce progress below the admitted rate.<p></p>
-<p><strong>Implication</strong>: Fairness policies such as dominant-resource fairness (which equalizes each tenant’s largest normalized share across GPUs, CPUs, memory, and network, developed in <strong><a href="../08_fleet_orchestration/08_fleet_orchestration.html#sec-fleet-orchestration">Fleet Orchestration</a></strong>) deliver useful progress only when they choose among feasible allocations. A scheduler must first filter for feasible bundles and only then apply its fairness policy to them; a fair share of accelerators on which the job cannot run is idle capacity charged to a tenant. Feasibility constraints can deliberately leave accelerators idle, and that idle capacity is the price of keeping every admitted job productive.</p>
+<p></p><details class="callout-principle fbx-simplebox fbx-default" open=""><summary><strong>Principle 15: The feasibility-before-fairness principle</strong></summary><div><strong>Policy</strong>: To complete training steps, a synchronous job needs a gang allocation that is atomic (every member is granted at once) and a placement that is topology-feasible (the members sit within the interconnect domains the job’s parallelism requires). Its power and I/O allocation must also support the rate of progress promised at admission. Missing required gang members or placement can prevent execution, while insufficient power or I/O capacity can reduce progress below the admitted rate.<p></p>
+<p><strong>Implication</strong>: Fairness policies such as dominant-resource fairness (which equalizes each tenant’s largest normalized share across resources, as <strong><a href="../08_fleet_orchestration/08_fleet_orchestration.html#sec-fleet-orchestration-drf-worked-allocation">Dominant-resource fairness allocation</a></strong> shows) deliver useful progress only when they choose among feasible allocations. A scheduler must first filter for feasible bundles and only then apply its fairness policy to them, because a fair share of accelerators on which the job cannot run is idle capacity charged to a tenant. Feasibility constraints can deliberately leave accelerators idle, and that idle capacity is the price of keeping every admitted job productive.</p>
 </div></details>
 </div>
-<p>Part II develops these constraints across the four chapters of the Distribution band in dependency order, beginning with collective communication (<strong><a href="../05_collective_communication/05_collective_communication.html#sec-collective-communication">Collective Communication</a></strong>). Collective communication establishes how groups of workers combine and redistribute information across the fabric and what each exchange costs. Distributed training then partitions a workload and decides which exchanges and synchronization boundaries its partitions incur. Fault tolerance protects the resulting progress against failure, and fleet orchestration allocates shared resources to jobs with those communication and recovery needs, admitting only allocations the jobs can actually use. Orchestration decides how much of the fleet a job holds and where it sits, while fault tolerance decides how much of that held time becomes retained progress.</p>
-<p>In Fleet Law terms (<strong><a href="../01_introduction/01_introduction.html#eq-fleet-law">equation 1.3</a></strong>), collective communication shrinks <span class="math inline">\(\CommunicationTime(\DeviceCount)\)</span> and enlarges <span class="math inline">\(\OverlappedTime\)</span>. Distributed training decides how <span class="math inline">\(\IronLawComputeTime/\DeviceCount\)</span> is divided and determines both the collective traffic in <span class="math inline">\(\CommunicationTime(\DeviceCount)\)</span> and the in-step synchronization costs—such as pipeline bubbles and barrier waits—in <span class="math inline">\(\SynchronizationTime(\DeviceCount)\)</span>. Fault tolerance bounds the run-level checkpoint, recovery, and rework overhead that, amortized over completed steps, enters <span class="math inline">\(\SynchronizationTime(\DeviceCount)\)</span> on long jobs. Fleet orchestration protects <span class="math inline">\(\CommunicationTime(\DeviceCount)\)</span> through topology-feasible placement, manages the amortized checkpoint-and-restart cost of preempting running jobs, and governs the pre-step queue wait and gang admission that sit outside any single step. The same chapters also set the fleet-level envelope for serving, since replicas draw on the same shared scheduler and face the same underlying hardware failure rates, even though interactive latency budgets invert recovery from checkpoint-and-restart to redundant replicas, failover routing, and graceful degradation. Together, they develop the algorithmic and operational discipline that turns the physical fleet of Part I into a working distributed system.</p>
+<p>Part II develops these constraints across the four chapters of the Distribution band in dependency order, beginning with collective communication (<strong><a href="../05_collective_communication/05_collective_communication.html#sec-collective-communication">Collective Communication</a></strong>), which establishes how groups of workers combine and redistribute information across the fabric and what each exchange costs. Distributed training then partitions a workload and decides which exchanges and synchronization boundaries its partitions incur. Fault tolerance protects the resulting progress against failure. Fleet orchestration allocates shared resources to jobs with those communication and recovery needs, admitting only allocations the jobs can actually use. Orchestration decides how much of the fleet a job holds and where it sits, while fault tolerance decides how much of that held time becomes retained progress.</p>
+<p>Each chapter acts on particular terms of the Fleet Law (<strong><a href="../01_introduction/01_introduction.html#eq-fleet-law">equation 1.4</a></strong>). Choosing a collective schedule can reduce <span class="math inline">\(\CommunicationTime(\DeviceCount)\)</span>, and running transfers alongside independent computation can increase <span class="math inline">\(\OverlappedTime\)</span>. Distributed training decides how <span class="math inline">\(\IronLawComputeTime/\DeviceCount\)</span> is divided. It also determines both the collective traffic in <span class="math inline">\(\CommunicationTime(\DeviceCount)\)</span> and the in-step synchronization costs, such as pipeline bubbles and barrier waits, in <span class="math inline">\(\SynchronizationTime(\DeviceCount)\)</span>. On long jobs, an engineer averages exposed checkpoint and recovery pauses over retained steps and charges the result to <span class="math inline">\(\SynchronizationTime(\DeviceCount)\)</span>. The engineer divides the time spent executing discarded steps by the same count and adds that cost separately to the estimate of elapsed time per retained step. Fleet orchestration protects <span class="math inline">\(\CommunicationTime(\DeviceCount)\)</span> through topology-feasible placement and manages the amortized checkpoint-and-restart cost of preempting running jobs. It also governs the pre-step queue wait and gang admission that sit outside any single step. The same chapters set the fleet-level envelope for serving, since replicas draw on the same shared scheduler and face the same underlying hardware failure rates. Interactive latency budgets, however, invert recovery from checkpoint-and-restart to redundant replicas, failover routing, and graceful degradation. Together, the chapters develop the algorithmic and operational discipline that turns the physical fleet of Part I into a working distributed system.</p>
 
 
 </section>

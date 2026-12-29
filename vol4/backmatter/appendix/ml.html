@@ -53,7 +53,7 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../../">
+<meta name="quarto:offset" content="../../">
 <link href="control.html" rel="next">
 <link href="../references.html" rel="prev">
 <link href="../../shared/assets/images/icons/favicon.png" rel="icon" type="image/png">
@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-300cd2ebec3d32404a30b63866215404.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-254611196dfb1a44c4079ca4209af931.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-33592b42fab0d0710a7164b5765b6827.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-254611196dfb1a44c4079ca4209af931.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-b33f5367e3d079a41ce3894af7fe5583.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-50bd017b6be4b0eeb026537e1b7f96c9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-b33f5367e3d079a41ce3894af7fe5583.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../../site_libs/quarto-contrib/foldbox/foldbox.css" rel="stylesheet">
 <script src="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
 <link href="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
@@ -113,6 +113,9 @@ div.csl-indent {
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -123,9 +126,11 @@ div.csl-indent {
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -196,7 +201,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -247,12 +258,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -852,7 +862,7 @@ $$
 \newcommand{\ActiveContactIndex}{k}
 \newcommand{\ActiveControlTorque}{\mathbf{u}_{\text{active}}}
 \newcommand{\ActiveInferencePower}{P_{\text{active}}}
-\newcommand{\ActiveLeaseCount}{N_{\text{active}}}
+\newcommand{\ActiveLeaseCount}{N_{\text{lease}}}
 \newcommand{\ActiveMotionDuration}{T_{\text{motion}}}
 \newcommand{\ActiveParameterCount}{P_{\text{model}}}
 \newcommand{\ActivePrefillRequestSet}{\mathcal{P}_{\text{active}}}
@@ -938,7 +948,7 @@ $$
 \newcommand{\AisleWidth}{w}
 \newcommand{\AlertCheckCount}{N_{\text{tests}}}
 \newcommand{\AlertFalsePositiveRate}{\alpha_{\text{fp}}}
-\newcommand{\AlgorithmTaxonomyAxis}{\mathsf{Algorithm}}
+\newcommand{\AlgorithmTaxonomyAxis}{\text{A}}
 \newcommand{\AliasedVibrationFrequency}{f_{\text{alias}}}
 \newcommand{\AliasingHarmonicIndex}{k}
 \newcommand{\AllGatherCompletionTime}{T_{\text{allgather}}}
@@ -1329,7 +1339,6 @@ $$
 \newcommand{\CallPreparationTime}{T_{\text{prep}}}
 \newcommand{\CallTailProbability}{p_{\text{tail}}}
 \newcommand{\CallUsefulWorkTime}{W}
-\newcommand{\CameraCenterArcPosition}{x_{\text{rot}}}
 \newcommand{\CameraExtrinsicRotation}{\mathbf{R}_{bc}}
 \newcommand{\CameraExtrinsicTransform}{\mathbf{T}_{bc}}
 \newcommand{\CameraExtrinsicTranslation}{\mathbf{p}_{bc}}
@@ -1538,7 +1547,7 @@ $$
 \newcommand{\ClockConversionBound}{\epsilon_{\text{sync}}}
 \newcommand{\ClockConversionIntercept}{b_{\text{clk}}}
 \newcommand{\ClockConversionSlope}{a}
-\newcommand{\ClockFrequency}{f}
+\newcommand{\ClockFrequency}{f_{\text{clk}}}
 \newcommand{\ClockOffset}{\theta_{\text{offset}}}
 \newcommand{\ClockPeriod}{T_{\text{clk}}}
 \newcommand{\ClockSynchronizationSkew}{\delta_{\text{skew}}}
@@ -1818,7 +1827,6 @@ $$
 \newcommand{\CountedFailureIndicator}{e}
 \newcommand{\CovariateDriftBound}{\mathcal{O}(S^2 \epsilon)}
 \newcommand{\CoverageFactor}{k}
-\newcommand{\CpuEnergy}{E_{\text{CPU}}}
 \newcommand{\CredibleBrakingDeceleration}{a_{\text{brake}}}
 \newcommand{\CreditWindowCapacity}{N_{\text{win}}}
 \newcommand{\CriticActionReturnEstimate}{Q_{\phi}}
@@ -1891,13 +1899,13 @@ $$
 \newcommand{\DataStallFraction}{f_{\text{stall}}}
 \newcommand{\DataStorageCost}{C_{\text{store}}}
 \newcommand{\DataSupplyRate}{R_{\text{data}}}
-\newcommand{\DataTaxonomyAxis}{\mathsf{Data}}
+\newcommand{\DataTaxonomyAxis}{\text{D}}
 \newcommand{\DataVolume}{D_{\text{vol}}}
 \newcommand{\DatasetQuery}{f}
 \newcommand{\DatasetQueryResult}{v}
 \newcommand{\DatasetShardCount}{K_{\text{shards}}}
 \newcommand{\DatasetSize}{D}
-\newcommand{\DatasetTransferTime}{T}
+\newcommand{\DatasetTransferTime}{T_{\text{xfer}}}
 \newcommand{\DcBusBulkCapacitance}{C_{\text{bus}}}
 \newcommand{\DcBusOvervoltageThreshold}{V_{\text{max\_safe}}}
 \newcommand{\DcBusVoltage}{V_{\text{bus}}}
@@ -2242,7 +2250,7 @@ $$
 \newcommand{\ErasureDataFragmentCount}{d}
 \newcommand{\ErasureParityFragmentCount}{m}
 \newcommand{\ErroneousPredictionCost}{C_{\text{error}}}
-\newcommand{\ErrorBudgetConsumption}{B}
+\newcommand{\ErrorBudgetConsumption}{B_{\text{err}}}
 \newcommand{\ErrorCovarianceDerivative}{\dot{\mathbf{P}}}
 \newcommand{\ErrorFeedbackResidual}{\mathbf{e}}
 \newcommand{\ErrorFeedbackResidualElement}{e}
@@ -2653,7 +2661,6 @@ $$
 \newcommand{\GpdCumulativeDistribution}{F_{\text{GPD}}}
 \newcommand{\GpdScaleParameter}{\tilde{\sigma}}
 \newcommand{\GpuAvailability}{A_{\text{GPU}}}
-\newcommand{\GpuEnergy}{E_{\text{GPU}}}
 \newcommand{\GpuFailureRate}{\lambda_{\text{GPU}}}
 \newcommand{\GpuMttf}{\text{MTTF}_{\text{GPU}}}
 \newcommand{\GpuTopologicalDistance}{d}
@@ -2893,7 +2900,7 @@ $$
 \newcommand{\InputChannelCount}{C_{\text{in}}}
 \newcommand{\InputChannelIndex}{c}
 \newcommand{\InputColumnLieDerivativeOperator}{L_{\mathbf{g}_j}}
-\newcommand{\InputConsumerAcceleratorCount}{N_{\text{GPU}}}
+\newcommand{\InputConsumerAcceleratorCount}{N_{\text{in}}}
 \newcommand{\InputCoordinateCount}{d}
 \newcommand{\InputDistribution}{p(x)}
 \newcommand{\InputFeatureIndex}{i}
@@ -3129,7 +3136,6 @@ $$
 \newcommand{\LatencyQuantileFunction}{Q_p}
 \newcommand{\LatencyRewardExponent}{\beta_{\text{lat}}}
 \newcommand{\LatencySlo}{L_{\text{lat,SLO}}}
-\newcommand{\LatentActionComponent}{u}
 \newcommand{\LatentComponentMean}{\mu_{\phi, j}}
 \newcommand{\LatentComponentStandardDeviation}{\sigma_{\phi, j}}
 \newcommand{\LatentDimension}{d_z}
@@ -3300,7 +3306,7 @@ $$
 \newcommand{\LyapunovPositivityMargin}{\epsilon_{\text{pos}}}
 \newcommand{\LyapunovSublevelSet}{\Omega_c}
 \newcommand{\MacAccumulator}{\text{acc}}
-\newcommand{\MachineTaxonomyAxis}{\mathsf{Machine}}
+\newcommand{\MachineTaxonomyAxis}{\text{M}}
 \newcommand{\MahalanobisDistance}{d_M}
 \newcommand{\ManifestTrackIndex}{k}
 \newcommand{\ManipulatorBaseFrame}{\mathcal{F}_{\text{base}}}
@@ -3402,7 +3408,6 @@ $$
 \newcommand{\MeasurementWindowStart}{t_{\text{start}}}
 \newcommand{\MechanicalEnergy}{E_{\text{mech}}}
 \newcommand{\MechanicalEnergyDerivative}{\dot{E}_{\text{mech}}}
-\newcommand{\MechanicalImpedanceMap}{Z}
 \newcommand{\MechanicalPlantState}{\mathbf{x}}
 \newcommand{\MechanicalWork}{W}
 \newcommand{\MechanismAcceptanceProbability}{p'_{\text{acc}}}
@@ -3417,7 +3422,6 @@ $$
 \newcommand{\MemoryEntryDeathGeneration}{g_{\text{death}}}
 \newcommand{\MemoryHierarchyLevelCount}{N_{\text{mem}}}
 \newcommand{\MemoryHoldDuringWait}{O_{\text{mem}}}
-\newcommand{\MemorySubsystemEnergy}{E_{\text{memory}}}
 \newcommand{\MergedAttentionOutput}{\mathbf{O}^{\text{new}}}
 \newcommand{\MergedSoftmaxMaximum}{m^{\text{new}}}
 \newcommand{\MergedSoftmaxNormalizer}{z^{\text{new}}}
@@ -3884,7 +3888,6 @@ $$
 \newcommand{\PerWorkerBatchSize}{B_{\text{per-worker}}}
 \newcommand{\PerceptionDepthCovariance}{\boldsymbol{\Sigma}_{\text{depth}}}
 \newcommand{\PerceptionDispatchTime}{t_{\text{IPC}}}
-\newcommand{\PerceptionErrorScale}{\epsilon_{\text{scale}}}
 \newcommand{\PeriodicPeakWindingTemperature}{T_{\text{peak}}}
 \newcommand{\PeriodicTaskCount}{n}
 \newcommand{\PermanentMagnetFluxLinkage}{\lambda_{\text{pm}}}
@@ -3975,7 +3978,6 @@ $$
 \newcommand{\PolicyEnsembleCovariance}{\boldsymbol{\Sigma}_{\pi}}
 \newcommand{\PolicyEntropy}{\mathcal{H}}
 \newcommand{\PolicyGaussianMean}{\boldsymbol{\mu}_{\theta}}
-\newcommand{\PolicyGaussianMeanComponent}{\mu^{\pi}}
 \newcommand{\PolicyGaussianStandardDeviation}{\boldsymbol{\sigma}_{\theta}}
 \newcommand{\PolicyGradientBaseline}{b}
 \newcommand{\PolicyGradientEstimate}{\widehat{g}}
@@ -4167,7 +4169,7 @@ $$
 \newcommand{\ProposedGripperCommandSequence}{\mathbf{g}_{1:H}}
 \newcommand{\ProposedJointPositionSequence}{\mathbf{Q}_{1:H}}
 \newcommand{\ProposedJointVelocitySequence}{\dot{\mathbf{Q}}_{1:H}}
-\newcommand{\ProposedOperation}{o}
+\newcommand{\ProposedOperation}{o_{\text{prop}}}
 \newcommand{\ProposerConfidenceScore}{\hat{p}}
 \newcommand{\ProposerEvaluationRate}{f}
 \newcommand{\ProposerInferenceTime}{t_{\text{infer}}}
@@ -4250,7 +4252,6 @@ $$
 \newcommand{\QueueingLatency}{L_{\text{lat,queue}}}
 \newcommand{\QuiescentJunctionTemperature}{T_{\text{j},\text{target}}}
 \newcommand{\QuiescentSocPower}{P_{\text{base}}}
-\newcommand{\QuinticBlendCoefficient}{\mathbf{a}}
 \newcommand{\QuotaReductionSensitivity}{\gamma_{\text{rate}}}
 \newcommand{\RadarChirpSweepSpan}{\text{BW}_{\text{chirp}}}
 \newcommand{\RadarRangeResolution}{\Delta R}
@@ -4352,7 +4353,6 @@ $$
 \newcommand{\ReferenceJointPosition}{q_{\text{reference}}}
 \newcommand{\ReferenceJointPositions}{\mathbf{q}^{\text{ref}}}
 \newcommand{\ReferenceJointVelocities}{\dot{\mathbf{q}}^{\text{ref}}}
-\newcommand{\ReferenceLogProbabilitySum}{\Delta_{\text{ref}}}
 \newcommand{\ReferenceMixingProbability}{\lambda}
 \newcommand{\ReferenceNextTokenDistribution}{q}
 \newcommand{\ReferencePolicy}{\pi_{\text{ref}}}
@@ -4673,7 +4673,6 @@ $$
 \newcommand{\SeamActualAccelerations}{\ddot{\mathbf{q}}_{\text{actual}}}
 \newcommand{\SeamActualConfiguration}{\mathbf{q}_{\text{actual}}}
 \newcommand{\SeamActualVelocities}{\dot{\mathbf{q}}_{\text{actual}}}
-\newcommand{\SeamBlendReference}{\mathbf{s}}
 \newcommand{\SeamBridgeDuration}{T_{\text{blend}}}
 \newcommand{\SeamBridgePosition}{q_{\text{blend}}}
 \newcommand{\SeamInstant}{t_{\text{seam}}}
@@ -4830,7 +4829,6 @@ $$
 \newcommand{\SisaShardCount}{K}
 \newcommand{\SisaTrainingShard}{S}
 \newcommand{\SixthHarmonicTorqueRipple}{\tau_{\text{ripple}}}
-\newcommand{\SkewDisplacementEnvelope}{d_{\text{skew}}}
 \newcommand{\SkillSelectionDistribution}{p_{\text{skill}}}
 \newcommand{\SlaveDriveCount}{S}
 \newcommand{\SlaveDriveIndex}{s}
@@ -4912,7 +4910,6 @@ $$
 \newcommand{\SquareGemmDimension}{N}
 \newcommand{\SquaredGaussianSumQuantile}{\chi}
 \newcommand{\SquaredRadiusSubstitution}{u}
-\newcommand{\SquashedActionComponent}{a_{\text{sq}}}
 \newcommand{\SramCapacity}{M_{\text{SRAM}}}
 \newcommand{\StabilizationErrorThreshold}{\epsilon_{\text{stable}}}
 \newcommand{\StabilizationSlewCeiling}{j_{\text{stable}}}
@@ -5293,7 +5290,7 @@ $$
 \newcommand{\TokenVocabulary}{\mathcal{V}}
 \newcommand{\TokenizationTime}{T_{\text{tokenize}}}
 \newcommand{\ToleranceEllipsoidMatrix}{\mathbf{E}}
-\newcommand{\ToleratedFailureProbability}{\epsilon}
+\newcommand{\ToleratedFailureProbability}{\epsilon_{\text{fail}}}
 \newcommand{\ToleratedPositionError}{\epsilon_{\text{pos}}}
 \newcommand{\TombstonedNodeSet}{V_{\text{tomb}}}
 \newcommand{\TombstonedRecordFraction}{\rho_{\text{dead}}}
@@ -5552,12 +5549,10 @@ $$
 \newcommand{\UnloadedTickExecutionTime}{t_{\text{unloaded}}}
 \newcommand{\UnmitigatedHardwareFaultRate}{\lambda_{\text{unmitigated}}}
 \newcommand{\UnmodeledCommandPathDelay}{\Delta t_{\text{bus}}}
-\newcommand{\UnobservableForceOffset}{\Delta}
 \newcommand{\UnobservedUnknownSpace}{\mathcal{M}_{\text{unknown}}}
 \newcommand{\UnprojectionJacobian}{\mathbf{J}_{\text{unproj}}}
 \newcommand{\UnreservedStopDelay}{\delta}
 \newcommand{\UnshardedLocalExecutionTime}{T_{\text{compute}}}
-\newcommand{\UnsquashedLatentAction}{\mathbf{u}}
 \newcommand{\UntilPrefixTime}{t''}
 \newcommand{\UpdatedErrorCovariance}{\mathbf{P}_{k|k}}
 \newcommand{\UpdatedModelParameters}{\theta_{\text{new}}}
@@ -5601,8 +5596,7 @@ $$
 \newcommand{\VerifierFalseRejectionRate}{\epsilon_{\text{FR}}}
 \newcommand{\VerifierPassProbability}{q}
 \newcommand{\VerifierPrecision}{\Pi_{V}}
-\newcommand{\VerifierTimeout}{T_{\text{out}}}
-\newcommand{\VerifierTrueAcceptanceRate}{u}
+\newcommand{\VerifierTimeout}{T_{\text{ver}}}
 \newcommand{\VersionSkewBound}{k_{\text{skew}}}
 \newcommand{\VertexSlotTime}{d}
 \newcommand{\VerticalFocalLength}{f_y}
@@ -5624,7 +5618,6 @@ $$
 \newcommand{\VoxelBlockCoordinate}{\mathbf{b}}
 \newcommand{\VoxelBlockEdgeLength}{L_{\text{blk}}}
 \newcommand{\VoxelCenterPosition}{\mathbf{p}_{\text{vox}}}
-\newcommand{\VoxelIndex}{i_{\text{vox}}}
 \newcommand{\VoxelOccupancyState}{m}
 \newcommand{\VoxelPitch}{r}
 \newcommand{\VoxelStorageSize}{s_{\text{voxel}}}
@@ -5931,41 +5924,14 @@ $$
 <script src="../../shared/assets/scripts/version-link.js" defer=""></script>
 <script src="../../shared/assets/scripts/subscribe-modal.js" defer=""></script>
 <style>
-.callout-notebook {
-  --color1: #F4F7FA;
-  --color2: #3F6077;
-  --border-color: #3F6077;
-  --background-color: rgba(63, 96, 119, 0.04);
-  --title-background-color: rgba(63, 96, 119, 0.04);
-  --dark-background-color: rgba(63, 96, 119, 0.12);
-  --dark-title-background-color: rgba(63, 96, 119, 0.12);
-}
-.callout-war-story {
-  --color1: #FEF2F2;
-  --color2: #C53030;
-  --border-color: #C53030;
-  --background-color: rgba(197, 48, 48, 0.04);
-  --title-background-color: rgba(197, 48, 48, 0.04);
-  --dark-background-color: rgba(197, 48, 48, 0.12);
-  --dark-title-background-color: rgba(197, 48, 48, 0.12);
-}
-.callout-code {
-  --color1: #F2F4F8;
-  --color2: #3C4858;
-  --border-color: #3C4858;
-  --background-color: rgba(60, 72, 88, 0.04);
-  --title-background-color: rgba(60, 72, 88, 0.04);
-  --dark-background-color: rgba(60, 72, 88, 0.12);
-  --dark-title-background-color: rgba(60, 72, 88, 0.12);
-}
-.callout-caution {
-  --color1: #FFFBEB;
-  --color2: #D97706;
-  --border-color: #D97706;
-  --background-color: rgba(217, 119, 6, 0.04);
-  --title-background-color: rgba(217, 119, 6, 0.04);
-  --dark-background-color: rgba(217, 119, 6, 0.12);
-  --dark-title-background-color: rgba(217, 119, 6, 0.12);
+.callout-lighthouse {
+  --color1: #FDF8E6;
+  --color2: #B8860B;
+  --border-color: #B8860B;
+  --background-color: rgba(184, 134, 11, 0.04);
+  --title-background-color: rgba(184, 134, 11, 0.04);
+  --dark-background-color: rgba(184, 134, 11, 0.12);
+  --dark-title-background-color: rgba(184, 134, 11, 0.12);
 }
 .callout-case-study {
   --color1: #FEF2F2;
@@ -5976,59 +5942,14 @@ $$
   --dark-background-color: rgba(197, 48, 48, 0.12);
   --dark-title-background-color: rgba(197, 48, 48, 0.12);
 }
-.callout-chapter-connection {
-  --color1: #F1F5F9;
-  --color2: #64748B;
-  --border-color: #64748B;
-  --background-color: rgba(100, 116, 139, 0.04);
-  --title-background-color: rgba(100, 116, 139, 0.04);
-  --dark-background-color: rgba(100, 116, 139, 0.12);
-  --dark-title-background-color: rgba(100, 116, 139, 0.12);
-}
-.callout-example {
-  --color1: #F0F8F6;
-  --color2: #148F77;
-  --border-color: #148F77;
-  --background-color: rgba(20, 143, 119, 0.04);
-  --title-background-color: rgba(20, 143, 119, 0.04);
-  --dark-background-color: rgba(20, 143, 119, 0.12);
-  --dark-title-background-color: rgba(20, 143, 119, 0.12);
-}
-.callout-checkpoint {
-  --color1: #F7FEE7;
-  --color2: #4D7C0F;
-  --border-color: #4D7C0F;
-  --background-color: rgba(77, 124, 15, 0.04);
-  --title-background-color: rgba(77, 124, 15, 0.04);
-  --dark-background-color: rgba(77, 124, 15, 0.12);
-  --dark-title-background-color: rgba(77, 124, 15, 0.12);
-}
-.callout-principle {
-  --color1: #F3F2FA;
-  --color2: #3D3B8E;
-  --border-color: #3D3B8E;
-  --background-color: rgba(61, 59, 142, 0.04);
-  --title-background-color: rgba(61, 59, 142, 0.04);
-  --dark-background-color: rgba(61, 59, 142, 0.12);
-  --dark-title-background-color: rgba(61, 59, 142, 0.12);
-}
-.callout-learning-objectives {
-  --color1: #E8F2EA;
-  --color2: #4A7C59;
-  --border-color: #4A7C59;
-  --background-color: rgba(74, 124, 89, 0.04);
-  --title-background-color: rgba(74, 124, 89, 0.04);
-  --dark-background-color: rgba(74, 124, 89, 0.12);
-  --dark-title-background-color: rgba(74, 124, 89, 0.12);
-}
-.callout-takeaways {
-  --color1: #FCF4F8;
-  --color2: #9D3C72;
-  --border-color: #9D3C72;
-  --background-color: rgba(157, 60, 114, 0.04);
-  --title-background-color: rgba(157, 60, 114, 0.04);
-  --dark-background-color: rgba(157, 60, 114, 0.12);
-  --dark-title-background-color: rgba(157, 60, 114, 0.12);
+.callout-notebook {
+  --color1: #F4F7FA;
+  --color2: #3F6077;
+  --border-color: #3F6077;
+  --background-color: rgba(63, 96, 119, 0.04);
+  --title-background-color: rgba(63, 96, 119, 0.04);
+  --dark-background-color: rgba(63, 96, 119, 0.12);
+  --dark-title-background-color: rgba(63, 96, 119, 0.12);
 }
 .callout-theorem {
   --color1: #F5F0FA;
@@ -6039,6 +5960,15 @@ $$
   --dark-background-color: rgba(107, 70, 193, 0.12);
   --dark-title-background-color: rgba(107, 70, 193, 0.12);
 }
+.callout-principle {
+  --color1: #F3F2FA;
+  --color2: #3D3B8E;
+  --border-color: #3D3B8E;
+  --background-color: rgba(61, 59, 142, 0.04);
+  --title-background-color: rgba(61, 59, 142, 0.04);
+  --dark-background-color: rgba(61, 59, 142, 0.12);
+  --dark-title-background-color: rgba(61, 59, 142, 0.12);
+}
 .callout-quiz-question {
   --color1: #F0F0F8;
   --color2: #5B4B8A;
@@ -6048,14 +5978,14 @@ $$
   --dark-background-color: rgba(91, 75, 138, 0.12);
   --dark-title-background-color: rgba(91, 75, 138, 0.12);
 }
-.callout-warning {
-  --color1: #FEF2F2;
-  --color2: #DC2626;
-  --border-color: #DC2626;
-  --background-color: rgba(220, 38, 38, 0.04);
-  --title-background-color: rgba(220, 38, 38, 0.04);
-  --dark-background-color: rgba(220, 38, 38, 0.12);
-  --dark-title-background-color: rgba(220, 38, 38, 0.12);
+.callout-caution {
+  --color1: #FFFBEB;
+  --color2: #D97706;
+  --border-color: #D97706;
+  --background-color: rgba(217, 119, 6, 0.04);
+  --title-background-color: rgba(217, 119, 6, 0.04);
+  --dark-background-color: rgba(217, 119, 6, 0.12);
+  --dark-title-background-color: rgba(217, 119, 6, 0.12);
 }
 .callout-colab {
   --color1: #FFF5E6;
@@ -6066,23 +5996,23 @@ $$
   --dark-background-color: rgba(255, 107, 53, 0.12);
   --dark-title-background-color: rgba(255, 107, 53, 0.12);
 }
-.callout-perspective {
-  --color1: #F7F8FA;
-  --color2: #4A5568;
-  --border-color: #4A5568;
-  --background-color: rgba(74, 85, 104, 0.04);
-  --title-background-color: rgba(74, 85, 104, 0.04);
-  --dark-background-color: rgba(74, 85, 104, 0.12);
-  --dark-title-background-color: rgba(74, 85, 104, 0.12);
+.callout-checkpoint {
+  --color1: #F7FEE7;
+  --color2: #4D7C0F;
+  --border-color: #4D7C0F;
+  --background-color: rgba(77, 124, 15, 0.04);
+  --title-background-color: rgba(77, 124, 15, 0.04);
+  --dark-background-color: rgba(77, 124, 15, 0.12);
+  --dark-title-background-color: rgba(77, 124, 15, 0.12);
 }
-.callout-resource-exercises {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+.callout-example {
+  --color1: #F0F8F6;
+  --color2: #148F77;
+  --border-color: #148F77;
+  --background-color: rgba(20, 143, 119, 0.04);
+  --title-background-color: rgba(20, 143, 119, 0.04);
+  --dark-background-color: rgba(20, 143, 119, 0.12);
+  --dark-title-background-color: rgba(20, 143, 119, 0.12);
 }
 .callout-definition {
   --color1: #F2F7FA;
@@ -6093,16 +6023,7 @@ $$
   --dark-background-color: rgba(79, 115, 150, 0.12);
   --dark-title-background-color: rgba(79, 115, 150, 0.12);
 }
-.callout-lighthouse {
-  --color1: #FDF8E6;
-  --color2: #B8860B;
-  --border-color: #B8860B;
-  --background-color: rgba(184, 134, 11, 0.04);
-  --title-background-color: rgba(184, 134, 11, 0.04);
-  --dark-background-color: rgba(184, 134, 11, 0.12);
-  --dark-title-background-color: rgba(184, 134, 11, 0.12);
-}
-.callout-resource-videos {
+.callout-resource-slides {
   --color1: #E0F2F1;
   --color2: #20B2AA;
   --border-color: #20B2AA;
@@ -6111,7 +6032,52 @@ $$
   --dark-background-color: rgba(32, 178, 170, 0.12);
   --dark-title-background-color: rgba(32, 178, 170, 0.12);
 }
-.callout-resource-slides {
+.callout-chapter-connection {
+  --color1: #F1F5F9;
+  --color2: #64748B;
+  --border-color: #64748B;
+  --background-color: rgba(100, 116, 139, 0.04);
+  --title-background-color: rgba(100, 116, 139, 0.04);
+  --dark-background-color: rgba(100, 116, 139, 0.12);
+  --dark-title-background-color: rgba(100, 116, 139, 0.12);
+}
+.callout-perspective {
+  --color1: #F7F8FA;
+  --color2: #4A5568;
+  --border-color: #4A5568;
+  --background-color: rgba(74, 85, 104, 0.04);
+  --title-background-color: rgba(74, 85, 104, 0.04);
+  --dark-background-color: rgba(74, 85, 104, 0.12);
+  --dark-title-background-color: rgba(74, 85, 104, 0.12);
+}
+.callout-war-story {
+  --color1: #FEF2F2;
+  --color2: #C53030;
+  --border-color: #C53030;
+  --background-color: rgba(197, 48, 48, 0.04);
+  --title-background-color: rgba(197, 48, 48, 0.04);
+  --dark-background-color: rgba(197, 48, 48, 0.12);
+  --dark-title-background-color: rgba(197, 48, 48, 0.12);
+}
+.callout-takeaways {
+  --color1: #FCF4F8;
+  --color2: #9D3C72;
+  --border-color: #9D3C72;
+  --background-color: rgba(157, 60, 114, 0.04);
+  --title-background-color: rgba(157, 60, 114, 0.04);
+  --dark-background-color: rgba(157, 60, 114, 0.12);
+  --dark-title-background-color: rgba(157, 60, 114, 0.12);
+}
+.callout-code {
+  --color1: #F2F4F8;
+  --color2: #3C4858;
+  --border-color: #3C4858;
+  --background-color: rgba(60, 72, 88, 0.04);
+  --title-background-color: rgba(60, 72, 88, 0.04);
+  --dark-background-color: rgba(60, 72, 88, 0.12);
+  --dark-title-background-color: rgba(60, 72, 88, 0.12);
+}
+.callout-resource-exercises {
   --color1: #E0F2F1;
   --color2: #20B2AA;
   --border-color: #20B2AA;
@@ -6129,63 +6095,48 @@ $$
   --dark-background-color: rgba(91, 75, 138, 0.12);
   --dark-title-background-color: rgba(91, 75, 138, 0.12);
 }
+.callout-learning-objectives {
+  --color1: #E8F2EA;
+  --color2: #4A7C59;
+  --border-color: #4A7C59;
+  --background-color: rgba(74, 124, 89, 0.04);
+  --title-background-color: rgba(74, 124, 89, 0.04);
+  --dark-background-color: rgba(74, 124, 89, 0.12);
+  --dark-title-background-color: rgba(74, 124, 89, 0.12);
+}
+.callout-resource-videos {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-warning {
+  --color1: #FEF2F2;
+  --color2: #DC2626;
+  --border-color: #DC2626;
+  --background-color: rgba(220, 38, 38, 0.04);
+  --title-background-color: rgba(220, 38, 38, 0.04);
+  --dark-background-color: rgba(220, 38, 38, 0.12);
+  --dark-title-background-color: rgba(220, 38, 38, 0.12);
+}
 </style>
 <style>
 @media (prefers-color-scheme: dark) {
-  details.callout-notebook {
+  details.callout-lighthouse {
     --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
   }
-  details.callout-notebook summary,
-  details.callout-notebook summary strong,
-  details.callout-notebook > summary {
+  details.callout-lighthouse summary,
+  details.callout-lighthouse summary strong,
+  details.callout-lighthouse > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-war-story {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-  details.callout-war-story summary,
-  details.callout-war-story summary strong,
-  details.callout-war-story > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-war-story code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-  details.callout-code summary,
-  details.callout-code summary strong,
-  details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-caution {
-    --text-color: #e6e6e6;
-    --background-color: rgba(217, 119, 6, 0.12);
-    --title-background-color: rgba(217, 119, 6, 0.12);
-    border-color: #D97706;
-  }
-  details.callout-caution summary,
-  details.callout-caution summary strong,
-  details.callout-caution > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-caution code {
+  details.callout-lighthouse code {
     color: #e6e6e6 !important;
   }
   details.callout-case-study {
@@ -6202,88 +6153,18 @@ $$
   details.callout-case-study code {
     color: #e6e6e6 !important;
   }
-  details.callout-chapter-connection {
+  details.callout-notebook {
     --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
   }
-  details.callout-chapter-connection summary,
-  details.callout-chapter-connection summary strong,
-  details.callout-chapter-connection > summary {
+  details.callout-notebook summary,
+  details.callout-notebook summary strong,
+  details.callout-notebook > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-  details.callout-example summary,
-  details.callout-example summary strong,
-  details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-  details.callout-checkpoint summary,
-  details.callout-checkpoint summary strong,
-  details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-checkpoint code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-  details.callout-principle summary,
-  details.callout-principle summary strong,
-  details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-  details.callout-learning-objectives summary,
-  details.callout-learning-objectives summary strong,
-  details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-  details.callout-takeaways summary,
-  details.callout-takeaways summary strong,
-  details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-takeaways code {
+  details.callout-notebook code {
     color: #e6e6e6 !important;
   }
   details.callout-theorem {
@@ -6300,6 +6181,20 @@ $$
   details.callout-theorem code {
     color: #e6e6e6 !important;
   }
+  details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+  details.callout-principle summary,
+  details.callout-principle summary strong,
+  details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
   details.callout-quiz-question {
     --text-color: #e6e6e6;
     --background-color: rgba(91, 75, 138, 0.12);
@@ -6314,18 +6209,18 @@ $$
   details.callout-quiz-question code {
     color: #e6e6e6 !important;
   }
-  details.callout-warning {
+  details.callout-caution {
     --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
+    --background-color: rgba(217, 119, 6, 0.12);
+    --title-background-color: rgba(217, 119, 6, 0.12);
+    border-color: #D97706;
   }
-  details.callout-warning summary,
-  details.callout-warning summary strong,
-  details.callout-warning > summary {
+  details.callout-caution summary,
+  details.callout-caution summary strong,
+  details.callout-caution > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-warning code {
+  details.callout-caution code {
     color: #e6e6e6 !important;
   }
   details.callout-colab {
@@ -6342,32 +6237,32 @@ $$
   details.callout-colab code {
     color: #e6e6e6 !important;
   }
-  details.callout-perspective {
+  details.callout-checkpoint {
     --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
   }
-  details.callout-perspective summary,
-  details.callout-perspective summary strong,
-  details.callout-perspective > summary {
+  details.callout-checkpoint summary,
+  details.callout-checkpoint summary strong,
+  details.callout-checkpoint > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-perspective code {
+  details.callout-checkpoint code {
     color: #e6e6e6 !important;
   }
-  details.callout-resource-exercises {
+  details.callout-example {
     --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
   }
-  details.callout-resource-exercises summary,
-  details.callout-resource-exercises summary strong,
-  details.callout-resource-exercises > summary {
+  details.callout-example summary,
+  details.callout-example summary strong,
+  details.callout-example > summary {
     color: #f0f0f0 !important;
   }
-  details.callout-resource-exercises code {
+  details.callout-example code {
     color: #e6e6e6 !important;
   }
   details.callout-definition {
@@ -6384,34 +6279,6 @@ $$
   details.callout-definition code {
     color: #e6e6e6 !important;
   }
-  details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-  details.callout-lighthouse summary,
-  details.callout-lighthouse summary strong,
-  details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-  details.callout-resource-videos summary,
-  details.callout-resource-videos summary strong,
-  details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
   details.callout-resource-slides {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
@@ -6424,6 +6291,90 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-resource-slides code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+  details.callout-chapter-connection summary,
+  details.callout-chapter-connection summary strong,
+  details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+  details.callout-perspective summary,
+  details.callout-perspective summary strong,
+  details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-perspective code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-war-story {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+  details.callout-war-story summary,
+  details.callout-war-story summary strong,
+  details.callout-war-story > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-war-story code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+  details.callout-takeaways summary,
+  details.callout-takeaways summary strong,
+  details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+  details.callout-code summary,
+  details.callout-code summary strong,
+  details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-code code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-exercises {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+  details.callout-resource-exercises summary,
+  details.callout-resource-exercises summary strong,
+  details.callout-resource-exercises > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
   details.callout-research-questions {
@@ -6440,61 +6391,61 @@ $$
   details.callout-research-questions code {
     color: #e6e6e6 !important;
   }
+  details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+  details.callout-learning-objectives summary,
+  details.callout-learning-objectives summary strong,
+  details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+  details.callout-resource-videos summary,
+  details.callout-resource-videos summary strong,
+  details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-warning {
+    --text-color: #e6e6e6;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
+  }
+  details.callout-warning summary,
+  details.callout-warning summary strong,
+  details.callout-warning > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
 }
-body.quarto-dark details.callout-notebook {
+body.quarto-dark details.callout-lighthouse {
     --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
   }
-body.quarto-dark details.callout-notebook summary,
-body.quarto-dark details.callout-notebook summary strong,
-body.quarto-dark details.callout-notebook > summary {
+body.quarto-dark details.callout-lighthouse summary,
+body.quarto-dark details.callout-lighthouse summary strong,
+body.quarto-dark details.callout-lighthouse > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-war-story {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-body.quarto-dark details.callout-war-story summary,
-body.quarto-dark details.callout-war-story summary strong,
-body.quarto-dark details.callout-war-story > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-war-story code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-body.quarto-dark details.callout-code summary,
-body.quarto-dark details.callout-code summary strong,
-body.quarto-dark details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-caution {
-    --text-color: #e6e6e6;
-    --background-color: rgba(217, 119, 6, 0.12);
-    --title-background-color: rgba(217, 119, 6, 0.12);
-    border-color: #D97706;
-  }
-body.quarto-dark details.callout-caution summary,
-body.quarto-dark details.callout-caution summary strong,
-body.quarto-dark details.callout-caution > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-caution code {
+body.quarto-dark details.callout-lighthouse code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-case-study {
@@ -6511,88 +6462,18 @@ body.quarto-dark details.callout-case-study > summary {
 body.quarto-dark details.callout-case-study code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-chapter-connection {
+body.quarto-dark details.callout-notebook {
     --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
   }
-body.quarto-dark details.callout-chapter-connection summary,
-body.quarto-dark details.callout-chapter-connection summary strong,
-body.quarto-dark details.callout-chapter-connection > summary {
+body.quarto-dark details.callout-notebook summary,
+body.quarto-dark details.callout-notebook summary strong,
+body.quarto-dark details.callout-notebook > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-body.quarto-dark details.callout-example summary,
-body.quarto-dark details.callout-example summary strong,
-body.quarto-dark details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-body.quarto-dark details.callout-checkpoint summary,
-body.quarto-dark details.callout-checkpoint summary strong,
-body.quarto-dark details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-checkpoint code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-body.quarto-dark details.callout-principle summary,
-body.quarto-dark details.callout-principle summary strong,
-body.quarto-dark details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-body.quarto-dark details.callout-learning-objectives summary,
-body.quarto-dark details.callout-learning-objectives summary strong,
-body.quarto-dark details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-body.quarto-dark details.callout-takeaways summary,
-body.quarto-dark details.callout-takeaways summary strong,
-body.quarto-dark details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-takeaways code {
+body.quarto-dark details.callout-notebook code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-theorem {
@@ -6609,6 +6490,20 @@ body.quarto-dark details.callout-theorem > summary {
 body.quarto-dark details.callout-theorem code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+body.quarto-dark details.callout-principle summary,
+body.quarto-dark details.callout-principle summary strong,
+body.quarto-dark details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
 body.quarto-dark details.callout-quiz-question {
     --text-color: #e6e6e6;
     --background-color: rgba(91, 75, 138, 0.12);
@@ -6623,18 +6518,18 @@ body.quarto-dark details.callout-quiz-question > summary {
 body.quarto-dark details.callout-quiz-question code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-warning {
+body.quarto-dark details.callout-caution {
     --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
+    --background-color: rgba(217, 119, 6, 0.12);
+    --title-background-color: rgba(217, 119, 6, 0.12);
+    border-color: #D97706;
   }
-body.quarto-dark details.callout-warning summary,
-body.quarto-dark details.callout-warning summary strong,
-body.quarto-dark details.callout-warning > summary {
+body.quarto-dark details.callout-caution summary,
+body.quarto-dark details.callout-caution summary strong,
+body.quarto-dark details.callout-caution > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-warning code {
+body.quarto-dark details.callout-caution code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-colab {
@@ -6651,32 +6546,32 @@ body.quarto-dark details.callout-colab > summary {
 body.quarto-dark details.callout-colab code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-perspective {
+body.quarto-dark details.callout-checkpoint {
     --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
   }
-body.quarto-dark details.callout-perspective summary,
-body.quarto-dark details.callout-perspective summary strong,
-body.quarto-dark details.callout-perspective > summary {
+body.quarto-dark details.callout-checkpoint summary,
+body.quarto-dark details.callout-checkpoint summary strong,
+body.quarto-dark details.callout-checkpoint > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-perspective code {
+body.quarto-dark details.callout-checkpoint code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-resource-exercises {
+body.quarto-dark details.callout-example {
     --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
   }
-body.quarto-dark details.callout-resource-exercises summary,
-body.quarto-dark details.callout-resource-exercises summary strong,
-body.quarto-dark details.callout-resource-exercises > summary {
+body.quarto-dark details.callout-example summary,
+body.quarto-dark details.callout-example summary strong,
+body.quarto-dark details.callout-example > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-resource-exercises code {
+body.quarto-dark details.callout-example code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-definition {
@@ -6693,34 +6588,6 @@ body.quarto-dark details.callout-definition > summary {
 body.quarto-dark details.callout-definition code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-body.quarto-dark details.callout-lighthouse summary,
-body.quarto-dark details.callout-lighthouse summary strong,
-body.quarto-dark details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-videos summary,
-body.quarto-dark details.callout-resource-videos summary strong,
-body.quarto-dark details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
 body.quarto-dark details.callout-resource-slides {
     --text-color: #e6e6e6;
     --background-color: rgba(32, 178, 170, 0.12);
@@ -6733,6 +6600,90 @@ body.quarto-dark details.callout-resource-slides > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-resource-slides code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+body.quarto-dark details.callout-chapter-connection summary,
+body.quarto-dark details.callout-chapter-connection summary strong,
+body.quarto-dark details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+body.quarto-dark details.callout-perspective summary,
+body.quarto-dark details.callout-perspective summary strong,
+body.quarto-dark details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-perspective code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-war-story {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+body.quarto-dark details.callout-war-story summary,
+body.quarto-dark details.callout-war-story summary strong,
+body.quarto-dark details.callout-war-story > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-war-story code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+body.quarto-dark details.callout-takeaways summary,
+body.quarto-dark details.callout-takeaways summary strong,
+body.quarto-dark details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+body.quarto-dark details.callout-code summary,
+body.quarto-dark details.callout-code summary strong,
+body.quarto-dark details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-code code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-exercises {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-exercises summary,
+body.quarto-dark details.callout-resource-exercises summary strong,
+body.quarto-dark details.callout-resource-exercises > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-exercises code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-research-questions {
@@ -6749,73 +6700,115 @@ body.quarto-dark details.callout-research-questions > summary {
 body.quarto-dark details.callout-research-questions code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+body.quarto-dark details.callout-learning-objectives summary,
+body.quarto-dark details.callout-learning-objectives summary strong,
+body.quarto-dark details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-videos summary,
+body.quarto-dark details.callout-resource-videos summary strong,
+body.quarto-dark details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-warning {
+    --text-color: #e6e6e6;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
+  }
+body.quarto-dark details.callout-warning summary,
+body.quarto-dark details.callout-warning summary strong,
+body.quarto-dark details.callout-warning > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
 </style>
 <style>
-details.callout-notebook > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
-}
-details.callout-war-story > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
-}
-details.callout-code > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
-}
-details.callout-caution > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
+details.callout-lighthouse > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
 }
 details.callout-case-study > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
 }
-details.callout-chapter-connection > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
-}
-details.callout-example > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
-}
-details.callout-checkpoint > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
-}
-details.callout-principle > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
-}
-details.callout-learning-objectives > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
-}
-details.callout-takeaways > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
+details.callout-notebook > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
 }
 details.callout-theorem > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_theorem.png");
 }
+details.callout-principle > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
+}
 details.callout-quiz-question > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
 }
-details.callout-warning > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
+details.callout-caution > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
 }
 details.callout-colab > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_colab.png");
 }
-details.callout-perspective > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
+details.callout-checkpoint > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
 }
-details.callout-resource-exercises > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
+details.callout-example > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
 }
 details.callout-definition > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_definition.png");
 }
-details.callout-lighthouse > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
+details.callout-resource-slides > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
+}
+details.callout-chapter-connection > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
+}
+details.callout-perspective > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
+}
+details.callout-war-story > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
+}
+details.callout-takeaways > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
+}
+details.callout-code > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
+}
+details.callout-resource-exercises > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
+}
+details.callout-research-questions > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
+}
+details.callout-learning-objectives > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
 }
 details.callout-resource-videos > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
 }
-details.callout-resource-slides > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
-}
-details.callout-research-questions > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
+details.callout-warning > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
 }
 </style>
     <style type="text/css">
@@ -6922,6 +6915,11 @@ window.Quarto = {
     <a class="dropdown-item" href="https://mlsysbook.ai/tinytorch/"><i class="bi bi-fire" role="img">
 </i> 
  <span class="dropdown-text">TinyTorch (Standalone Book)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://mlsysbook.ai/about/editions.html"><i class="bi bi-book" role="img">
+</i> 
+ <span class="dropdown-text">Volume I in Print (MIT Press)</span></a>
   </li>  
     </ul>
   </li>
@@ -7128,9 +7126,9 @@ window.Quarto = {
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="b740dd0f83a81be4c426a654e01cf5fd" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">88573b72</code> • 2026-12-25 07:34 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
-<p><span class="mls-ann-line"><strong>DRAFT, not yet released: Physical AI: Machine Learning Systems That Sense and Act (Volume IV).</strong> This draft changes as chapters are written. The target release is late 2027 or early 2028.</span> <span class="mls-ann-line"><strong>The other volumes:</strong> <a href="../../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../../../vol2/">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="../../../vol3/">Agentic Machine Learning Systems</a> (draft)</span></span> <span class="mls-ann-line mls-ann-siblings"><strong>Alongside the book:</strong> <a href="https://mlsysbook.ai/tinytorch/">TinyTorch</a> (build) · <a href="https://mlsysbook.ai/kits/">Hardware Kits</a> (deploy) · <a href="https://mlsysbook.ai/mlsysim/">MLSys·im</a> (model) · <a href="https://mlsysbook.ai/studysheets/">Study Sheets</a> (review)</span> <span class="mls-ann-line"><strong>Newsletter:</strong> news about the books and their companion tools. <a href="https://mlsysbook.ai/newsletter/">Subscribe →</a></span></p>
+  <div id="quarto-announcement" data-announcement-id="9ebb004772cafeed6b96c5369ba0d10e" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">59338ebc</code> • 2026-12-29 01:59 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Read</span> <strong>Volume IV</strong> <span class="mls-ctx-blurb">Physical AI</span> <span class="mls-ctx-status">draft</span></span><span class="mls-ctx-next" role="navigation" aria-label="Volumes"><a class="mls-ctx-link no-external" href="../../../vol1/">Vol I</a><a class="mls-ctx-link no-external" href="../../../vol2/">Vol II</a><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../../vol3/">Vol III</a></span><span class="mls-ctx-link is-current no-external" aria-current="true">Vol IV</span></span></span></p>
 </div></div>
 </header>
 <!-- content -->
@@ -7560,9 +7558,9 @@ window.Quarto = {
 <p>Use the table to enter at the relevant problem. The probability section uses expectations and densities to describe uncertainty; spatial representations then connect image arrays to metric geometry. Policy sections distinguish the training objective from runtime execution, and the final sections distinguish statistical evidence from a physical guarantee. The derivations use matrix multiplication, derivatives, and integrals; the prose following each result states the engineering consequence so that a reader can consult the result before working through its proof.</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 38%">
-<col style="width: 16%">
-<col style="width: 45%">
+<col style="width: 40%">
+<col style="width: 15%">
+<col style="width: 44%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -7668,7 +7666,7 @@ window.Quarto = {
 <td>Sequential probability ratio test (SPRT) and Wald stopping boundaries</td>
 </tr>
 <tr class="even">
-<td>Contact collision shocks and latency spikes exceed Gaussian <span class="math inline">\(6\GaussianStandardDeviation\)</span> bounds</td>
+<td>Contact collision shocks and latency spikes exceed Gaussian <span class="math inline">\(6\MeasurementErrorStandardDeviation\)</span> bounds</td>
 <td><a href="#sec-appendix-ml-evt" class="quarto-xref">section&nbsp;1.13</a></td>
 <td>Tail-family selection, GEV/GPD fits, and conditional high-quantile sizing</td>
 </tr>
@@ -7754,15 +7752,15 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="sec-appendix-ml-bev-lifting">Camera-to-bird’s-eye-view lifting</h3>
 <p>Checking whether a mobile base can pass a warehouse pillar requires obstacle footprints in meters on the floor plane, whereas each onboard camera observes the aisle in perspective pixels along rays of unknown depth. A bird’s-eye-view (BEV) representation places the features of every camera in one metric grid on the ground plane, the frame in which planners and clearance checks work. The Lift-Splat-Shoot (LSS) pipeline <span class="citation" data-cites="philion2020lift">(<a href="#ref-philion2020lift" role="doc-biblioref">Philion and Fidler 2020</a>)</span> performs this camera-to-BEV conversion in three stages, paired in <a href="#fig-appdx-ml-ray-frustum-voxel-lifting" class="quarto-xref">figure&nbsp;1</a> with a downstream permission check. First, monocular 2D feature extraction processes the raw camera images; categorical depth distribution estimation then lifts each resulting feature ray into a 3D frustum of discrete hypothesis bins. Next, extrinsic coordinate transformation splats those frustum points into a metric ground-plane grid of vertical pillars. Outside LSS itself, a separate permission check bounds spatial clearance residuals before admitting commands.</p>
 <div class="no-row-height column-margin column-container"></div><ol type="1">
-<li><p><strong>Feature extraction.</strong> A vision backbone, such as DINOv2 <span class="citation" data-cites="oquab2023dinov2">(<a href="#ref-oquab2023dinov2" role="doc-biblioref"><span class="nocase">Oquab et al.</span> 2024</a>)</span> or a lightweight convolutional network, maps image <span class="math inline">\(\CameraImage \in \mathbb{R}^{\ImageHeight \times \ImageWidth \times 3}\)</span> to a grid of feature vectors: <span class="math display">\[ \FeatureCellVector = \text{Backbone}(\CameraImage)[\PixelColumnCoordinate, \PixelRowCoordinate] \in \mathbb{R}^{\FeatureChannelCount} \]</span> Forward projection (<strong><a href="../../08_perception/08_perception.html#eq-percep-pinhole-projection">equation 8.2</a></strong>) collapses each 3D ray onto one pixel. Each feature <span class="math inline">\(\FeatureCellVector\)</span> therefore stands for a whole ray in space while its metric depth remains unknown.</p></li>
-<li><p><strong>Lift.</strong> LSS represents that ambiguity rather than resolving it. Along the bearing ray <span class="math inline">\(\CameraIntrinsicCalibrationMatrix^{-1}[\PixelColumnCoordinate, \PixelRowCoordinate, 1]^\top\)</span> of <strong><a href="../../08_perception/08_perception.html#eq-percep-bearing-ray">equation 8.3</a></strong>, the network scores <span class="math inline">\(\DepthBinCount\)</span> discrete depth bins spanning <span class="math inline">\([\MinimumDepthHypothesis, \MaximumDepthHypothesis]\)</span>, for example 64 bins from 0.5 m to 20 m, spaced linearly or logarithmically: <span class="math display">\[ \DepthBinDistribution = \text{softmax}(\DepthBinLogits) \in \ProbabilitySimplex^{\DepthBinCount-1} \]</span> An outer product lifts each 2D feature into a frustum of 3D points, one per depth hypothesis: <span class="math display">\[ \FrustumFeature = \DepthBinProbability(\DepthBinIndex) \cdot \FeatureCellVector \in \mathbb{R}^{\FeatureChannelCount} \quad \text{at } \CameraFramePoint(\PixelColumnCoordinate, \PixelRowCoordinate, {\DepthHypothesis}_k) = {\DepthHypothesis}_k \CameraIntrinsicCalibrationMatrix^{-1} \begin{bmatrix} \PixelColumnCoordinate \\ \PixelRowCoordinate \\ 1 \end{bmatrix} \]</span> For a feature map 128 cells on a side, with 64 depth bins and 64 feature channels, the frustum tensor holds about 67.1 million values, 134.2 MB per frame at FP16. This is a materialized tensor footprint for one camera. Actual DRAM traffic depends on whether the runtime materializes, tiles, or fuses lifting with pooling; zero-copy handoff avoids an extra copy but does not eliminate tensor reads and writes.</p></li>
+<li><p><strong>Feature extraction.</strong> A vision backbone, such as DINOv2 <span class="citation" data-cites="oquab2023dinov2">(<a href="#ref-oquab2023dinov2" role="doc-biblioref"><span class="nocase">Oquab et al.</span> 2024</a>)</span> or a lightweight strided convolutional network, downsamples image <span class="math inline">\(\CameraImage \in \mathbb{R}^{\ImageHeight \times \ImageWidth \times 3}\)</span> to a coarser grid of <span class="math inline">\(\OutputFeatureMapHeight \times \OutputFeatureMapWidth\)</span> feature vectors (stride <span class="math inline">\(\ImageWidth / \OutputFeatureMapWidth\)</span> horizontally and <span class="math inline">\(\ImageHeight / \OutputFeatureMapHeight\)</span> vertically, equal to patch size <span class="math inline">\(\VitPatchSize\)</span> for a non-overlapping vision transformer). Indexing each downsampled cell <span class="math inline">\((\PatchColumnIndex, \PatchRowIndex)\)</span> (column <span class="math inline">\(\PatchColumnIndex\)</span>, row <span class="math inline">\(\PatchRowIndex\)</span>, zero-based) by its corresponding raw-image pixel center <span class="math inline">\((\PixelColumnCoordinate, \PixelRowCoordinate)\)</span>, <span class="math display">\[ \PixelColumnCoordinate = \left(\PatchColumnIndex + \frac{1}{2}\right) \frac{\ImageWidth}{\OutputFeatureMapWidth}, \qquad \PixelRowCoordinate = \left(\PatchRowIndex + \frac{1}{2}\right) \frac{\ImageHeight}{\OutputFeatureMapHeight}, \]</span> assigns the cell feature vector <span class="math display">\[ \FeatureCellVector = \text{Backbone}(\CameraImage)[\PatchColumnIndex, \PatchRowIndex] \in \mathbb{R}^{\FeatureChannelCount} \]</span> Forward projection (<strong><a href="../../08_perception/08_perception.html#eq-percep-pinhole-projection">equation 8.2</a></strong>) collapses each 3D ray onto one pixel. Each feature <span class="math inline">\(\FeatureCellVector\)</span> therefore stands for a ray bundle centered at pixel <span class="math inline">\((\PixelColumnCoordinate, \PixelRowCoordinate)\)</span> while its metric depth remains unknown.</p></li>
+<li><p><strong>Lift.</strong> LSS represents that ambiguity rather than resolving it. Along the bearing ray <span class="math inline">\(\CameraIntrinsicCalibrationMatrix^{-1}[\PixelColumnCoordinate, \PixelRowCoordinate, 1]^\top\)</span> of <strong><a href="../../08_perception/08_perception.html#eq-percep-bearing-ray">equation 8.3</a></strong> (evaluated at the raw-image pixel center <span class="math inline">\((\PixelColumnCoordinate, \PixelRowCoordinate)\)</span>, or equivalently using a stride- and resize-adjusted intrinsic matrix whose focal lengths and principal point are scaled by <span class="math inline">\(\OutputFeatureMapWidth / \ImageWidth\)</span> and <span class="math inline">\(\OutputFeatureMapHeight / \ImageHeight\)</span> with the half-cell center shift applied to raw feature-grid indices), the network scores <span class="math inline">\(\DepthBinCount\)</span> discrete depth bins spanning <span class="math inline">\([\MinimumDepthHypothesis, \MaximumDepthHypothesis]\)</span>, for example 64 bins from 0.5 m to 20 m, spaced linearly or logarithmically: <span class="math display">\[ \DepthBinDistribution = \text{softmax}(\DepthBinLogits) \in \ProbabilitySimplex^{\DepthBinCount-1} \]</span> An outer product lifts each 2D feature into a frustum of 3D points, one per depth hypothesis: <span class="math display">\[ \FrustumFeature = \DepthBinProbability(\DepthBinIndex) \cdot \FeatureCellVector \in \mathbb{R}^{\FeatureChannelCount} \quad \text{at } \CameraFramePoint(\PixelColumnCoordinate, \PixelRowCoordinate, {\DepthHypothesis}_k) = {\DepthHypothesis}_k \CameraIntrinsicCalibrationMatrix^{-1} \begin{bmatrix} \PixelColumnCoordinate \\ \PixelRowCoordinate \\ 1 \end{bmatrix} \]</span> Applying raw <span class="math inline">\(\CameraIntrinsicCalibrationMatrix^{-1}\)</span> directly to strided feature-grid indices <span class="math inline">\([\PatchColumnIndex, \PatchRowIndex, 1]^\top\)</span> without scaling back to image pixels (or rescaling <span class="math inline">\(\CameraIntrinsicCalibrationMatrix\)</span> for stride, crop, and resize) introduces an off-by-stride pointing error across the entire frustum. For a feature map 128 cells on a side, with 64 depth bins and 64 feature channels, the frustum tensor holds about 67.1 million values, 134.2 MB per frame at FP16. This is a materialized tensor footprint for one camera. Actual DRAM traffic depends on whether the runtime materializes, tiles, or fuses lifting with pooling; zero-copy handoff avoids an extra copy but does not eliminate tensor reads and writes.</p></li>
 <li><p><strong>Splat.</strong> The calibrated extrinsic transform <span class="math inline">\(\BaseCameraTransform\in \SpecialEuclideanGroup\)</span>, with rotation <span class="math inline">\(\BaseCameraRotation\)</span> and translation <span class="math inline">\(\BaseCameraTranslation\)</span>, maps every frustum point from the camera’s optical frame into the robot base frame: <span class="math display">\[ \BodyFramePoint = \BaseCameraRotation \CameraFramePoint + \BaseCameraTranslation \]</span> The workspace is discretized into a grid of vertical pillars, for example 200 cells on a side covering a 20 m square at 0.1 m resolution. The splat sums every frustum feature that falls within pillar <span class="math inline">\((\BevPillarXIndex, \BevPillarYIndex)\)</span>, using accelerated cumulative sums or point-pillar pooling <span class="citation" data-cites="philion2020lift liu2023bevfusion">(<a href="#ref-philion2020lift" role="doc-biblioref">Philion and Fidler 2020</a>; <a href="#ref-liu2023bevfusion" role="doc-biblioref">Liu et al. 2023</a>)</span>: <span class="math display">\[ \BevPillarFeature(\BevPillarXIndex, \BevPillarYIndex) = \sum_{(\PixelColumnCoordinate, \PixelRowCoordinate, k) \in \text{Pillar}(\BevPillarXIndex, \BevPillarYIndex)} \FrustumFeature \]</span> On parallel GPU accelerators, naive scatter-add operations create severe write-port contention and non-coalesced DRAM transactions when hundreds of frustum points map to the identical BEV pillar. Optimized runtimes eliminate this bottleneck by sorting frustum points by pillar index and executing parallel cumulative-sum prefix scans or precomputed index-table indirection <span class="citation" data-cites="liu2023bevfusion">(<a href="#ref-liu2023bevfusion" role="doc-biblioref">Liu et al. 2023</a>)</span>. The splat aligns the cameras’ hypotheses in one metric frame. It cannot fill a region no camera saw or remove depth-scale error, so the footprint it assigns to a pedestrian still depends on the depth hypotheses and the calibration. That dependence is why the clearance panel closing <a href="#fig-appdx-ml-ray-frustum-voxel-lifting" class="quarto-xref">figure&nbsp;1</a> marks depth as estimated and only the inset as checked.</p></li>
 </ol>
 <div class="no-row-height column-margin column-container"><div id="ref-oquab2023dinov2" class="csl-entry" role="listitem">
 <span class="nocase">Oquab, Maxime, Timothée Darcet, Théo Moutakanni, Huy Vo, Marc Szafraniec, Vasil Khalidov, Pierre Fernandez, et al.</span> 2024. <span>“<span>DINOv2</span>: Learning Robust Visual Features Without Supervision.”</span> <em>Transactions on Machine Learning Research</em>.
 </div><div id="ref-liu2023bevfusion" class="csl-entry" role="listitem">
 Liu, Zhijian, Haotian Tang, Alexander Amini, Xinyu Yang, Huizi Mao, Daniela Rus, and Song Han. 2023. <span>“<span>BEVFusion</span>: Multi-Task Multi-Sensor Fusion with Unified Bird’s-Eye View Representation.”</span> <em>IEEE International Conference on Robotics and Automation (ICRA)</em>, 2774–81.
-</div></div><div id="fig-appdx-ml-ray-frustum-voxel-lifting" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure" data-fig-pos="t">
+</div></div><div id="fig-appdx-ml-ray-frustum-voxel-lifting" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-pos="t" data-fig-env="figure">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full">
 <div aria-describedby="fig-appdx-ml-ray-frustum-voxel-lifting-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="images/svg/appx_ml_ray_frustum_voxel_lifting.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Camera ray frustum lifting and BEV splatting: LSS [@philion2020lift] places learned depth hypotheses from each camera in a shared metric BEV frame; that coordinate transform does not resolve monocular depth ambiguity. The final clearance inset requires separately validated metric residuals, bias, and a chosen tail quantile or deterministic error bound before permission. (Architecture adapted from @philion2020lift.)"><img src="images/svg/appx_ml_ray_frustum_voxel_lifting.svg" class="img-fluid figure-img" style="width:100.0%" alt="Four stages show image features, a ray with several learned depth hypotheses, a shared bird's-eye-view grid, and a clearance decision. The last panel labels depth as estimated and the inset as checked; learned depth-bin weights alone do not establish a metric error bound."></a>
@@ -7797,7 +7795,7 @@ Philion, Jonah, and Sanja Fidler. 2020. <span>“Lift, Splat, Shoot: Encoding Im
 <h4 class="anchored" data-anchor-id="differentiable-alpha-blending-and-clearance-limits">Differentiable alpha-blending and clearance limits</h4>
 <p>To render pixel color <span class="math inline">\(\RenderedPixelColor(\PixelColumnCoordinate, \PixelRowCoordinate)\)</span>, tile-based rasterization bins Gaussians into <span class="math inline">\(16 \times 16\)</span> pixel screen tiles, sorts overlapping Gaussians along the camera optical axis by depth <span class="math inline">\(\CartesianZCoordinate\)</span>, and computes front-to-back alpha-blended volume rendering: <span class="math display">\[ \RenderedPixelColor = \sum_{i \in \OverlappingGaussianSet} \GaussianViewDependentColor_i \PixelOpacityContribution_i \CumulativeTransmittance_i, \quad \text{where } \CumulativeTransmittance_i = \prod_{j=1}^{\GaussianPrimitiveIndex-1} (1 - \PixelOpacityContribution_j) \]</span> Here <span class="math inline">\(\CumulativeTransmittance_i\)</span> represents cumulative optical transmittance along the viewing ray, initialized to <span class="math inline">\(\CumulativeTransmittance_1=1\)</span>. In this rendering equation, <span class="math inline">\(\PixelOpacityContribution_i\)</span> is the pixel-dependent opacity contribution, including the projected Gaussian footprint, rather than the stored opacity <span class="math inline">\(\GaussianPrimitiveOpacity_i\)</span>. An implementation may terminate when the remaining transmittance is sufficiently small; the error tolerance, scene density, and hardware determine the resulting speed.</p>
 <p>However, a physical AI systems engineer must recognize the boundary between visual rendering and physical clearance. When the 3D Gaussian parameters are optimized solely against a 2D photometric rendering loss (such as <span class="math inline">\(\ell_1\)</span> color difference and SSIM), Gaussians frequently fit unobserved scene regions with semi-transparent “floaters,” hollow shells, or blurred volumetric density. Neither the stored opacity <span class="math inline">\(\GaussianPrimitiveOpacity_i\)</span> nor the spatial gradient <span class="math inline">\(\nabla_{\CartesianPosition} \GaussianPrimitiveDensity_i(\CartesianPosition)\)</span> of its density constitutes a conservative collision surface. <a href="#fig-3dgs-slam-splatam" class="quarto-xref">Figure&nbsp;2</a> partitions this architectural handoff across three functional panels. Panel (a) tracks camera poses from an incoming RGB-D stream, while panel (b) maintains the 3D Gaussian memory primitives (mean, covariance ellipsoid, opacity, and spherical-harmonic color) under adaptive splitting, cloning, and pruning. Panel (c) then decouples photometric rasterization from physical safety, routing Gaussian primitives through an unvalidated candidate occupancy or signed distance field before an explicit error-bounding step admits the clearance envelope.</p>
-<div id="fig-3dgs-slam-splatam" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure" data-fig-pos="t">
+<div id="fig-3dgs-slam-splatam" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-pos="t" data-fig-env="figure">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full">
 <div aria-describedby="fig-3dgs-slam-splatam-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="images/svg/appx_ml_canonical_3dgs_memory.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Gaussian memory and clearance handoff: Camera observations update a Gaussian scene for novel-view rendering. Its visual output does not directly supply conservative collision distance; a separately validated geometry or occupancy conversion and permission check are required [@kerbl20233d; @matsuki2024gaussian]."><img src="images/svg/appx_ml_canonical_3dgs_memory.svg" class="img-fluid figure-img" style="width:100.0%" alt="Three-panel schematic. Panel a: an RGB-D stream feeds pose tracking, which outputs the camera pose. Panel b: a Gaussian scene memory holding 3D Gaussians with mean, covariance, opacity, and spherical-harmonic color, drawn as three oriented ellipses, above an adaptive density control step that splits, clones, and prunes. Panel c: a rasterize arrow leads to novel-view rendering, a visual output; a convert arrow leads to a dashed candidate occupancy or distance field marked not yet validated, which connects to an error-bound-then-clearance step."></a>
@@ -7816,10 +7814,10 @@ Matsuki, Hidenobu, Ryo Murai, Paul H. J. Kelly, and Andrew J. Davison. 2024. <sp
 <section id="volumetric-storage-scaling" class="level4">
 <h4 class="anchored" data-anchor-id="volumetric-storage-scaling">Volumetric storage scaling</h4>
 <p>Storage per primitive depends on its packing and spherical-harmonic degree, so a map’s footprint is its primitive count times that packing. A dense cubic grid instead stores <span class="math inline">\(\mathcal{O}(\GridSideCellCount^3)\)</span> cells, and a sparse occupancy map stores only allocated structure, whose size depends on the observed geometry and the accuracy target. <a href="#fig-appdx-ml-volumetric-memory-scaling" class="quarto-xref">Figure&nbsp;3</a> plots these three storage scaling regimes on logarithmic axes as grid resolution spans from 128 to 8,192 cells per dimension. While the cubic grid grows steeply as <span class="math inline">\(\mathcal{O}(\GridSideCellCount^3)\)</span> and passes gigabytes at modest resolutions, the surface-allocated octree scales along a gentler <span class="math inline">\(\mathcal{O}(\GridSideCellCount^2)\)</span> trajectory, and the stylized Gaussian scene maintains a flat baseline under an assumed fixed primitive count of 500,000 elements.</p>
-<div id="fig-appdx-ml-volumetric-memory-scaling" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-env="figure" data-fig-pos="htb">
+<div id="fig-appdx-ml-volumetric-memory-scaling" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-pos="htb" data-fig-env="figure">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-appdx-ml-volumetric-memory-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div id="d9707f95" class="cell" data-message="false" data-execution_count="4">
+<div id="a8c046d2" class="cell" data-message="false" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -7840,7 +7838,7 @@ Figure&nbsp;3: <strong>Constructed spatial-memory storage scenarios</strong>: A 
 </section>
 <section id="sec-appendix-ml-voxels" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="sec-appendix-ml-voxels">Log-Odds Occupancy and Signed-Distance Fusion</h2>
-<p>When a pallet jack moves out of a warehouse aisle, an occupancy map that records only range hits leaves a phantom obstacle blocking the path unless subsequent sensor rays actively clear the empty sightlines. Discrete volumetric grids model 3D occupancy uncertainty through recursive Bayesian estimation. Let <span class="math inline">\(\VoxelOccupancyState_i \in \{0, 1\}\)</span> denote the binary occupancy state of voxel <span class="math inline">\(\VoxelIndex\)</span> (<span class="math inline">\(\VoxelOccupancyState_i = 1\)</span> occupied, <span class="math inline">\(\VoxelOccupancyState_i = 0\)</span> free). Given a temporal sequence of range observations <span class="math inline">\(\RangeObservationHistory = (\RangeObservation_1, \dots, \RangeObservation_t)\)</span>, Bayes’ rule expresses the posterior occupancy: <span class="math display">\[ \ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservationHistory) = \frac{\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i, \PreviousRangeObservationHistory) \ProbabilityFunction(\VoxelOccupancyState_i \mid \PreviousRangeObservationHistory)}{\ProbabilityFunction(\RangeObservation_t \mid \PreviousRangeObservationHistory)} \]</span> Assuming that observation <span class="math inline">\(\RangeObservation_t\)</span> is conditionally independent of past observations given the true static occupancy <span class="math inline">\(\VoxelOccupancyState_i\)</span> (<span class="math inline">\(\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i, \PreviousRangeObservationHistory) = \ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i)\)</span>), and writing the identical relation for the unoccupied state <span class="math inline">\(\neg \VoxelOccupancyState_i\)</span> (<span class="math inline">\(\VoxelOccupancyState_i = 0\)</span>): <span class="math display">\[ \ProbabilityFunction(\neg \VoxelOccupancyState_i \mid \RangeObservationHistory) = \frac{\ProbabilityFunction(\RangeObservation_t \mid \neg \VoxelOccupancyState_i) \ProbabilityFunction(\neg \VoxelOccupancyState_i \mid \PreviousRangeObservationHistory)}{\ProbabilityFunction(\RangeObservation_t \mid \PreviousRangeObservationHistory)} \]</span> Dividing the two equations cancels the common evidence normalizer <span class="math inline">\(\ProbabilityFunction(\RangeObservation_t \mid \PreviousRangeObservationHistory)\)</span>: <span class="math display">\[ \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservationHistory)}{\ProbabilityFunction(\neg \VoxelOccupancyState_i \mid \RangeObservationHistory)} = \frac{\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i)}{\ProbabilityFunction(\RangeObservation_t \mid \neg \VoxelOccupancyState_i)} \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \PreviousRangeObservationHistory)}{\ProbabilityFunction(\neg \VoxelOccupancyState_i \mid \PreviousRangeObservationHistory)} \]</span> Applying Bayes’ rule to the measurement likelihood <span class="math inline">\(\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i) = \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t) \ProbabilityFunction(\RangeObservation_t)}{\ProbabilityFunction(\VoxelOccupancyState_i)}\)</span> gives the measurement odds ratio: <span class="math display">\[ \frac{\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i)}{\ProbabilityFunction(\RangeObservation_t \mid \neg \VoxelOccupancyState_i)} = \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)}{1 - \ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)} \frac{1 - \ProbabilityFunction(\VoxelOccupancyState_i)}{\ProbabilityFunction(\VoxelOccupancyState_i)} \]</span> Taking the natural logarithm of the odds ratio defines the log-odds quantity <span class="math inline">\(\OccupancyLogOdds(\VoxelOccupancyState_i) = \ln \frac{\ProbabilityFunction(\VoxelOccupancyState_i)}{1 - \ProbabilityFunction(\VoxelOccupancyState_i)}\)</span>. Substituting yields the canonical <strong>additive log-odds update</strong>:<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> <span class="math display">\[ \OccupancyLogOdds_t(\VoxelOccupancyState_i) = \OccupancyLogOdds_{t-1}(\VoxelOccupancyState_i) + \underbrace{\ln \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)}{1 - \ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)}}_{\text{inverse sensor model } \InverseSensorLogOdds} - \underbrace{\ln \frac{\ProbabilityFunction(\VoxelOccupancyState_i)}{1 - \ProbabilityFunction(\VoxelOccupancyState_i)}}_{\text{prior belief } \OccupancyLogOdds_0} \]</span> where <span class="math inline">\(\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)\)</span> is the calibrated inverse sensor model. When prior belief is uninformative (<span class="math inline">\(\ProbabilityFunction(\VoxelOccupancyState_i) = 0.5 \implies \OccupancyLogOdds_0 = 0\)</span>), the update reduces to simple addition: <span class="math inline">\(\OccupancyLogOdds_t(\VoxelOccupancyState_i) = \OccupancyLogOdds_{t-1}(\VoxelOccupancyState_i) + \InverseSensorLogOdds\)</span>.</p>
+<p>When a pallet jack moves out of a warehouse aisle, an occupancy map that records only range hits leaves a phantom obstacle blocking the path unless subsequent sensor rays actively clear the empty sightlines. Discrete volumetric grids model 3D occupancy uncertainty through recursive Bayesian estimation. Let <span class="math inline">\(\VoxelOccupancyState_i \in \{0, 1\}\)</span> denote the binary occupancy state of voxel <span class="math inline">\(\Glyph{i}\)</span> (<span class="math inline">\(\VoxelOccupancyState_i = 1\)</span> occupied, <span class="math inline">\(\VoxelOccupancyState_i = 0\)</span> free). Given a temporal sequence of range observations <span class="math inline">\(\RangeObservationHistory = (\RangeObservation_1, \dots, \RangeObservation_t)\)</span>, Bayes’ rule expresses the posterior occupancy: <span class="math display">\[ \ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservationHistory) = \frac{\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i, \PreviousRangeObservationHistory) \ProbabilityFunction(\VoxelOccupancyState_i \mid \PreviousRangeObservationHistory)}{\ProbabilityFunction(\RangeObservation_t \mid \PreviousRangeObservationHistory)} \]</span> Assuming that observation <span class="math inline">\(\RangeObservation_t\)</span> is conditionally independent of past observations given the true static occupancy <span class="math inline">\(\VoxelOccupancyState_i\)</span> (<span class="math inline">\(\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i, \PreviousRangeObservationHistory) = \ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i)\)</span>), and writing the identical relation for the unoccupied state <span class="math inline">\(\neg \VoxelOccupancyState_i\)</span> (<span class="math inline">\(\VoxelOccupancyState_i = 0\)</span>): <span class="math display">\[ \ProbabilityFunction(\neg \VoxelOccupancyState_i \mid \RangeObservationHistory) = \frac{\ProbabilityFunction(\RangeObservation_t \mid \neg \VoxelOccupancyState_i) \ProbabilityFunction(\neg \VoxelOccupancyState_i \mid \PreviousRangeObservationHistory)}{\ProbabilityFunction(\RangeObservation_t \mid \PreviousRangeObservationHistory)} \]</span> Dividing the two equations cancels the common evidence normalizer <span class="math inline">\(\ProbabilityFunction(\RangeObservation_t \mid \PreviousRangeObservationHistory)\)</span>: <span class="math display">\[ \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservationHistory)}{\ProbabilityFunction(\neg \VoxelOccupancyState_i \mid \RangeObservationHistory)} = \frac{\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i)}{\ProbabilityFunction(\RangeObservation_t \mid \neg \VoxelOccupancyState_i)} \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \PreviousRangeObservationHistory)}{\ProbabilityFunction(\neg \VoxelOccupancyState_i \mid \PreviousRangeObservationHistory)} \]</span> Applying Bayes’ rule to the measurement likelihood <span class="math inline">\(\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i) = \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t) \ProbabilityFunction(\RangeObservation_t)}{\ProbabilityFunction(\VoxelOccupancyState_i)}\)</span> gives the measurement odds ratio: <span class="math display">\[ \frac{\ProbabilityFunction(\RangeObservation_t \mid \VoxelOccupancyState_i)}{\ProbabilityFunction(\RangeObservation_t \mid \neg \VoxelOccupancyState_i)} = \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)}{1 - \ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)} \frac{1 - \ProbabilityFunction(\VoxelOccupancyState_i)}{\ProbabilityFunction(\VoxelOccupancyState_i)} \]</span> Taking the natural logarithm of the odds ratio defines the log-odds quantity <span class="math inline">\(\OccupancyLogOdds(\VoxelOccupancyState_i) = \ln \frac{\ProbabilityFunction(\VoxelOccupancyState_i)}{1 - \ProbabilityFunction(\VoxelOccupancyState_i)}\)</span>. Substituting yields the canonical <strong>additive log-odds update</strong>:<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> <span class="math display">\[ \OccupancyLogOdds_t(\VoxelOccupancyState_i) = \OccupancyLogOdds_{t-1}(\VoxelOccupancyState_i) + \underbrace{\ln \frac{\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)}{1 - \ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)}}_{\text{inverse sensor model } \InverseSensorLogOdds} - \underbrace{\ln \frac{\ProbabilityFunction(\VoxelOccupancyState_i)}{1 - \ProbabilityFunction(\VoxelOccupancyState_i)}}_{\text{prior belief } \OccupancyLogOdds_0} \]</span> where <span class="math inline">\(\ProbabilityFunction(\VoxelOccupancyState_i \mid \RangeObservation_t)\)</span> is the calibrated inverse sensor model. When prior belief is uninformative (<span class="math inline">\(\ProbabilityFunction(\VoxelOccupancyState_i) = 0.5 \implies \OccupancyLogOdds_0 = 0\)</span>), the update reduces to simple addition: <span class="math inline">\(\OccupancyLogOdds_t(\VoxelOccupancyState_i) = \OccupancyLogOdds_{t-1}(\VoxelOccupancyState_i) + \InverseSensorLogOdds\)</span>.</p>
 <div class="no-row-height column-margin column-container"><div id="fn4"><p><sup>4</sup>&nbsp;<strong>Recursive log-odds occupancy</strong>: The log-odds formulation maps probability values from the bounded unit interval to the unbounded real line, turning nonlinear Bayesian product updates into fast additions. Dynamic ranges are clamped by upper and lower saturation bounds to prevent saturation lockup. Failure to clamp log-odds values delays the clearing of dynamic obstacles when physical objects vacate the workspace.</p></div></div><p>Along a range sensor ray, voxels traversed before the hit receive negative log-odds evidence (<span class="math inline">\(\FreeSpaceLogOddsIncrement &lt; 0\)</span>), while the voxel containing the return receives positive evidence (<span class="math inline">\(\OccupiedLogOddsIncrement &gt; 0\)</span>). Voxels beyond the return receive no update. With the uninformative prior used here, zero evidence corresponds to <span class="math inline">\(\InverseSensorLogOdds=0\)</span>. To prevent numerical saturation lockup where an obstacle that was observed occupied hundreds of times requires hundreds of empty observations before clearing, updates are clamped within finite bounds <span class="math inline">\([\LogOddsLowerClamp, \LogOddsUpperClamp]\)</span> (e.g., <span class="math inline">\([-2.0, +3.5]\)</span>).</p>
 <section id="octree-occupancy-and-free-space-raycasting" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="octree-occupancy-and-free-space-raycasting">Octree occupancy and free-space raycasting</h3>
@@ -7851,7 +7849,7 @@ Elfes, Alberto. 1989. <span>“Using Occupancy Grids for Mobile Robot Perception
 Amanatides, John, and Andrew Woo. 1987. <span>“A Fast Voxel Traversal Algorithm for Ray Tracing.”</span> <em>Eurographics ’87</em>, 3–10.
 </div><div id="ref-museth2013vdb" class="csl-entry" role="listitem">
 Museth, Ken. 2013. <span>“<span>VDB</span>: High-Resolution Sparse Volumes with Dynamic Topology.”</span> <em>ACM Transactions on Graphics</em> 32 (3): 1–22. https://doi.org/10.1145/2487228.2487235.
-</div></div><div id="fig-appdx-ml-octomap-volumetric-mapping" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure" data-keep-light="true" data-fig-pos="t">
+</div></div><div id="fig-appdx-ml-octomap-volumetric-mapping" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure" data-fig-pos="t" data-keep-light="true">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full">
 <div aria-describedby="fig-appdx-ml-octomap-volumetric-mapping-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="images/png/appx_ml_real_octomap_volumetric_mapping.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Probabilistic octree volumetric mapping: A corridor traversal reconstructed from a raw point cloud (a) into dark occupied octree voxels (b) and light pruned free-space voxels carved along sensor sightlines against unrendered unknown space (c), which together express the ternary occupied, free, and unknown classification [@hornung2013octomap]. Panel (c) is what distinguishes spatial memory from an accumulated point cloud, because raycasting records evidence of emptiness along sightlines, letting the map actively retire a phantom obstacle track instead of waiting for a timeout to expire it. (Credit: Autonomous Intelligent Systems Lab, University of Freiburg [@hornung2013octomap].)"><img src="images/png/appx_ml_real_octomap_volumetric_mapping.png" class="img-fluid figure-img" style="width:95.0%" alt="Three-panel volumetric mapping reconstruction of an indoor corridor from a tilting lidar scanner. (a) Raw 3D point cloud in red acquired during robot motion, showing noise and occlusions. (b) Volumetric occupied voxels rendered as dark gray cubes in an 8-ary OctoMap octree representing the floor, walls, doorway, and obstacles. (c) Confirmed free-space voxels rendered as light gray and white pruned octree cubes carved along sensor sightlines against blank unrendered unknown space, with no dark obstacle overlay; panels (b) and (c) together depict occupied, free, and unknown volumes. Free-space evidence alone does not certify traversability for a particular robot, but recording emptiness along sightlines lets spatial memory retire phantom obstacle tracks without waiting for arbitrary timeouts."></a>
@@ -7876,7 +7874,7 @@ Oleynikova, Helen, Zachary Taylor, Marius Fehr, Roland Siegwart, and Juan Nieto.
 <section id="one-frames-update-and-its-memory-traffic" class="level3">
 <h3 class="anchored" data-anchor-id="one-frames-update-and-its-memory-traffic">One frame’s update and its memory traffic</h3>
 <p>Each incoming depth frame must pass a freshness check before updating occupancy along its rays and fusing TSDF samples inside the truncation band (<a href="#algo-volumetric-tsdf-raycast" class="quarto-xref">algorithm 1</a>), while napkin math <a href="#nbk-appendix-ml-dram-bandwidth-3d-tsdf">1.1</a> prices the resulting update traffic that <strong><a href="../../09_memory/09_memory.html#sec-memory-scene-attention-buffers">Maps, Scene Graphs, and Episodic Memory</a></strong> charges against the memory bus. The update procedure rejects the frame before touching the map when its capture epoch is too old or older than the last evidence of any cell it would update. It then clears and marks occupancy along each ray and fuses TSDF samples only inside the truncation band. Before fusing a new sample into a voxel, the procedure exponentially decays the voxel’s prior TSDF weight with half-life <code>t_half</code> so stale surface geometry yields to newer observations. Every updated cell takes the capture epoch, not the update time, so a later consumer can judge each cell’s freshness.</p>
-<div id="algo-volumetric-tsdf-raycast" class="pseudocode-container quarto-float" data-no-end="false" data-pseudocode-number="1" data-indent-lines="false" data-line-number="true" data-comment-delimiter="▷" data-caption-prefix="Algorithm" data-line-number-punc=":" data-indent-size="1.2em">
+<div id="algo-volumetric-tsdf-raycast" class="pseudocode-container quarto-float" data-line-number="true" data-no-end="false" data-line-number-punc=":" data-caption-prefix="Algorithm" data-comment-delimiter="▷" data-indent-size="1.2em" data-pseudocode-number="1" data-indent-lines="false">
 <textarea class="pseudocode" hidden="" aria-hidden="true">\begin{algorithm}
 \caption{Occupancy Raycast and Metric TSDF Fusion}
 \begin{algorithmic}
@@ -7935,7 +7933,7 @@ Oleynikova, Helen, Zachary Taylor, Marius Fehr, Roland Siegwart, and Juan Nieto.
 </section>
 <section id="sec-appendix-ml-lipschitz" class="level3">
 <h3 class="anchored" data-anchor-id="sec-appendix-ml-lipschitz">Lipschitz continuity and spectral normalization</h3>
-<p>Bounding how strongly a network amplifies input perturbations across its whole input domain requires a global sensitivity constant. A neural policy <span class="math inline">\(\LearnerPolicy: \ProprioceptiveInputSpace \to \ControlCommandSpace\)</span> is <span class="math inline">\(\PolicyLipschitzBound\)</span>-Lipschitz continuous if there exists a non-negative scalar constant <span class="math inline">\(\PolicyLipschitzBound\)</span> such that for all <span class="math inline">\(\ProprioceptiveInputVector_1, \ProprioceptiveInputVector_2 \in \ProprioceptiveInputSpace\)</span>: <span class="math display">\[ \| \LearnerPolicy(\ProprioceptiveInputVector_1) - \LearnerPolicy(\ProprioceptiveInputVector_2) \|_{\ControlCommandSpace} \le \PolicyLipschitzBound \| \ProprioceptiveInputVector_1 - \ProprioceptiveInputVector_2 \|_{\ProprioceptiveInputSpace} \]</span> For a feedforward network with <span class="math inline">\(\LayerCount\)</span> layers <span class="math inline">\(\LearnerPolicy(\ProprioceptiveInputVector) = \ActivationFunction_{\LayerCount}(\WeightMatrix_{\LayerCount} \dots \ActivationFunction_1(\WeightMatrix_1 \ProprioceptiveInputVector))\)</span>, let <span class="math inline">\({\ActivationLipschitzBound}_k\)</span> bound each activation’s slope over the input domain. With Euclidean norms on inputs and outputs, the composed Lipschitz bound is: <span class="math display">\[ \PolicyLipschitzBound \le \prod_{k=1}^{\LayerCount} {\ActivationLipschitzBound}_k \| \WeightMatrix_k \|_2 \]</span> where <span class="math inline">\(\|\WeightMatrix_k\|_2 = \LargestSingularNumber(\WeightMatrix_k)\)</span> is the spectral norm (the largest singular value of weight matrix <span class="math inline">\(\WeightMatrix_k\)</span>). Standard activations such as ReLU and Tanh are 1-Lipschitz in their scalar forms; exact GeLU has maximum derivative about <span class="math inline">\(1.1289\)</span>, so assigning it a factor of one would understate the bound.</p>
+<p>Bounding how strongly a network amplifies input perturbations across its whole input domain requires a global sensitivity constant. A neural policy <span class="math inline">\(\LearnerPolicy: \ProprioceptiveInputSpace \to \ControlCommandSpace\)</span> is <span class="math inline">\(\PolicyLipschitzBound\)</span>-Lipschitz continuous if there exists a non-negative scalar constant <span class="math inline">\(\PolicyLipschitzBound\)</span> such that for all <span class="math inline">\(\ProprioceptiveInputVector_1, \ProprioceptiveInputVector_2 \in \ProprioceptiveInputSpace\)</span>: <span class="math display">\[ \| \LearnerPolicy(\ProprioceptiveInputVector_1) - \LearnerPolicy(\ProprioceptiveInputVector_2) \|_{\ControlCommandSpace} \le \PolicyLipschitzBound \| \ProprioceptiveInputVector_1 - \ProprioceptiveInputVector_2 \|_{\ProprioceptiveInputSpace} \]</span> For a feedforward network with <span class="math inline">\(\LayerCount\)</span> layers <span class="math inline">\(\LearnerPolicy(\ProprioceptiveInputVector) = \LayerNonlinearity_{\LayerCount}(\WeightMatrix_{\LayerCount} \dots \LayerNonlinearity_1(\WeightMatrix_1 \ProprioceptiveInputVector))\)</span> and elementwise activations <span class="math inline">\(\LayerNonlinearity_k\)</span>, let <span class="math inline">\(\ActivationLipschitzBound^{(k)}\)</span> bound the slope of <span class="math inline">\(\LayerNonlinearity_k\)</span> over the input domain. With Euclidean norms on inputs and outputs, the composed Lipschitz bound is: <span class="math display">\[ \PolicyLipschitzBound \le \prod_{k=1}^{\LayerCount} \ActivationLipschitzBound^{(k)} \| \WeightMatrix_k \|_2 \]</span> where <span class="math inline">\(\|\WeightMatrix_k\|_2 = \LargestSingularNumber(\WeightMatrix_k)\)</span> is the spectral norm (the largest singular value of weight matrix <span class="math inline">\(\WeightMatrix_k\)</span>). Standard activations such as ReLU and Tanh are 1-Lipschitz in their scalar forms; exact GELU has maximum derivative about <span class="math inline">\(1.1289\)</span>, so assigning it a factor of one would understate the bound.</p>
 <p>The product is an upper bound, not necessarily the smallest Lipschitz constant. Its physical interpretation depends on normalization. A network receiving position and velocity in different units needs declared input scales; converting its normalized output to torque introduces another scale factor. Without those conversions, multiplying a position error by a dimensionless network bound cannot yield a torque error.</p>
 <p>To bound policy sensitivity directly during training, <strong>spectral normalization</strong> reparameterizes each weight matrix by its spectral norm: <span class="math display">\[ \SpectrallyNormalizedWeightMatrix_k = \frac{\WeightMatrix_k}{\LargestSingularNumber(\WeightMatrix_k)} \]</span> where <span class="math inline">\(\LargestSingularNumber(\WeightMatrix_k)\)</span> is estimated efficiently via power iteration during forward passes. Division by the exact nonzero spectral norm gives <span class="math inline">\(\|\SpectrallyNormalizedWeightMatrix_k\|_2=1\)</span>. Finite power iteration generally gives an estimate, not a certified upper bound; a safety argument must account for its error. Even an exact network sensitivity bound does not prove closed-loop plant stability.</p>
 </section>
@@ -8033,7 +8031,7 @@ Zhao, Tony Z., Vikash Kumar, Sergey Levine, and Chelsea Finn. 2023. <span>“Lea
 <li><strong>1D temporal convolutional U-Net:</strong> Convolutions across the action horizon reuse filters at many positions. Feature-wise linear modulation (FiLM) supplies observation and diffusion-step conditioning. Layer widths, intermediate tensors, and accelerator tiling determine whether activations stay on chip.</li>
 <li><strong>Diffusion transformer (DiT):</strong> Attention connects action tokens and visual conditioning. The action horizon and conditioning length determine attention work, while kernel fusion determines how much intermediate storage reaches DRAM. Neither backbone implies a fixed parameter count or per-step latency; the worked budget below declares one illustrative configuration.</li>
 </ul>
-<div id="fig-diffusion-policy-architecture" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure" data-fig-pos="t">
+<div id="fig-diffusion-policy-architecture" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-pos="t" data-fig-env="figure">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full">
 <div aria-describedby="fig-diffusion-policy-architecture-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="images/svg/appx_ml_canonical_diffusion_policy.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure 5: Diffusion policy architecture"><img src="images/svg/appx_ml_canonical_diffusion_policy.svg" class="img-fluid figure-img" style="width:100.0%" alt="Three-column block diagram. Observation: camera images and robot state pass through an encoder to a conditioning history. Denoising: Gaussian noise enters a noise network run for a number of sequential steps, producing a dashed candidate action chunk. Dispatch: a bracket marks the prediction horizon; the first segment is sent and the rest discarded. The sent prefix crosses a dashed proposal boundary into a 1 kHz permission path, which passes an admitted command to the drives."></a>
@@ -8058,7 +8056,7 @@ Figure&nbsp;5: <strong>Diffusion policy architecture</strong>: A continuous traj
 </section>
 <section id="continuous-flow-matching-and-vector-field-regression" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="continuous-flow-matching-and-vector-field-regression">Continuous flow matching and vector field regression</h3>
-<p>While standard diffusion models formulate generation as reverse stochastic differential equations (SDEs), <strong>continuous flow matching</strong> <span class="citation" data-cites="lipman2022flow">(<a href="#ref-lipman2022flow" role="doc-biblioref">Lipman et al. 2023</a>)</span> generates trajectories along deterministic probability flows defined by ordinary differential equations (ODEs): <span class="math display">\[ \frac{d\FlowSampleVector_t}{d\FlowTimeCoordinate} = \LearnedVelocityField(\FlowSampleVector_t, \FlowTimeCoordinate, \ObservationHistory) \]</span> Here <span class="math inline">\(\FlowSampleVector_t\)</span> represents the flowing action chunk, and the learned continuous vector field <span class="math inline">\(\LearnedVelocityField\)</span> approximates a target marginal velocity field <span class="math inline">\(\MarginalVelocityField_t(\FlowSampleVector)\)</span> that drives a source noise distribution <span class="math inline">\(\FlowProbabilityPath_0(\FlowSampleVector) = \GaussianDistribution(\ZeroVector, \IdentityMatrix)\)</span> to the empirical demonstration target distribution <span class="math inline">\(\FlowProbabilityPath_1(\FlowSampleVector) = \DemonstrationChunkDistribution(\FlowSampleVector)\)</span> across continuous time <span class="math inline">\(\FlowTimeCoordinate \in [0, 1]\)</span>, governed by the <strong>continuity equation</strong>: <span class="math display">\[ \frac{\partial \FlowProbabilityPath_t(\FlowSampleVector)}{\partial \FlowTimeCoordinate} + \nabla \cdot \left( \FlowProbabilityPath_t(\FlowSampleVector) \MarginalVelocityField_t(\FlowSampleVector) \right) = 0 \]</span> For a straight conditional interpolation path, the continuous trajectory interpolates linearly between source noise <span class="math inline">\(\FlowSampleVector_0 \sim \GaussianDistribution(\ZeroVector, \IdentityMatrix)\)</span> and demonstration chunk <span class="math inline">\(\FlowSampleVector_1 \sim \DemonstrationDataset\)</span>: <span class="math display">\[ \ConditionalFlowMap_t(\FlowSampleVector_0) = (1 - \FlowTimeCoordinate) \FlowSampleVector_0 + \FlowTimeCoordinate \FlowSampleVector_1, \quad \FlowTimeCoordinate \in [0, 1] \]</span> The conditional velocity along each paired-sample path is constant across time: <span class="math display">\[ \ConditionalVelocityField_t(\FlowSampleVector \mid \FlowSampleVector_1) = \frac{d\ConditionalFlowMap_t(\FlowSampleVector_0)}{d\FlowTimeCoordinate} = \FlowSampleVector_1 - \FlowSampleVector_0 \]</span> and the trajectory acceleration vanishes identically: <span class="math inline">\(\frac{\partial^2 \ConditionalFlowMap_t(\FlowSampleVector_0)}{\partial \FlowTimeCoordinate^2} = \ZeroVector\)</span>. The <strong>conditional flow matching (CFM) theorem</strong> <span class="citation" data-cites="lipman2022flow">(<a href="#ref-lipman2022flow" role="doc-biblioref">Lipman et al. 2023</a>)</span> proves a gradient identity. Regressing the neural vector field <span class="math inline">\(\LearnedVelocityField\)</span> against this conditional vector field over paired samples <span class="math inline">\((\FlowSampleVector_0, \FlowSampleVector_1)\)</span> gives the same gradients as regressing it against the intractable marginal velocity field <span class="math inline">\(\MarginalVelocityField_t(\FlowSampleVector)\)</span>: <span class="math display">\[ \nabla_{\ModelParameters} \mathbb{E}_{t, \FlowSampleVector_0, \FlowSampleVector_1} \left[ \| \LearnedVelocityField(\ConditionalFlowMap_t(\FlowSampleVector_0), \FlowTimeCoordinate, \ObservationHistory) - (\FlowSampleVector_1 - \FlowSampleVector_0) \|^2 \right] = \nabla_{\ModelParameters} \mathbb{E}_{t, \FlowSampleVector \sim \FlowProbabilityPath_t} \left[ \| \LearnedVelocityField(\FlowSampleVector, \FlowTimeCoordinate, \ObservationHistory) - \MarginalVelocityField_t(\FlowSampleVector) \|^2 \right] \]</span> The network is therefore trained via direct mean squared regression: <span class="math display">\[ \FlowMatchingLoss(\ModelParameters) = \mathbb{E}_{t \sim \UniformDistribution[0, 1], \FlowSampleVector_0 \sim \GaussianDistribution(\ZeroVector, \IdentityMatrix), \FlowSampleVector_1 \sim \DemonstrationDataset} \left[ \left\| \LearnedVelocityField\left((1 - \FlowTimeCoordinate)\FlowSampleVector_0 + \FlowTimeCoordinate\FlowSampleVector_1, \FlowTimeCoordinate, \ObservationHistory\right) - (\FlowSampleVector_1 - \FlowSampleVector_0) \right\|^2 \right] \]</span> The conditional paths above are straight for each sampled pair, but the learned marginal velocity averages over pairs that reach the same intermediate point. Its integrated trajectories need not remain straight, and their numerical error need not vanish. Independent noise/data pairing also does not establish globally optimal transport. Flow matching can support fewer evaluations in a measured task, but the step count must satisfy an action-quality criterion; it is not a universal consequence of the interpolation formula.</p>
+<p>While standard diffusion models formulate generation as reverse stochastic differential equations (SDEs), <strong>continuous flow matching</strong> <span class="citation" data-cites="lipman2022flow">(<a href="#ref-lipman2022flow" role="doc-biblioref">Lipman et al. 2023</a>)</span> generates trajectories along deterministic probability flows defined by ordinary differential equations (ODEs): <span class="math display">\[ \frac{d\FlowSampleVector_t}{d\FlowTimeCoordinate} = \LearnedVelocityField(\FlowSampleVector_t, \FlowTimeCoordinate, \ObservationHistory) \]</span> Here <span class="math inline">\(\FlowSampleVector_t\)</span> represents the flowing action chunk, and the learned continuous vector field <span class="math inline">\(\LearnedVelocityField\)</span> approximates an observation-conditioned marginal velocity field <span class="math inline">\(\MarginalVelocityField_t(\FlowSampleVector \mid \ObservationHistory)\)</span> that drives a source noise distribution <span class="math inline">\(\FlowProbabilityPath_0(\FlowSampleVector \mid \ObservationHistory) = \GaussianDistribution(\ZeroVector, \IdentityMatrix)\)</span> to the conditional demonstration target distribution <span class="math inline">\(\FlowProbabilityPath_1(\FlowSampleVector \mid \ObservationHistory) = \DemonstrationChunkDistribution(\FlowSampleVector \mid \ObservationHistory)\)</span> across continuous time <span class="math inline">\(\FlowTimeCoordinate \in [0, 1]\)</span>, governed for each observation history <span class="math inline">\(\ObservationHistory\)</span> by the <strong>continuity equation</strong>: <span class="math display">\[ \frac{\partial \FlowProbabilityPath_t(\FlowSampleVector \mid \ObservationHistory)}{\partial \FlowTimeCoordinate} + \nabla \cdot \left( \FlowProbabilityPath_t(\FlowSampleVector \mid \ObservationHistory) \MarginalVelocityField_t(\FlowSampleVector \mid \ObservationHistory) \right) = 0 \]</span> For a straight conditional interpolation path, the continuous trajectory interpolates linearly between source noise <span class="math inline">\(\FlowSampleVector_0 \sim \GaussianDistribution(\ZeroVector, \IdentityMatrix)\)</span> and a demonstration chunk drawn as a paired sample <span class="math inline">\((\ObservationHistory, \FlowSampleVector_1) \sim \DemonstrationDataset\)</span>: <span class="math display">\[ \ConditionalFlowMap_t(\FlowSampleVector_0) = (1 - \FlowTimeCoordinate) \FlowSampleVector_0 + \FlowTimeCoordinate \FlowSampleVector_1, \quad \FlowTimeCoordinate \in [0, 1] \]</span> The conditional velocity along each paired-sample path is constant across time: <span class="math display">\[ \ConditionalVelocityField_t(\FlowSampleVector \mid \FlowSampleVector_1) = \frac{d\ConditionalFlowMap_t(\FlowSampleVector_0)}{d\FlowTimeCoordinate} = \FlowSampleVector_1 - \FlowSampleVector_0 \]</span> and the trajectory acceleration vanishes identically: <span class="math inline">\(\frac{\partial^2 \ConditionalFlowMap_t(\FlowSampleVector_0)}{\partial \FlowTimeCoordinate^2} = \ZeroVector\)</span>. The <strong>conditional flow matching (CFM) theorem</strong> <span class="citation" data-cites="lipman2022flow">(<a href="#ref-lipman2022flow" role="doc-biblioref">Lipman et al. 2023</a>)</span> proves a gradient identity. Regressing the neural vector field <span class="math inline">\(\LearnedVelocityField\)</span> against this conditional vector field over source noise <span class="math inline">\(\FlowSampleVector_0 \sim \GaussianDistribution(\ZeroVector, \IdentityMatrix)\)</span> and paired demonstration samples <span class="math inline">\((\ObservationHistory, \FlowSampleVector_1) \sim \DemonstrationDataset\)</span> gives the same gradients as regressing it against the intractable observation-conditioned marginal velocity field <span class="math inline">\(\MarginalVelocityField_t(\FlowSampleVector \mid \ObservationHistory)\)</span>: <span class="math display">\[ \nabla_{\ModelParameters} \mathbb{E}_{t, \FlowSampleVector_0, (\ObservationHistory, \FlowSampleVector_1)} \left[ \| \LearnedVelocityField(\ConditionalFlowMap_t(\FlowSampleVector_0), \FlowTimeCoordinate, \ObservationHistory) - (\FlowSampleVector_1 - \FlowSampleVector_0) \|^2 \right] = \nabla_{\ModelParameters} \mathbb{E}_{t, \ObservationHistory, \FlowSampleVector \sim \FlowProbabilityPath_t(\cdot \mid \ObservationHistory)} \left[ \| \LearnedVelocityField(\FlowSampleVector, \FlowTimeCoordinate, \ObservationHistory) - \MarginalVelocityField_t(\FlowSampleVector \mid \ObservationHistory) \|^2 \right] \]</span> The network is therefore trained via direct mean squared regression: <span class="math display">\[ \FlowMatchingLoss(\ModelParameters) = \mathbb{E}_{t \sim \UniformDistribution[0, 1], \FlowSampleVector_0 \sim \GaussianDistribution(\ZeroVector, \IdentityMatrix), (\ObservationHistory, \FlowSampleVector_1) \sim \DemonstrationDataset} \left[ \left\| \LearnedVelocityField\left((1 - \FlowTimeCoordinate)\FlowSampleVector_0 + \FlowTimeCoordinate\FlowSampleVector_1, \FlowTimeCoordinate, \ObservationHistory\right) - (\FlowSampleVector_1 - \FlowSampleVector_0) \right\|^2 \right] \]</span> The conditional paths above are straight for each sampled pair, but the learned marginal velocity averages over pairs that reach the same intermediate point. Its integrated trajectories need not remain straight, and their numerical error need not vanish. Independent noise/data pairing also does not establish globally optimal transport. Flow matching can support fewer evaluations in a measured task, but the step count must satisfy an action-quality criterion; it is not a universal consequence of the interpolation formula.</p>
 <div class="no-row-height column-margin column-container"><div id="ref-lipman2022flow" class="csl-entry" role="listitem">
 Lipman, Yaron, Ricky TQ Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. 2023. <span>“Flow Matching for Generative Modeling.”</span> <em>International Conference on Learning Representations (ICLR)</em>.
 </div></div></section>
@@ -8076,7 +8074,7 @@ Lipman, Yaron, Ricky TQ Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. 202
 <li><strong>Dual-rate asynchronous decoupling:</strong> The application processor runs the generative denoising loop asynchronously at a relaxed rate (<span class="math inline">\(10\text{--}20\text{ Hz}\)</span>), sending each action chunk across the proposal boundary over a black-channel link that carries a checksum and sequence number. A discrete safety microcontroller, which shares no memory with the application processor, receives the chunk into its own double buffer and executes synchronously at <span class="math inline">\(1\text{ kHz}\)</span>. It interpolates spline knots, enforces slew-rate limits, and filters commands through deterministic control barrier functions (<strong><a href="../../12_enforcement/12_enforcement.html#sec-enforcement-kinetic-barrier-certificates">Kinetic barrier certificates and relative degree</a></strong>).</li>
 </ol>
 <p>The numerical execution of this dual-rate pipeline spans both processors (<a href="#algo-diffusion-policy-trajectory" class="quarto-xref">algorithm 2</a>), and its geometry, denoising trajectory, and hardware split appear across the three panels of <a href="#fig-diffusion-denoising-process" class="quarto-xref">figure&nbsp;6</a>. Panel (a) demonstrates multimodal action selection by contrasting direct MSE regression, which averages divergent paths into an obstacle collision, against conditional diffusion, which can sample distinct demonstrated modes. Panel (b) then traces the reverse-diffusion denoising sequence from isotropic Gaussian noise <span class="math inline">\(\ActionChunk^{\DecoderEvaluationCount}\)</span> to a coherent action chunk <span class="math inline">\(\ActionChunk^0\)</span>, while panel (c) shows the asynchronous dual-rate hardware split in which the application processor streams candidate chunks over a black-channel serial link to a discrete <span class="math inline">\(1\text{ kHz}\)</span> safety microcontroller running double-buffering, freshness checks, and spline interpolation. The worked timing budget below illustrates that deadline calculation on a standalone arm configuration; <strong><a href="../../06_training/06_training.html#sec-training-decoder-costs">Decoder latency and proposal deadlines</a></strong> applies the same arithmetic using the running machine’s latch-task renewal parameters. In the pseudocode, the microcontroller’s receive path is assumed to have already validated the proposal’s capture epoch, clock conversion, configuration, validity interval, and handoff continuity. When no admitted chunk remains valid, the permission path selects the defined fallback; spline interpolation and slew clamping alone do not implement that permission decision. The staged kinematic setpoint must also pass the drive’s inner current loop and inverter stage before producing motor torque.</p>
-<div id="algo-diffusion-policy-trajectory" class="pseudocode-container quarto-float" data-no-end="false" data-pseudocode-number="2" data-indent-lines="false" data-line-number="true" data-comment-delimiter="▷" data-caption-prefix="Algorithm" data-line-number-punc=":" data-indent-size="1.2em">
+<div id="algo-diffusion-policy-trajectory" class="pseudocode-container quarto-float" data-line-number="true" data-no-end="false" data-line-number-punc=":" data-caption-prefix="Algorithm" data-comment-delimiter="▷" data-indent-size="1.2em" data-pseudocode-number="2" data-indent-lines="false">
 <textarea class="pseudocode" hidden="" aria-hidden="true">\begin{algorithm}
 \caption{Diffusion Policy Trajectory Chunk Denoising and Dual-Rate Setpoint Dispatch}
 \begin{algorithmic}
@@ -8108,7 +8106,7 @@ Lipman, Yaron, Ricky TQ Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. 202
 \end{algorithm}</textarea>
 <span class="hidden" aria-hidden="true"><span class="math inline">\(\ObservationHistory = (\MultimodalObservation_{t-\ObservationHistoryLength}, \dots, \MultimodalObservation_{t})\)</span></span>
 </div>
-<div id="fig-diffusion-denoising-process" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure" data-keep-light="true" data-fig-pos="t">
+<div id="fig-diffusion-denoising-process" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure" data-fig-pos="t" data-keep-light="true">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full">
 <div aria-describedby="fig-diffusion-denoising-process-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="images/svg/appx_ml_diffusion_dual_rate.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure 6: Diffusion policy action chunk denoising and receding-horizon decoupling"><img src="images/svg/appx_ml_diffusion_dual_rate.svg" class="img-fluid figure-img" style="width:100.0%" alt="Three-panel schematic. Panel a: direct regression averages two demonstrated paths around an obstacle into a mean path that runs into it, while conditional diffusion samples from noise toward one of two mode regions. Panel b: three stacked boxes go from a noisy zigzag to a coarse dashed curve to a smooth candidate action chunk. Panel c: an application processor sampler at 15 Hz sends a chunk through a dashed black-channel link with CRC and sequence number to a safety microcontroller with its own memory, holding an active and a filling buffer and running a freshness check, spline, and slew clamp at a 1 kHz tick; it passes an admitted command to the drives."></a>
@@ -8173,8 +8171,8 @@ Sutton, Richard S., and Andrew G. Barto. 2018. <em>Reinforcement Learning: An In
 <p>While TD3 learns a deterministic policy and explores by adding noise, physical tasks can benefit from a stochastic policy that helps discover viable contact modes and escape local contact minima (such as a quadruped foot wedged against an obstacle). <strong>Soft actor-critic (SAC, developed by Haarnoja and colleagues in 2018)</strong> formulates continuous control under the <strong>maximum entropy reinforcement learning</strong> framework. The objective augments task rewards with the differential entropy of the policy: <span class="math display">\[ \MaximumEntropyObjective(\Policy) = \sum_{t=0}^\infty \mathbb{E}_{(\DecisionProcessState_t, \ContinuousActionVector_{t}) \sim \PolicyStateActionDistribution} \left[ \DiscountFactor^{\ControlStepIndex} \left( \Reward(\DecisionProcessState_t, \ContinuousActionVector_{t}) + \EntropyTemperature \PolicyEntropy(\Policy(\cdot \mid \DecisionProcessState_t)) \right) \right] \]</span> where <span class="math inline">\(\PolicyEntropy(\Policy(\cdot \mid \DecisionProcessState_t)) = -\mathbb{E}_{\ContinuousActionVector \sim \Policy}[\ln \Policy(\ContinuousActionVector \mid \DecisionProcessState_t)]\)</span> is the policy entropy, and temperature parameter <span class="math inline">\(\EntropyTemperature &gt; 0\)</span> controls the trade-off between reward maximization and stochastic exploration.</p>
 <section id="soft-bellman-backups-and-squashed-gaussian-policy" class="level4">
 <h4 class="anchored" data-anchor-id="soft-bellman-backups-and-squashed-gaussian-policy">Soft Bellman backups and squashed Gaussian policy</h4>
-<p>The soft state-action value satisfies the soft Bellman equation: <span class="math display">\[ \SoftExpectedActionReturn(\DecisionProcessState, \ContinuousActionVector) = \Reward(\DecisionProcessState, \ContinuousActionVector) + \DiscountFactor \mathbb{E}_{\NextDecisionProcessState \sim \EnvironmentTransitionDistribution} \left[ \SoftExpectedRemainingReturn(\NextDecisionProcessState) \right], \quad \text{where } \SoftExpectedRemainingReturn(\DecisionProcessState) = \mathbb{E}_{\ContinuousActionVector \sim \LearnerPolicy} \left[ \SoftExpectedActionReturn(\DecisionProcessState, \ContinuousActionVector) - \EntropyTemperature \ln \LearnerPolicy(\ContinuousActionVector \mid \DecisionProcessState) \right] \]</span> To enforce physical actuator limits <span class="math inline">\(\ContinuousActionVector \in [-\ActionMagnitudeBound, \ActionMagnitudeBound]^{\ActionDimension}\)</span>, SAC parameterizes the policy as an invertible squashed Gaussian distribution. The network outputs mean <span class="math inline">\(\PolicyGaussianMean(\DecisionProcessState)\)</span> and log-standard-deviation <span class="math inline">\(\ln \PolicyGaussianStandardDeviation(\DecisionProcessState)\)</span>. An unbounded latent action is sampled via the reparameterization trick: <span class="math display">\[ \UnsquashedLatentAction = \PolicyGaussianMean(\DecisionProcessState) + \PolicyGaussianStandardDeviation(\DecisionProcessState) \odot \ReparameterizationNoise, \quad \ReparameterizationNoise \sim \GaussianDistribution(\ZeroVector, \IdentityMatrix) \]</span> The following density is for normalized actions. Applying the non-linear squashing function <span class="math inline">\(\ContinuousActionVector = \tanh(\UnsquashedLatentAction)\)</span> bounds actions strictly within <span class="math inline">\((-1, 1)^{\ActionDimension}\)</span>.</p>
-<p>By the change-of-variables theorem for probability densities, the log-likelihood of the bounded action <span class="math inline">\(\ContinuousActionVector\)</span> requires correcting for the Jacobian determinant of the tanh mapping: <span class="math display">\[ \Policy(\ContinuousActionVector \mid \DecisionProcessState) = \LatentGaussianPolicyDensity(\UnsquashedLatentAction \mid \DecisionProcessState) \left| \det \frac{d\ContinuousActionVector}{d\UnsquashedLatentAction} \right|^{-1} \]</span> Because the squashing operator acts element-wise (<span class="math inline">\({\SquashedActionComponent}_i = \tanh(\LatentActionComponent_i)\)</span>), the Jacobian matrix is diagonal: <span class="math inline">\(\frac{\partial {\SquashedActionComponent}_i}{\partial \LatentActionComponent_i} = 1 - \tanh^2(\LatentActionComponent_i)\)</span>. The determinant factors into a product: <span class="math display">\[ \det \frac{d\ContinuousActionVector}{d\UnsquashedLatentAction} = \prod_{i=1}^{\ActionDimension} \left( 1 - \tanh^2(\LatentActionComponent_i) \right) \]</span> Taking the natural logarithm yields the exact closed-form log-density correction: <span class="math display">\[ \ln \Policy(\ContinuousActionVector \mid \DecisionProcessState) = \ln \LatentGaussianPolicyDensity(\UnsquashedLatentAction \mid \DecisionProcessState) - \sum_{i=1}^{\ActionDimension} \ln\left( 1 - \tanh^2(\LatentActionComponent_i) \right) \]</span> Physical limits require a further scale and offset; their Jacobian must also be included if densities are expressed in physical units. Here <span class="math inline">\(\ln \LatentGaussianPolicyDensity(\UnsquashedLatentAction \mid \DecisionProcessState) = -\frac{1}{2} \sum_{i=1}^{\ActionDimension} \left( \left(\frac{\LatentActionComponent_i - \PolicyGaussianMeanComponent_i(\DecisionProcessState)}{\PolicyActionStandardDeviation_i(\DecisionProcessState)}\right)^2 + 2\ln \PolicyActionStandardDeviation_i(\DecisionProcessState) + \ln(2\pi) \right)\)</span>.</p>
+<p>The soft state-action value satisfies the soft Bellman equation: <span class="math display">\[ \SoftExpectedActionReturn(\DecisionProcessState, \ContinuousActionVector) = \Reward(\DecisionProcessState, \ContinuousActionVector) + \DiscountFactor \mathbb{E}_{\NextDecisionProcessState \sim \EnvironmentTransitionDistribution} \left[ \SoftExpectedRemainingReturn(\NextDecisionProcessState) \right], \quad \text{where } \SoftExpectedRemainingReturn(\DecisionProcessState) = \mathbb{E}_{\ContinuousActionVector \sim \LearnerPolicy} \left[ \SoftExpectedActionReturn(\DecisionProcessState, \ContinuousActionVector) - \EntropyTemperature \ln \LearnerPolicy(\ContinuousActionVector \mid \DecisionProcessState) \right] \]</span> To enforce physical actuator limits <span class="math inline">\(\ContinuousActionVector \in [-\ActionMagnitudeBound, \ActionMagnitudeBound]^{\ActionDimension}\)</span>, SAC parameterizes the policy as an invertible squashed Gaussian distribution. The network outputs mean <span class="math inline">\(\PolicyGaussianMean(\DecisionProcessState)\)</span> and log-standard-deviation <span class="math inline">\(\ln \PolicyGaussianStandardDeviation(\DecisionProcessState)\)</span>. An unbounded pre-squash latent action <span class="math inline">\(\PreactivationVector \in \mathbb{R}^{\ActionDimension}\)</span> (with components <span class="math inline">\(\NeuronPreactivation_i\)</span>, kept distinct from plant control commands <span class="math inline">\(\ControlCommand\)</span>) is sampled via the reparameterization trick: <span class="math display">\[ \PreactivationVector = \PolicyGaussianMean(\DecisionProcessState) + \PolicyGaussianStandardDeviation(\DecisionProcessState) \odot \ReparameterizationNoise, \quad \ReparameterizationNoise \sim \GaussianDistribution(\ZeroVector, \IdentityMatrix) \]</span> The following density is for normalized actions. Applying the non-linear squashing function <span class="math inline">\(\ContinuousActionVector = \tanh(\PreactivationVector)\)</span> bounds actions strictly within <span class="math inline">\((-1, 1)^{\ActionDimension}\)</span>.</p>
+<p>By the change-of-variables theorem for probability densities, the log-likelihood of the bounded action <span class="math inline">\(\ContinuousActionVector\)</span> requires correcting for the Jacobian determinant of the tanh mapping: <span class="math display">\[ \Policy(\ContinuousActionVector \mid \DecisionProcessState) = \LatentGaussianPolicyDensity(\PreactivationVector \mid \DecisionProcessState) \left| \det \frac{d\ContinuousActionVector}{d\PreactivationVector} \right|^{-1} \]</span> Because the squashing operator acts element-wise (<span class="math inline">\(\ContinuousActionComponent_i = \tanh(\NeuronPreactivation_i)\)</span>), the Jacobian matrix is diagonal: <span class="math inline">\(\frac{\partial \ContinuousActionComponent_i}{\partial \NeuronPreactivation_i} = 1 - \tanh^2(\NeuronPreactivation_i)\)</span>. The determinant factors into a product: <span class="math display">\[ \det \frac{d\ContinuousActionVector}{d\PreactivationVector} = \prod_{i=1}^{\ActionDimension} \left( 1 - \tanh^2(\NeuronPreactivation_i) \right) \]</span> Taking the natural logarithm yields the exact closed-form log-density correction: <span class="math display">\[ \ln \Policy(\ContinuousActionVector \mid \DecisionProcessState) = \ln \LatentGaussianPolicyDensity(\PreactivationVector \mid \DecisionProcessState) - \sum_{i=1}^{\ActionDimension} \ln\left( 1 - \tanh^2(\NeuronPreactivation_i) \right) \]</span> Physical limits require a further scale and offset; their Jacobian must also be included if densities are expressed in physical units. Here <span class="math inline">\(\ln \LatentGaussianPolicyDensity(\PreactivationVector \mid \DecisionProcessState) = -\frac{1}{2} \sum_{i=1}^{\ActionDimension} \left( \left(\frac{\NeuronPreactivation_i - [\PolicyGaussianMean(\DecisionProcessState)]_i}{[\PolicyGaussianStandardDeviation(\DecisionProcessState)]_i}\right)^2 + 2\ln [\PolicyGaussianStandardDeviation(\DecisionProcessState)]_i + \ln(2\pi) \right)\)</span>.</p>
 </section>
 <section id="dual-gradient-descent-for-automatic-entropy-tuning" class="level4">
 <h4 class="anchored" data-anchor-id="dual-gradient-descent-for-automatic-entropy-tuning">Dual gradient descent for automatic entropy tuning</h4>

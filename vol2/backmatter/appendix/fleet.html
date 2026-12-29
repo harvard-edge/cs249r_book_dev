@@ -53,7 +53,7 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../../">
+<meta name="quarto:offset" content="../../">
 <link href="communication.html" rel="next">
 <link href="c3.html" rel="prev">
 <link href="../../shared/assets/images/icons/favicon.png" rel="icon" type="image/png">
@@ -69,9 +69,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-300cd2ebec3d32404a30b63866215404.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-a6ef64766011813df5c10aae1b82096f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-4a41a4bebb8ea0623bc2c83da1ca5889.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-a6ef64766011813df5c10aae1b82096f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c7c8108450cddf516a0443e1be1db240.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-77cf6fec7406aa094c0782c9443526e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c7c8108450cddf516a0443e1be1db240.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../../site_libs/quarto-contrib/foldbox/foldbox.css" rel="stylesheet">
 <script src="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
 <link href="../../site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
@@ -119,6 +119,9 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
   To release a volume, drop its `.mls-unreleased` markers and its href rule
   below. Added 2026-10-23: Volumes III and IV stay staging-only until their
   public preview.
+  2026-12-25: the navbar rules skip menu toggles and switches. Their href is
+  "#" or empty, which the browser resolves to the page's own address, so on a
+  page inside /vol3/ or /vol4/ the rule matched every menu and hid the navbar.
 -->
 <script>
 (function () {
@@ -129,9 +132,11 @@ gtag('config', 'G-M21L0CBCVN', { 'anonymize_ip': true});
 })();
 </script>
 <style>
-  html:not(.mls-staging) .mls-unreleased,
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]),
-  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]),
+  /* Its own rule: a browser without :has() drops the whole list below, and
+     the unreleased links must stay hidden there too. */
+  html:not(.mls-staging) .mls-unreleased { display: none !important; }
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol3/"]:not([data-bs-toggle], [class*="toggle"])),
+  html:not(.mls-staging) .navbar li:has(> a[href*="/vol4/"]:not([data-bs-toggle], [class*="toggle"])),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol3.html"]),
   html:not(.mls-staging) .navbar li:has(> a[href$="vol4.html"]),
   html:not(.mls-staging) li.sidebar-item:has(> .sidebar-item-container > a[href$="vol3.html"]),
@@ -202,7 +207,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // yet on the first call (this script runs in <head>); a
     // MutationObserver below catches it as soon as it parses.
     var body = document.body;
-    if (body) body.classList.toggle('quarto-dark', scheme === 'dark');
+    // 2026-12-25: set both classes. Toggling only `.quarto-dark` left
+    // `.quarto-light` in place after a click on the switch, and with both
+    // present Quarto hides the light and the dark navbar logo alike.
+    if (body) {
+      body.classList.toggle('quarto-dark', scheme === 'dark');
+      body.classList.toggle('quarto-light', scheme !== 'dark');
+    }
   }
   apply(preferredScheme());
   // Catch the FOUC window between <head> apply() and DOMContentLoaded:
@@ -253,12 +264,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     if (!body) return;
     var wantDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-    if (wantDark && !body.classList.contains('quarto-dark')) {
-      body.classList.add('quarto-dark');
-      body.classList.remove('quarto-light');
-    } else if (!wantDark && body.classList.contains('quarto-dark')) {
-      body.classList.remove('quarto-dark');
-      body.classList.add('quarto-light');
+    var isDark = body.classList.contains('quarto-dark');
+    var isLight = body.classList.contains('quarto-light');
+    if (isDark !== wantDark || isLight === wantDark) {
+      body.classList.toggle('quarto-dark', wantDark);
+      body.classList.toggle('quarto-light', !wantDark);
     }
   }
   function watchBody() {
@@ -858,7 +868,7 @@ $$
 \newcommand{\ActiveContactIndex}{k}
 \newcommand{\ActiveControlTorque}{\mathbf{u}_{\text{active}}}
 \newcommand{\ActiveInferencePower}{P_{\text{active}}}
-\newcommand{\ActiveLeaseCount}{N_{\text{active}}}
+\newcommand{\ActiveLeaseCount}{N_{\text{lease}}}
 \newcommand{\ActiveMotionDuration}{T_{\text{motion}}}
 \newcommand{\ActiveParameterCount}{P_{\text{model}}}
 \newcommand{\ActivePrefillRequestSet}{\mathcal{P}_{\text{active}}}
@@ -944,7 +954,7 @@ $$
 \newcommand{\AisleWidth}{w}
 \newcommand{\AlertCheckCount}{N_{\text{tests}}}
 \newcommand{\AlertFalsePositiveRate}{\alpha_{\text{fp}}}
-\newcommand{\AlgorithmTaxonomyAxis}{\mathsf{Algorithm}}
+\newcommand{\AlgorithmTaxonomyAxis}{\text{A}}
 \newcommand{\AliasedVibrationFrequency}{f_{\text{alias}}}
 \newcommand{\AliasingHarmonicIndex}{k}
 \newcommand{\AllGatherCompletionTime}{T_{\text{allgather}}}
@@ -1335,7 +1345,6 @@ $$
 \newcommand{\CallPreparationTime}{T_{\text{prep}}}
 \newcommand{\CallTailProbability}{p_{\text{tail}}}
 \newcommand{\CallUsefulWorkTime}{W}
-\newcommand{\CameraCenterArcPosition}{x_{\text{rot}}}
 \newcommand{\CameraExtrinsicRotation}{\mathbf{R}_{bc}}
 \newcommand{\CameraExtrinsicTransform}{\mathbf{T}_{bc}}
 \newcommand{\CameraExtrinsicTranslation}{\mathbf{p}_{bc}}
@@ -1544,7 +1553,7 @@ $$
 \newcommand{\ClockConversionBound}{\epsilon_{\text{sync}}}
 \newcommand{\ClockConversionIntercept}{b_{\text{clk}}}
 \newcommand{\ClockConversionSlope}{a}
-\newcommand{\ClockFrequency}{f}
+\newcommand{\ClockFrequency}{f_{\text{clk}}}
 \newcommand{\ClockOffset}{\theta_{\text{offset}}}
 \newcommand{\ClockPeriod}{T_{\text{clk}}}
 \newcommand{\ClockSynchronizationSkew}{\delta_{\text{skew}}}
@@ -1824,7 +1833,6 @@ $$
 \newcommand{\CountedFailureIndicator}{e}
 \newcommand{\CovariateDriftBound}{\mathcal{O}(S^2 \epsilon)}
 \newcommand{\CoverageFactor}{k}
-\newcommand{\CpuEnergy}{E_{\text{CPU}}}
 \newcommand{\CredibleBrakingDeceleration}{a_{\text{brake}}}
 \newcommand{\CreditWindowCapacity}{N_{\text{win}}}
 \newcommand{\CriticActionReturnEstimate}{Q_{\phi}}
@@ -1897,13 +1905,13 @@ $$
 \newcommand{\DataStallFraction}{f_{\text{stall}}}
 \newcommand{\DataStorageCost}{C_{\text{store}}}
 \newcommand{\DataSupplyRate}{R_{\text{data}}}
-\newcommand{\DataTaxonomyAxis}{\mathsf{Data}}
+\newcommand{\DataTaxonomyAxis}{\text{D}}
 \newcommand{\DataVolume}{D_{\text{vol}}}
 \newcommand{\DatasetQuery}{f}
 \newcommand{\DatasetQueryResult}{v}
 \newcommand{\DatasetShardCount}{K_{\text{shards}}}
 \newcommand{\DatasetSize}{D}
-\newcommand{\DatasetTransferTime}{T}
+\newcommand{\DatasetTransferTime}{T_{\text{xfer}}}
 \newcommand{\DcBusBulkCapacitance}{C_{\text{bus}}}
 \newcommand{\DcBusOvervoltageThreshold}{V_{\text{max\_safe}}}
 \newcommand{\DcBusVoltage}{V_{\text{bus}}}
@@ -2248,7 +2256,7 @@ $$
 \newcommand{\ErasureDataFragmentCount}{d}
 \newcommand{\ErasureParityFragmentCount}{m}
 \newcommand{\ErroneousPredictionCost}{C_{\text{error}}}
-\newcommand{\ErrorBudgetConsumption}{B}
+\newcommand{\ErrorBudgetConsumption}{B_{\text{err}}}
 \newcommand{\ErrorCovarianceDerivative}{\dot{\mathbf{P}}}
 \newcommand{\ErrorFeedbackResidual}{\mathbf{e}}
 \newcommand{\ErrorFeedbackResidualElement}{e}
@@ -2659,7 +2667,6 @@ $$
 \newcommand{\GpdCumulativeDistribution}{F_{\text{GPD}}}
 \newcommand{\GpdScaleParameter}{\tilde{\sigma}}
 \newcommand{\GpuAvailability}{A_{\text{GPU}}}
-\newcommand{\GpuEnergy}{E_{\text{GPU}}}
 \newcommand{\GpuFailureRate}{\lambda_{\text{GPU}}}
 \newcommand{\GpuMttf}{\text{MTTF}_{\text{GPU}}}
 \newcommand{\GpuTopologicalDistance}{d}
@@ -2899,7 +2906,7 @@ $$
 \newcommand{\InputChannelCount}{C_{\text{in}}}
 \newcommand{\InputChannelIndex}{c}
 \newcommand{\InputColumnLieDerivativeOperator}{L_{\mathbf{g}_j}}
-\newcommand{\InputConsumerAcceleratorCount}{N_{\text{GPU}}}
+\newcommand{\InputConsumerAcceleratorCount}{N_{\text{in}}}
 \newcommand{\InputCoordinateCount}{d}
 \newcommand{\InputDistribution}{p(x)}
 \newcommand{\InputFeatureIndex}{i}
@@ -3135,7 +3142,6 @@ $$
 \newcommand{\LatencyQuantileFunction}{Q_p}
 \newcommand{\LatencyRewardExponent}{\beta_{\text{lat}}}
 \newcommand{\LatencySlo}{L_{\text{lat,SLO}}}
-\newcommand{\LatentActionComponent}{u}
 \newcommand{\LatentComponentMean}{\mu_{\phi, j}}
 \newcommand{\LatentComponentStandardDeviation}{\sigma_{\phi, j}}
 \newcommand{\LatentDimension}{d_z}
@@ -3306,7 +3312,7 @@ $$
 \newcommand{\LyapunovPositivityMargin}{\epsilon_{\text{pos}}}
 \newcommand{\LyapunovSublevelSet}{\Omega_c}
 \newcommand{\MacAccumulator}{\text{acc}}
-\newcommand{\MachineTaxonomyAxis}{\mathsf{Machine}}
+\newcommand{\MachineTaxonomyAxis}{\text{M}}
 \newcommand{\MahalanobisDistance}{d_M}
 \newcommand{\ManifestTrackIndex}{k}
 \newcommand{\ManipulatorBaseFrame}{\mathcal{F}_{\text{base}}}
@@ -3408,7 +3414,6 @@ $$
 \newcommand{\MeasurementWindowStart}{t_{\text{start}}}
 \newcommand{\MechanicalEnergy}{E_{\text{mech}}}
 \newcommand{\MechanicalEnergyDerivative}{\dot{E}_{\text{mech}}}
-\newcommand{\MechanicalImpedanceMap}{Z}
 \newcommand{\MechanicalPlantState}{\mathbf{x}}
 \newcommand{\MechanicalWork}{W}
 \newcommand{\MechanismAcceptanceProbability}{p'_{\text{acc}}}
@@ -3423,7 +3428,6 @@ $$
 \newcommand{\MemoryEntryDeathGeneration}{g_{\text{death}}}
 \newcommand{\MemoryHierarchyLevelCount}{N_{\text{mem}}}
 \newcommand{\MemoryHoldDuringWait}{O_{\text{mem}}}
-\newcommand{\MemorySubsystemEnergy}{E_{\text{memory}}}
 \newcommand{\MergedAttentionOutput}{\mathbf{O}^{\text{new}}}
 \newcommand{\MergedSoftmaxMaximum}{m^{\text{new}}}
 \newcommand{\MergedSoftmaxNormalizer}{z^{\text{new}}}
@@ -3890,7 +3894,6 @@ $$
 \newcommand{\PerWorkerBatchSize}{B_{\text{per-worker}}}
 \newcommand{\PerceptionDepthCovariance}{\boldsymbol{\Sigma}_{\text{depth}}}
 \newcommand{\PerceptionDispatchTime}{t_{\text{IPC}}}
-\newcommand{\PerceptionErrorScale}{\epsilon_{\text{scale}}}
 \newcommand{\PeriodicPeakWindingTemperature}{T_{\text{peak}}}
 \newcommand{\PeriodicTaskCount}{n}
 \newcommand{\PermanentMagnetFluxLinkage}{\lambda_{\text{pm}}}
@@ -3981,7 +3984,6 @@ $$
 \newcommand{\PolicyEnsembleCovariance}{\boldsymbol{\Sigma}_{\pi}}
 \newcommand{\PolicyEntropy}{\mathcal{H}}
 \newcommand{\PolicyGaussianMean}{\boldsymbol{\mu}_{\theta}}
-\newcommand{\PolicyGaussianMeanComponent}{\mu^{\pi}}
 \newcommand{\PolicyGaussianStandardDeviation}{\boldsymbol{\sigma}_{\theta}}
 \newcommand{\PolicyGradientBaseline}{b}
 \newcommand{\PolicyGradientEstimate}{\widehat{g}}
@@ -4173,7 +4175,7 @@ $$
 \newcommand{\ProposedGripperCommandSequence}{\mathbf{g}_{1:H}}
 \newcommand{\ProposedJointPositionSequence}{\mathbf{Q}_{1:H}}
 \newcommand{\ProposedJointVelocitySequence}{\dot{\mathbf{Q}}_{1:H}}
-\newcommand{\ProposedOperation}{o}
+\newcommand{\ProposedOperation}{o_{\text{prop}}}
 \newcommand{\ProposerConfidenceScore}{\hat{p}}
 \newcommand{\ProposerEvaluationRate}{f}
 \newcommand{\ProposerInferenceTime}{t_{\text{infer}}}
@@ -4256,7 +4258,6 @@ $$
 \newcommand{\QueueingLatency}{L_{\text{lat,queue}}}
 \newcommand{\QuiescentJunctionTemperature}{T_{\text{j},\text{target}}}
 \newcommand{\QuiescentSocPower}{P_{\text{base}}}
-\newcommand{\QuinticBlendCoefficient}{\mathbf{a}}
 \newcommand{\QuotaReductionSensitivity}{\gamma_{\text{rate}}}
 \newcommand{\RadarChirpSweepSpan}{\text{BW}_{\text{chirp}}}
 \newcommand{\RadarRangeResolution}{\Delta R}
@@ -4358,7 +4359,6 @@ $$
 \newcommand{\ReferenceJointPosition}{q_{\text{reference}}}
 \newcommand{\ReferenceJointPositions}{\mathbf{q}^{\text{ref}}}
 \newcommand{\ReferenceJointVelocities}{\dot{\mathbf{q}}^{\text{ref}}}
-\newcommand{\ReferenceLogProbabilitySum}{\Delta_{\text{ref}}}
 \newcommand{\ReferenceMixingProbability}{\lambda}
 \newcommand{\ReferenceNextTokenDistribution}{q}
 \newcommand{\ReferencePolicy}{\pi_{\text{ref}}}
@@ -4679,7 +4679,6 @@ $$
 \newcommand{\SeamActualAccelerations}{\ddot{\mathbf{q}}_{\text{actual}}}
 \newcommand{\SeamActualConfiguration}{\mathbf{q}_{\text{actual}}}
 \newcommand{\SeamActualVelocities}{\dot{\mathbf{q}}_{\text{actual}}}
-\newcommand{\SeamBlendReference}{\mathbf{s}}
 \newcommand{\SeamBridgeDuration}{T_{\text{blend}}}
 \newcommand{\SeamBridgePosition}{q_{\text{blend}}}
 \newcommand{\SeamInstant}{t_{\text{seam}}}
@@ -4836,7 +4835,6 @@ $$
 \newcommand{\SisaShardCount}{K}
 \newcommand{\SisaTrainingShard}{S}
 \newcommand{\SixthHarmonicTorqueRipple}{\tau_{\text{ripple}}}
-\newcommand{\SkewDisplacementEnvelope}{d_{\text{skew}}}
 \newcommand{\SkillSelectionDistribution}{p_{\text{skill}}}
 \newcommand{\SlaveDriveCount}{S}
 \newcommand{\SlaveDriveIndex}{s}
@@ -4918,7 +4916,6 @@ $$
 \newcommand{\SquareGemmDimension}{N}
 \newcommand{\SquaredGaussianSumQuantile}{\chi}
 \newcommand{\SquaredRadiusSubstitution}{u}
-\newcommand{\SquashedActionComponent}{a_{\text{sq}}}
 \newcommand{\SramCapacity}{M_{\text{SRAM}}}
 \newcommand{\StabilizationErrorThreshold}{\epsilon_{\text{stable}}}
 \newcommand{\StabilizationSlewCeiling}{j_{\text{stable}}}
@@ -5299,7 +5296,7 @@ $$
 \newcommand{\TokenVocabulary}{\mathcal{V}}
 \newcommand{\TokenizationTime}{T_{\text{tokenize}}}
 \newcommand{\ToleranceEllipsoidMatrix}{\mathbf{E}}
-\newcommand{\ToleratedFailureProbability}{\epsilon}
+\newcommand{\ToleratedFailureProbability}{\epsilon_{\text{fail}}}
 \newcommand{\ToleratedPositionError}{\epsilon_{\text{pos}}}
 \newcommand{\TombstonedNodeSet}{V_{\text{tomb}}}
 \newcommand{\TombstonedRecordFraction}{\rho_{\text{dead}}}
@@ -5558,12 +5555,10 @@ $$
 \newcommand{\UnloadedTickExecutionTime}{t_{\text{unloaded}}}
 \newcommand{\UnmitigatedHardwareFaultRate}{\lambda_{\text{unmitigated}}}
 \newcommand{\UnmodeledCommandPathDelay}{\Delta t_{\text{bus}}}
-\newcommand{\UnobservableForceOffset}{\Delta}
 \newcommand{\UnobservedUnknownSpace}{\mathcal{M}_{\text{unknown}}}
 \newcommand{\UnprojectionJacobian}{\mathbf{J}_{\text{unproj}}}
 \newcommand{\UnreservedStopDelay}{\delta}
 \newcommand{\UnshardedLocalExecutionTime}{T_{\text{compute}}}
-\newcommand{\UnsquashedLatentAction}{\mathbf{u}}
 \newcommand{\UntilPrefixTime}{t''}
 \newcommand{\UpdatedErrorCovariance}{\mathbf{P}_{k|k}}
 \newcommand{\UpdatedModelParameters}{\theta_{\text{new}}}
@@ -5607,8 +5602,7 @@ $$
 \newcommand{\VerifierFalseRejectionRate}{\epsilon_{\text{FR}}}
 \newcommand{\VerifierPassProbability}{q}
 \newcommand{\VerifierPrecision}{\Pi_{V}}
-\newcommand{\VerifierTimeout}{T_{\text{out}}}
-\newcommand{\VerifierTrueAcceptanceRate}{u}
+\newcommand{\VerifierTimeout}{T_{\text{ver}}}
 \newcommand{\VersionSkewBound}{k_{\text{skew}}}
 \newcommand{\VertexSlotTime}{d}
 \newcommand{\VerticalFocalLength}{f_y}
@@ -5630,7 +5624,6 @@ $$
 \newcommand{\VoxelBlockCoordinate}{\mathbf{b}}
 \newcommand{\VoxelBlockEdgeLength}{L_{\text{blk}}}
 \newcommand{\VoxelCenterPosition}{\mathbf{p}_{\text{vox}}}
-\newcommand{\VoxelIndex}{i_{\text{vox}}}
 \newcommand{\VoxelOccupancyState}{m}
 \newcommand{\VoxelPitch}{r}
 \newcommand{\VoxelStorageSize}{s_{\text{voxel}}}
@@ -5937,132 +5930,6 @@ $$
 <script src="../../shared/assets/scripts/version-link.js" defer=""></script>
 <script src="../../shared/assets/scripts/subscribe-modal.js" defer=""></script>
 <style>
-.callout-learning-objectives {
-  --color1: #E8F2EA;
-  --color2: #4A7C59;
-  --border-color: #4A7C59;
-  --background-color: rgba(74, 124, 89, 0.04);
-  --title-background-color: rgba(74, 124, 89, 0.04);
-  --dark-background-color: rgba(74, 124, 89, 0.12);
-  --dark-title-background-color: rgba(74, 124, 89, 0.12);
-}
-.callout-resource-videos {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-principle {
-  --color1: #F3F2FA;
-  --color2: #3D3B8E;
-  --border-color: #3D3B8E;
-  --background-color: rgba(61, 59, 142, 0.04);
-  --title-background-color: rgba(61, 59, 142, 0.04);
-  --dark-background-color: rgba(61, 59, 142, 0.12);
-  --dark-title-background-color: rgba(61, 59, 142, 0.12);
-}
-.callout-notebook {
-  --color1: #F4F7FA;
-  --color2: #3F6077;
-  --border-color: #3F6077;
-  --background-color: rgba(63, 96, 119, 0.04);
-  --title-background-color: rgba(63, 96, 119, 0.04);
-  --dark-background-color: rgba(63, 96, 119, 0.12);
-  --dark-title-background-color: rgba(63, 96, 119, 0.12);
-}
-.callout-war-story {
-  --color1: #FEF2F2;
-  --color2: #C53030;
-  --border-color: #C53030;
-  --background-color: rgba(197, 48, 48, 0.04);
-  --title-background-color: rgba(197, 48, 48, 0.04);
-  --dark-background-color: rgba(197, 48, 48, 0.12);
-  --dark-title-background-color: rgba(197, 48, 48, 0.12);
-}
-.callout-resource-exercises {
-  --color1: #E0F2F1;
-  --color2: #20B2AA;
-  --border-color: #20B2AA;
-  --background-color: rgba(32, 178, 170, 0.04);
-  --title-background-color: rgba(32, 178, 170, 0.04);
-  --dark-background-color: rgba(32, 178, 170, 0.12);
-  --dark-title-background-color: rgba(32, 178, 170, 0.12);
-}
-.callout-example {
-  --color1: #F0F8F6;
-  --color2: #148F77;
-  --border-color: #148F77;
-  --background-color: rgba(20, 143, 119, 0.04);
-  --title-background-color: rgba(20, 143, 119, 0.04);
-  --dark-background-color: rgba(20, 143, 119, 0.12);
-  --dark-title-background-color: rgba(20, 143, 119, 0.12);
-}
-.callout-research-questions {
-  --color1: #F0F0F8;
-  --color2: #5B4B8A;
-  --border-color: #5B4B8A;
-  --background-color: rgba(91, 75, 138, 0.04);
-  --title-background-color: rgba(91, 75, 138, 0.04);
-  --dark-background-color: rgba(91, 75, 138, 0.12);
-  --dark-title-background-color: rgba(91, 75, 138, 0.12);
-}
-.callout-chapter-connection {
-  --color1: #F1F5F9;
-  --color2: #64748B;
-  --border-color: #64748B;
-  --background-color: rgba(100, 116, 139, 0.04);
-  --title-background-color: rgba(100, 116, 139, 0.04);
-  --dark-background-color: rgba(100, 116, 139, 0.12);
-  --dark-title-background-color: rgba(100, 116, 139, 0.12);
-}
-.callout-caution {
-  --color1: #FFFBEB;
-  --color2: #D97706;
-  --border-color: #D97706;
-  --background-color: rgba(217, 119, 6, 0.04);
-  --title-background-color: rgba(217, 119, 6, 0.04);
-  --dark-background-color: rgba(217, 119, 6, 0.12);
-  --dark-title-background-color: rgba(217, 119, 6, 0.12);
-}
-.callout-lighthouse {
-  --color1: #FDF8E6;
-  --color2: #B8860B;
-  --border-color: #B8860B;
-  --background-color: rgba(184, 134, 11, 0.04);
-  --title-background-color: rgba(184, 134, 11, 0.04);
-  --dark-background-color: rgba(184, 134, 11, 0.12);
-  --dark-title-background-color: rgba(184, 134, 11, 0.12);
-}
-.callout-takeaways {
-  --color1: #FCF4F8;
-  --color2: #9D3C72;
-  --border-color: #9D3C72;
-  --background-color: rgba(157, 60, 114, 0.04);
-  --title-background-color: rgba(157, 60, 114, 0.04);
-  --dark-background-color: rgba(157, 60, 114, 0.12);
-  --dark-title-background-color: rgba(157, 60, 114, 0.12);
-}
-.callout-perspective {
-  --color1: #F7F8FA;
-  --color2: #4A5568;
-  --border-color: #4A5568;
-  --background-color: rgba(74, 85, 104, 0.04);
-  --title-background-color: rgba(74, 85, 104, 0.04);
-  --dark-background-color: rgba(74, 85, 104, 0.12);
-  --dark-title-background-color: rgba(74, 85, 104, 0.12);
-}
-.callout-definition {
-  --color1: #F2F7FA;
-  --color2: #4F7396;
-  --border-color: #4F7396;
-  --background-color: rgba(79, 115, 150, 0.04);
-  --title-background-color: rgba(79, 115, 150, 0.04);
-  --dark-background-color: rgba(79, 115, 150, 0.12);
-  --dark-title-background-color: rgba(79, 115, 150, 0.12);
-}
 .callout-theorem {
   --color1: #F5F0FA;
   --color2: #6B46C1;
@@ -6071,51 +5938,6 @@ $$
   --title-background-color: rgba(107, 70, 193, 0.04);
   --dark-background-color: rgba(107, 70, 193, 0.12);
   --dark-title-background-color: rgba(107, 70, 193, 0.12);
-}
-.callout-case-study {
-  --color1: #FEF2F2;
-  --color2: #C53030;
-  --border-color: #C53030;
-  --background-color: rgba(197, 48, 48, 0.04);
-  --title-background-color: rgba(197, 48, 48, 0.04);
-  --dark-background-color: rgba(197, 48, 48, 0.12);
-  --dark-title-background-color: rgba(197, 48, 48, 0.12);
-}
-.callout-code {
-  --color1: #F2F4F8;
-  --color2: #3C4858;
-  --border-color: #3C4858;
-  --background-color: rgba(60, 72, 88, 0.04);
-  --title-background-color: rgba(60, 72, 88, 0.04);
-  --dark-background-color: rgba(60, 72, 88, 0.12);
-  --dark-title-background-color: rgba(60, 72, 88, 0.12);
-}
-.callout-warning {
-  --color1: #FEF2F2;
-  --color2: #DC2626;
-  --border-color: #DC2626;
-  --background-color: rgba(220, 38, 38, 0.04);
-  --title-background-color: rgba(220, 38, 38, 0.04);
-  --dark-background-color: rgba(220, 38, 38, 0.12);
-  --dark-title-background-color: rgba(220, 38, 38, 0.12);
-}
-.callout-colab {
-  --color1: #FFF5E6;
-  --color2: #FF6B35;
-  --border-color: #FF6B35;
-  --background-color: rgba(255, 107, 53, 0.04);
-  --title-background-color: rgba(255, 107, 53, 0.04);
-  --dark-background-color: rgba(255, 107, 53, 0.12);
-  --dark-title-background-color: rgba(255, 107, 53, 0.12);
-}
-.callout-checkpoint {
-  --color1: #F7FEE7;
-  --color2: #4D7C0F;
-  --border-color: #4D7C0F;
-  --background-color: rgba(77, 124, 15, 0.04);
-  --title-background-color: rgba(77, 124, 15, 0.04);
-  --dark-background-color: rgba(77, 124, 15, 0.12);
-  --dark-title-background-color: rgba(77, 124, 15, 0.12);
 }
 .callout-resource-slides {
   --color1: #E0F2F1;
@@ -6126,6 +5948,15 @@ $$
   --dark-background-color: rgba(32, 178, 170, 0.12);
   --dark-title-background-color: rgba(32, 178, 170, 0.12);
 }
+.callout-notebook {
+  --color1: #F4F7FA;
+  --color2: #3F6077;
+  --border-color: #3F6077;
+  --background-color: rgba(63, 96, 119, 0.04);
+  --title-background-color: rgba(63, 96, 119, 0.04);
+  --dark-background-color: rgba(63, 96, 119, 0.12);
+  --dark-title-background-color: rgba(63, 96, 119, 0.12);
+}
 .callout-quiz-question {
   --color1: #F0F0F8;
   --color2: #5B4B8A;
@@ -6135,205 +5966,171 @@ $$
   --dark-background-color: rgba(91, 75, 138, 0.12);
   --dark-title-background-color: rgba(91, 75, 138, 0.12);
 }
+.callout-war-story {
+  --color1: #FEF2F2;
+  --color2: #C53030;
+  --border-color: #C53030;
+  --background-color: rgba(197, 48, 48, 0.04);
+  --title-background-color: rgba(197, 48, 48, 0.04);
+  --dark-background-color: rgba(197, 48, 48, 0.12);
+  --dark-title-background-color: rgba(197, 48, 48, 0.12);
+}
+.callout-definition {
+  --color1: #F2F7FA;
+  --color2: #4F7396;
+  --border-color: #4F7396;
+  --background-color: rgba(79, 115, 150, 0.04);
+  --title-background-color: rgba(79, 115, 150, 0.04);
+  --dark-background-color: rgba(79, 115, 150, 0.12);
+  --dark-title-background-color: rgba(79, 115, 150, 0.12);
+}
+.callout-learning-objectives {
+  --color1: #E8F2EA;
+  --color2: #4A7C59;
+  --border-color: #4A7C59;
+  --background-color: rgba(74, 124, 89, 0.04);
+  --title-background-color: rgba(74, 124, 89, 0.04);
+  --dark-background-color: rgba(74, 124, 89, 0.12);
+  --dark-title-background-color: rgba(74, 124, 89, 0.12);
+}
+.callout-caution {
+  --color1: #FFFBEB;
+  --color2: #D97706;
+  --border-color: #D97706;
+  --background-color: rgba(217, 119, 6, 0.04);
+  --title-background-color: rgba(217, 119, 6, 0.04);
+  --dark-background-color: rgba(217, 119, 6, 0.12);
+  --dark-title-background-color: rgba(217, 119, 6, 0.12);
+}
+.callout-warning {
+  --color1: #FEF2F2;
+  --color2: #DC2626;
+  --border-color: #DC2626;
+  --background-color: rgba(220, 38, 38, 0.04);
+  --title-background-color: rgba(220, 38, 38, 0.04);
+  --dark-background-color: rgba(220, 38, 38, 0.12);
+  --dark-title-background-color: rgba(220, 38, 38, 0.12);
+}
+.callout-resource-exercises {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-perspective {
+  --color1: #F7F8FA;
+  --color2: #4A5568;
+  --border-color: #4A5568;
+  --background-color: rgba(74, 85, 104, 0.04);
+  --title-background-color: rgba(74, 85, 104, 0.04);
+  --dark-background-color: rgba(74, 85, 104, 0.12);
+  --dark-title-background-color: rgba(74, 85, 104, 0.12);
+}
+.callout-research-questions {
+  --color1: #F0F0F8;
+  --color2: #5B4B8A;
+  --border-color: #5B4B8A;
+  --background-color: rgba(91, 75, 138, 0.04);
+  --title-background-color: rgba(91, 75, 138, 0.04);
+  --dark-background-color: rgba(91, 75, 138, 0.12);
+  --dark-title-background-color: rgba(91, 75, 138, 0.12);
+}
+.callout-case-study {
+  --color1: #FEF2F2;
+  --color2: #C53030;
+  --border-color: #C53030;
+  --background-color: rgba(197, 48, 48, 0.04);
+  --title-background-color: rgba(197, 48, 48, 0.04);
+  --dark-background-color: rgba(197, 48, 48, 0.12);
+  --dark-title-background-color: rgba(197, 48, 48, 0.12);
+}
+.callout-colab {
+  --color1: #FFF5E6;
+  --color2: #FF6B35;
+  --border-color: #FF6B35;
+  --background-color: rgba(255, 107, 53, 0.04);
+  --title-background-color: rgba(255, 107, 53, 0.04);
+  --dark-background-color: rgba(255, 107, 53, 0.12);
+  --dark-title-background-color: rgba(255, 107, 53, 0.12);
+}
+.callout-lighthouse {
+  --color1: #FDF8E6;
+  --color2: #B8860B;
+  --border-color: #B8860B;
+  --background-color: rgba(184, 134, 11, 0.04);
+  --title-background-color: rgba(184, 134, 11, 0.04);
+  --dark-background-color: rgba(184, 134, 11, 0.12);
+  --dark-title-background-color: rgba(184, 134, 11, 0.12);
+}
+.callout-code {
+  --color1: #F2F4F8;
+  --color2: #3C4858;
+  --border-color: #3C4858;
+  --background-color: rgba(60, 72, 88, 0.04);
+  --title-background-color: rgba(60, 72, 88, 0.04);
+  --dark-background-color: rgba(60, 72, 88, 0.12);
+  --dark-title-background-color: rgba(60, 72, 88, 0.12);
+}
+.callout-chapter-connection {
+  --color1: #F1F5F9;
+  --color2: #64748B;
+  --border-color: #64748B;
+  --background-color: rgba(100, 116, 139, 0.04);
+  --title-background-color: rgba(100, 116, 139, 0.04);
+  --dark-background-color: rgba(100, 116, 139, 0.12);
+  --dark-title-background-color: rgba(100, 116, 139, 0.12);
+}
+.callout-principle {
+  --color1: #F3F2FA;
+  --color2: #3D3B8E;
+  --border-color: #3D3B8E;
+  --background-color: rgba(61, 59, 142, 0.04);
+  --title-background-color: rgba(61, 59, 142, 0.04);
+  --dark-background-color: rgba(61, 59, 142, 0.12);
+  --dark-title-background-color: rgba(61, 59, 142, 0.12);
+}
+.callout-resource-videos {
+  --color1: #E0F2F1;
+  --color2: #20B2AA;
+  --border-color: #20B2AA;
+  --background-color: rgba(32, 178, 170, 0.04);
+  --title-background-color: rgba(32, 178, 170, 0.04);
+  --dark-background-color: rgba(32, 178, 170, 0.12);
+  --dark-title-background-color: rgba(32, 178, 170, 0.12);
+}
+.callout-checkpoint {
+  --color1: #F7FEE7;
+  --color2: #4D7C0F;
+  --border-color: #4D7C0F;
+  --background-color: rgba(77, 124, 15, 0.04);
+  --title-background-color: rgba(77, 124, 15, 0.04);
+  --dark-background-color: rgba(77, 124, 15, 0.12);
+  --dark-title-background-color: rgba(77, 124, 15, 0.12);
+}
+.callout-example {
+  --color1: #F0F8F6;
+  --color2: #148F77;
+  --border-color: #148F77;
+  --background-color: rgba(20, 143, 119, 0.04);
+  --title-background-color: rgba(20, 143, 119, 0.04);
+  --dark-background-color: rgba(20, 143, 119, 0.12);
+  --dark-title-background-color: rgba(20, 143, 119, 0.12);
+}
+.callout-takeaways {
+  --color1: #FCF4F8;
+  --color2: #9D3C72;
+  --border-color: #9D3C72;
+  --background-color: rgba(157, 60, 114, 0.04);
+  --title-background-color: rgba(157, 60, 114, 0.04);
+  --dark-background-color: rgba(157, 60, 114, 0.12);
+  --dark-title-background-color: rgba(157, 60, 114, 0.12);
+}
 </style>
 <style>
 @media (prefers-color-scheme: dark) {
-  details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-  details.callout-learning-objectives summary,
-  details.callout-learning-objectives summary strong,
-  details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-  details.callout-resource-videos summary,
-  details.callout-resource-videos summary strong,
-  details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-  details.callout-principle summary,
-  details.callout-principle summary strong,
-  details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-  details.callout-notebook summary,
-  details.callout-notebook summary strong,
-  details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-war-story {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-  details.callout-war-story summary,
-  details.callout-war-story summary strong,
-  details.callout-war-story > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-war-story code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-resource-exercises {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-  details.callout-resource-exercises summary,
-  details.callout-resource-exercises summary strong,
-  details.callout-resource-exercises > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-resource-exercises code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-  details.callout-example summary,
-  details.callout-example summary strong,
-  details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-research-questions {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-  details.callout-research-questions summary,
-  details.callout-research-questions summary strong,
-  details.callout-research-questions > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-research-questions code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-  details.callout-chapter-connection summary,
-  details.callout-chapter-connection summary strong,
-  details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-caution {
-    --text-color: #e6e6e6;
-    --background-color: rgba(217, 119, 6, 0.12);
-    --title-background-color: rgba(217, 119, 6, 0.12);
-    border-color: #D97706;
-  }
-  details.callout-caution summary,
-  details.callout-caution summary strong,
-  details.callout-caution > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-caution code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-  details.callout-lighthouse summary,
-  details.callout-lighthouse summary strong,
-  details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-  details.callout-takeaways summary,
-  details.callout-takeaways summary strong,
-  details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-takeaways code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-  details.callout-perspective summary,
-  details.callout-perspective summary strong,
-  details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-definition {
-    --text-color: #e6e6e6;
-    --background-color: rgba(79, 115, 150, 0.12);
-    --title-background-color: rgba(79, 115, 150, 0.12);
-    border-color: #4F7396;
-  }
-  details.callout-definition summary,
-  details.callout-definition summary strong,
-  details.callout-definition > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-definition code {
-    color: #e6e6e6 !important;
-  }
   details.callout-theorem {
     --text-color: #e6e6e6;
     --background-color: rgba(107, 70, 193, 0.12);
@@ -6346,76 +6143,6 @@ $$
     color: #f0f0f0 !important;
   }
   details.callout-theorem code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-case-study {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-  details.callout-case-study summary,
-  details.callout-case-study summary strong,
-  details.callout-case-study > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-case-study code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-  details.callout-code summary,
-  details.callout-code summary strong,
-  details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-warning {
-    --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
-  }
-  details.callout-warning summary,
-  details.callout-warning summary strong,
-  details.callout-warning > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-colab {
-    --text-color: #e6e6e6;
-    --background-color: rgba(255, 107, 53, 0.12);
-    --title-background-color: rgba(255, 107, 53, 0.12);
-    border-color: #FF6B35;
-  }
-  details.callout-colab summary,
-  details.callout-colab summary strong,
-  details.callout-colab > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-colab code {
-    color: #e6e6e6 !important;
-  }
-  details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-  details.callout-checkpoint summary,
-  details.callout-checkpoint summary strong,
-  details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-  details.callout-checkpoint code {
     color: #e6e6e6 !important;
   }
   details.callout-resource-slides {
@@ -6432,6 +6159,20 @@ $$
   details.callout-resource-slides code {
     color: #e6e6e6 !important;
   }
+  details.callout-notebook {
+    --text-color: #e6e6e6;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
+  }
+  details.callout-notebook summary,
+  details.callout-notebook summary strong,
+  details.callout-notebook > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-notebook code {
+    color: #e6e6e6 !important;
+  }
   details.callout-quiz-question {
     --text-color: #e6e6e6;
     --background-color: rgba(91, 75, 138, 0.12);
@@ -6446,203 +6187,259 @@ $$
   details.callout-quiz-question code {
     color: #e6e6e6 !important;
   }
-}
-body.quarto-dark details.callout-learning-objectives {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 124, 89, 0.12);
-    --title-background-color: rgba(74, 124, 89, 0.12);
-    border-color: #4A7C59;
-  }
-body.quarto-dark details.callout-learning-objectives summary,
-body.quarto-dark details.callout-learning-objectives summary strong,
-body.quarto-dark details.callout-learning-objectives > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-learning-objectives code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-resource-videos {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-videos summary,
-body.quarto-dark details.callout-resource-videos summary strong,
-body.quarto-dark details.callout-resource-videos > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-videos code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-principle {
-    --text-color: #e6e6e6;
-    --background-color: rgba(61, 59, 142, 0.12);
-    --title-background-color: rgba(61, 59, 142, 0.12);
-    border-color: #3D3B8E;
-  }
-body.quarto-dark details.callout-principle summary,
-body.quarto-dark details.callout-principle summary strong,
-body.quarto-dark details.callout-principle > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-principle code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-notebook {
-    --text-color: #e6e6e6;
-    --background-color: rgba(63, 96, 119, 0.12);
-    --title-background-color: rgba(63, 96, 119, 0.12);
-    border-color: #3F6077;
-  }
-body.quarto-dark details.callout-notebook summary,
-body.quarto-dark details.callout-notebook summary strong,
-body.quarto-dark details.callout-notebook > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-notebook code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-war-story {
+  details.callout-war-story {
     --text-color: #e6e6e6;
     --background-color: rgba(197, 48, 48, 0.12);
     --title-background-color: rgba(197, 48, 48, 0.12);
     border-color: #C53030;
   }
-body.quarto-dark details.callout-war-story summary,
-body.quarto-dark details.callout-war-story summary strong,
-body.quarto-dark details.callout-war-story > summary {
+  details.callout-war-story summary,
+  details.callout-war-story summary strong,
+  details.callout-war-story > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-war-story code {
+  details.callout-war-story code {
     color: #e6e6e6 !important;
   }
-body.quarto-dark details.callout-resource-exercises {
-    --text-color: #e6e6e6;
-    --background-color: rgba(32, 178, 170, 0.12);
-    --title-background-color: rgba(32, 178, 170, 0.12);
-    border-color: #20B2AA;
-  }
-body.quarto-dark details.callout-resource-exercises summary,
-body.quarto-dark details.callout-resource-exercises summary strong,
-body.quarto-dark details.callout-resource-exercises > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-resource-exercises code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-example {
-    --text-color: #e6e6e6;
-    --background-color: rgba(20, 143, 119, 0.12);
-    --title-background-color: rgba(20, 143, 119, 0.12);
-    border-color: #148F77;
-  }
-body.quarto-dark details.callout-example summary,
-body.quarto-dark details.callout-example summary strong,
-body.quarto-dark details.callout-example > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-example code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-research-questions {
-    --text-color: #e6e6e6;
-    --background-color: rgba(91, 75, 138, 0.12);
-    --title-background-color: rgba(91, 75, 138, 0.12);
-    border-color: #5B4B8A;
-  }
-body.quarto-dark details.callout-research-questions summary,
-body.quarto-dark details.callout-research-questions summary strong,
-body.quarto-dark details.callout-research-questions > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-research-questions code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-chapter-connection {
-    --text-color: #e6e6e6;
-    --background-color: rgba(100, 116, 139, 0.12);
-    --title-background-color: rgba(100, 116, 139, 0.12);
-    border-color: #64748B;
-  }
-body.quarto-dark details.callout-chapter-connection summary,
-body.quarto-dark details.callout-chapter-connection summary strong,
-body.quarto-dark details.callout-chapter-connection > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-chapter-connection code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-caution {
-    --text-color: #e6e6e6;
-    --background-color: rgba(217, 119, 6, 0.12);
-    --title-background-color: rgba(217, 119, 6, 0.12);
-    border-color: #D97706;
-  }
-body.quarto-dark details.callout-caution summary,
-body.quarto-dark details.callout-caution summary strong,
-body.quarto-dark details.callout-caution > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-caution code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-lighthouse {
-    --text-color: #e6e6e6;
-    --background-color: rgba(184, 134, 11, 0.12);
-    --title-background-color: rgba(184, 134, 11, 0.12);
-    border-color: #B8860B;
-  }
-body.quarto-dark details.callout-lighthouse summary,
-body.quarto-dark details.callout-lighthouse summary strong,
-body.quarto-dark details.callout-lighthouse > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-lighthouse code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-takeaways {
-    --text-color: #e6e6e6;
-    --background-color: rgba(157, 60, 114, 0.12);
-    --title-background-color: rgba(157, 60, 114, 0.12);
-    border-color: #9D3C72;
-  }
-body.quarto-dark details.callout-takeaways summary,
-body.quarto-dark details.callout-takeaways summary strong,
-body.quarto-dark details.callout-takeaways > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-takeaways code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-perspective {
-    --text-color: #e6e6e6;
-    --background-color: rgba(74, 85, 104, 0.12);
-    --title-background-color: rgba(74, 85, 104, 0.12);
-    border-color: #4A5568;
-  }
-body.quarto-dark details.callout-perspective summary,
-body.quarto-dark details.callout-perspective summary strong,
-body.quarto-dark details.callout-perspective > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-perspective code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-definition {
+  details.callout-definition {
     --text-color: #e6e6e6;
     --background-color: rgba(79, 115, 150, 0.12);
     --title-background-color: rgba(79, 115, 150, 0.12);
     border-color: #4F7396;
   }
-body.quarto-dark details.callout-definition summary,
-body.quarto-dark details.callout-definition summary strong,
-body.quarto-dark details.callout-definition > summary {
+  details.callout-definition summary,
+  details.callout-definition summary strong,
+  details.callout-definition > summary {
     color: #f0f0f0 !important;
   }
-body.quarto-dark details.callout-definition code {
+  details.callout-definition code {
     color: #e6e6e6 !important;
   }
+  details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+  details.callout-learning-objectives summary,
+  details.callout-learning-objectives summary strong,
+  details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-caution {
+    --text-color: #e6e6e6;
+    --background-color: rgba(217, 119, 6, 0.12);
+    --title-background-color: rgba(217, 119, 6, 0.12);
+    border-color: #D97706;
+  }
+  details.callout-caution summary,
+  details.callout-caution summary strong,
+  details.callout-caution > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-caution code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-warning {
+    --text-color: #e6e6e6;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
+  }
+  details.callout-warning summary,
+  details.callout-warning summary strong,
+  details.callout-warning > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-exercises {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+  details.callout-resource-exercises summary,
+  details.callout-resource-exercises summary strong,
+  details.callout-resource-exercises > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-resource-exercises code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+  details.callout-perspective summary,
+  details.callout-perspective summary strong,
+  details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-perspective code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-research-questions {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+  details.callout-research-questions summary,
+  details.callout-research-questions summary strong,
+  details.callout-research-questions > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-research-questions code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-case-study {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+  details.callout-case-study summary,
+  details.callout-case-study summary strong,
+  details.callout-case-study > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-case-study code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-colab {
+    --text-color: #e6e6e6;
+    --background-color: rgba(255, 107, 53, 0.12);
+    --title-background-color: rgba(255, 107, 53, 0.12);
+    border-color: #FF6B35;
+  }
+  details.callout-colab summary,
+  details.callout-colab summary strong,
+  details.callout-colab > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-colab code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+  details.callout-lighthouse summary,
+  details.callout-lighthouse summary strong,
+  details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+  details.callout-code summary,
+  details.callout-code summary strong,
+  details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-code code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+  details.callout-chapter-connection summary,
+  details.callout-chapter-connection summary strong,
+  details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+  details.callout-principle summary,
+  details.callout-principle summary strong,
+  details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+  details.callout-resource-videos summary,
+  details.callout-resource-videos summary strong,
+  details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+  details.callout-checkpoint summary,
+  details.callout-checkpoint summary strong,
+  details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+  details.callout-example summary,
+  details.callout-example summary strong,
+  details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-example code {
+    color: #e6e6e6 !important;
+  }
+  details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+  details.callout-takeaways summary,
+  details.callout-takeaways summary strong,
+  details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+  details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
+}
 body.quarto-dark details.callout-theorem {
     --text-color: #e6e6e6;
     --background-color: rgba(107, 70, 193, 0.12);
@@ -6655,76 +6452,6 @@ body.quarto-dark details.callout-theorem > summary {
     color: #f0f0f0 !important;
   }
 body.quarto-dark details.callout-theorem code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-case-study {
-    --text-color: #e6e6e6;
-    --background-color: rgba(197, 48, 48, 0.12);
-    --title-background-color: rgba(197, 48, 48, 0.12);
-    border-color: #C53030;
-  }
-body.quarto-dark details.callout-case-study summary,
-body.quarto-dark details.callout-case-study summary strong,
-body.quarto-dark details.callout-case-study > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-case-study code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-code {
-    --text-color: #e6e6e6;
-    --background-color: rgba(60, 72, 88, 0.12);
-    --title-background-color: rgba(60, 72, 88, 0.12);
-    border-color: #3C4858;
-  }
-body.quarto-dark details.callout-code summary,
-body.quarto-dark details.callout-code summary strong,
-body.quarto-dark details.callout-code > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-code code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-warning {
-    --text-color: #e6e6e6;
-    --background-color: rgba(220, 38, 38, 0.12);
-    --title-background-color: rgba(220, 38, 38, 0.12);
-    border-color: #DC2626;
-  }
-body.quarto-dark details.callout-warning summary,
-body.quarto-dark details.callout-warning summary strong,
-body.quarto-dark details.callout-warning > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-warning code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-colab {
-    --text-color: #e6e6e6;
-    --background-color: rgba(255, 107, 53, 0.12);
-    --title-background-color: rgba(255, 107, 53, 0.12);
-    border-color: #FF6B35;
-  }
-body.quarto-dark details.callout-colab summary,
-body.quarto-dark details.callout-colab summary strong,
-body.quarto-dark details.callout-colab > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-colab code {
-    color: #e6e6e6 !important;
-  }
-body.quarto-dark details.callout-checkpoint {
-    --text-color: #e6e6e6;
-    --background-color: rgba(77, 124, 15, 0.12);
-    --title-background-color: rgba(77, 124, 15, 0.12);
-    border-color: #4D7C0F;
-  }
-body.quarto-dark details.callout-checkpoint summary,
-body.quarto-dark details.callout-checkpoint summary strong,
-body.quarto-dark details.callout-checkpoint > summary {
-    color: #f0f0f0 !important;
-  }
-body.quarto-dark details.callout-checkpoint code {
     color: #e6e6e6 !important;
   }
 body.quarto-dark details.callout-resource-slides {
@@ -6741,6 +6468,20 @@ body.quarto-dark details.callout-resource-slides > summary {
 body.quarto-dark details.callout-resource-slides code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-notebook {
+    --text-color: #e6e6e6;
+    --background-color: rgba(63, 96, 119, 0.12);
+    --title-background-color: rgba(63, 96, 119, 0.12);
+    border-color: #3F6077;
+  }
+body.quarto-dark details.callout-notebook summary,
+body.quarto-dark details.callout-notebook summary strong,
+body.quarto-dark details.callout-notebook > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-notebook code {
+    color: #e6e6e6 !important;
+  }
 body.quarto-dark details.callout-quiz-question {
     --text-color: #e6e6e6;
     --background-color: rgba(91, 75, 138, 0.12);
@@ -6755,73 +6496,325 @@ body.quarto-dark details.callout-quiz-question > summary {
 body.quarto-dark details.callout-quiz-question code {
     color: #e6e6e6 !important;
   }
+body.quarto-dark details.callout-war-story {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+body.quarto-dark details.callout-war-story summary,
+body.quarto-dark details.callout-war-story summary strong,
+body.quarto-dark details.callout-war-story > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-war-story code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-definition {
+    --text-color: #e6e6e6;
+    --background-color: rgba(79, 115, 150, 0.12);
+    --title-background-color: rgba(79, 115, 150, 0.12);
+    border-color: #4F7396;
+  }
+body.quarto-dark details.callout-definition summary,
+body.quarto-dark details.callout-definition summary strong,
+body.quarto-dark details.callout-definition > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-definition code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-learning-objectives {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 124, 89, 0.12);
+    --title-background-color: rgba(74, 124, 89, 0.12);
+    border-color: #4A7C59;
+  }
+body.quarto-dark details.callout-learning-objectives summary,
+body.quarto-dark details.callout-learning-objectives summary strong,
+body.quarto-dark details.callout-learning-objectives > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-learning-objectives code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-caution {
+    --text-color: #e6e6e6;
+    --background-color: rgba(217, 119, 6, 0.12);
+    --title-background-color: rgba(217, 119, 6, 0.12);
+    border-color: #D97706;
+  }
+body.quarto-dark details.callout-caution summary,
+body.quarto-dark details.callout-caution summary strong,
+body.quarto-dark details.callout-caution > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-caution code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-warning {
+    --text-color: #e6e6e6;
+    --background-color: rgba(220, 38, 38, 0.12);
+    --title-background-color: rgba(220, 38, 38, 0.12);
+    border-color: #DC2626;
+  }
+body.quarto-dark details.callout-warning summary,
+body.quarto-dark details.callout-warning summary strong,
+body.quarto-dark details.callout-warning > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-warning code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-exercises {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-exercises summary,
+body.quarto-dark details.callout-resource-exercises summary strong,
+body.quarto-dark details.callout-resource-exercises > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-exercises code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-perspective {
+    --text-color: #e6e6e6;
+    --background-color: rgba(74, 85, 104, 0.12);
+    --title-background-color: rgba(74, 85, 104, 0.12);
+    border-color: #4A5568;
+  }
+body.quarto-dark details.callout-perspective summary,
+body.quarto-dark details.callout-perspective summary strong,
+body.quarto-dark details.callout-perspective > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-perspective code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-research-questions {
+    --text-color: #e6e6e6;
+    --background-color: rgba(91, 75, 138, 0.12);
+    --title-background-color: rgba(91, 75, 138, 0.12);
+    border-color: #5B4B8A;
+  }
+body.quarto-dark details.callout-research-questions summary,
+body.quarto-dark details.callout-research-questions summary strong,
+body.quarto-dark details.callout-research-questions > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-research-questions code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-case-study {
+    --text-color: #e6e6e6;
+    --background-color: rgba(197, 48, 48, 0.12);
+    --title-background-color: rgba(197, 48, 48, 0.12);
+    border-color: #C53030;
+  }
+body.quarto-dark details.callout-case-study summary,
+body.quarto-dark details.callout-case-study summary strong,
+body.quarto-dark details.callout-case-study > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-case-study code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-colab {
+    --text-color: #e6e6e6;
+    --background-color: rgba(255, 107, 53, 0.12);
+    --title-background-color: rgba(255, 107, 53, 0.12);
+    border-color: #FF6B35;
+  }
+body.quarto-dark details.callout-colab summary,
+body.quarto-dark details.callout-colab summary strong,
+body.quarto-dark details.callout-colab > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-colab code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-lighthouse {
+    --text-color: #e6e6e6;
+    --background-color: rgba(184, 134, 11, 0.12);
+    --title-background-color: rgba(184, 134, 11, 0.12);
+    border-color: #B8860B;
+  }
+body.quarto-dark details.callout-lighthouse summary,
+body.quarto-dark details.callout-lighthouse summary strong,
+body.quarto-dark details.callout-lighthouse > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-lighthouse code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-code {
+    --text-color: #e6e6e6;
+    --background-color: rgba(60, 72, 88, 0.12);
+    --title-background-color: rgba(60, 72, 88, 0.12);
+    border-color: #3C4858;
+  }
+body.quarto-dark details.callout-code summary,
+body.quarto-dark details.callout-code summary strong,
+body.quarto-dark details.callout-code > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-code code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-chapter-connection {
+    --text-color: #e6e6e6;
+    --background-color: rgba(100, 116, 139, 0.12);
+    --title-background-color: rgba(100, 116, 139, 0.12);
+    border-color: #64748B;
+  }
+body.quarto-dark details.callout-chapter-connection summary,
+body.quarto-dark details.callout-chapter-connection summary strong,
+body.quarto-dark details.callout-chapter-connection > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-chapter-connection code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-principle {
+    --text-color: #e6e6e6;
+    --background-color: rgba(61, 59, 142, 0.12);
+    --title-background-color: rgba(61, 59, 142, 0.12);
+    border-color: #3D3B8E;
+  }
+body.quarto-dark details.callout-principle summary,
+body.quarto-dark details.callout-principle summary strong,
+body.quarto-dark details.callout-principle > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-principle code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-resource-videos {
+    --text-color: #e6e6e6;
+    --background-color: rgba(32, 178, 170, 0.12);
+    --title-background-color: rgba(32, 178, 170, 0.12);
+    border-color: #20B2AA;
+  }
+body.quarto-dark details.callout-resource-videos summary,
+body.quarto-dark details.callout-resource-videos summary strong,
+body.quarto-dark details.callout-resource-videos > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-resource-videos code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-checkpoint {
+    --text-color: #e6e6e6;
+    --background-color: rgba(77, 124, 15, 0.12);
+    --title-background-color: rgba(77, 124, 15, 0.12);
+    border-color: #4D7C0F;
+  }
+body.quarto-dark details.callout-checkpoint summary,
+body.quarto-dark details.callout-checkpoint summary strong,
+body.quarto-dark details.callout-checkpoint > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-checkpoint code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-example {
+    --text-color: #e6e6e6;
+    --background-color: rgba(20, 143, 119, 0.12);
+    --title-background-color: rgba(20, 143, 119, 0.12);
+    border-color: #148F77;
+  }
+body.quarto-dark details.callout-example summary,
+body.quarto-dark details.callout-example summary strong,
+body.quarto-dark details.callout-example > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-example code {
+    color: #e6e6e6 !important;
+  }
+body.quarto-dark details.callout-takeaways {
+    --text-color: #e6e6e6;
+    --background-color: rgba(157, 60, 114, 0.12);
+    --title-background-color: rgba(157, 60, 114, 0.12);
+    border-color: #9D3C72;
+  }
+body.quarto-dark details.callout-takeaways summary,
+body.quarto-dark details.callout-takeaways summary strong,
+body.quarto-dark details.callout-takeaways > summary {
+    color: #f0f0f0 !important;
+  }
+body.quarto-dark details.callout-takeaways code {
+    color: #e6e6e6 !important;
+  }
 </style>
 <style>
-details.callout-learning-objectives > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
-}
-details.callout-resource-videos > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
-}
-details.callout-principle > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
-}
-details.callout-notebook > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
-}
-details.callout-war-story > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
-}
-details.callout-resource-exercises > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
-}
-details.callout-example > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
-}
-details.callout-research-questions > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
-}
-details.callout-chapter-connection > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
-}
-details.callout-caution > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
-}
-details.callout-lighthouse > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
-}
-details.callout-takeaways > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
-}
-details.callout-perspective > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
-}
-details.callout-definition > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_definition.png");
-}
 details.callout-theorem > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_theorem.png");
-}
-details.callout-case-study > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
-}
-details.callout-code > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
-}
-details.callout-warning > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
-}
-details.callout-colab > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_colab.png");
-}
-details.callout-checkpoint > summary::before {
-  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
 }
 details.callout-resource-slides > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_slides.png");
 }
+details.callout-notebook > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_notebook.png");
+}
 details.callout-quiz-question > summary::before {
   background-image: url("../../shared/assets/images/icons/callouts/icon_callout_quiz_question.png");
+}
+details.callout-war-story > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
+}
+details.callout-definition > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_definition.png");
+}
+details.callout-learning-objectives > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_learning_objectives.png");
+}
+details.callout-caution > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_caution.png");
+}
+details.callout-warning > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_warning.png");
+}
+details.callout-resource-exercises > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_exercises.png");
+}
+details.callout-perspective > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_perspective.png");
+}
+details.callout-research-questions > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_research_questions.png");
+}
+details.callout-case-study > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_case_study.png");
+}
+details.callout-colab > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_colab.png");
+}
+details.callout-lighthouse > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_lighthouse.png");
+}
+details.callout-code > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_code.png");
+}
+details.callout-chapter-connection > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_chapter_connection.png");
+}
+details.callout-principle > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_principle.png");
+}
+details.callout-resource-videos > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_resource_videos.png");
+}
+details.callout-checkpoint > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_checkpoint.png");
+}
+details.callout-example > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_example.png");
+}
+details.callout-takeaways > summary::before {
+  background-image: url("../../shared/assets/images/icons/callouts/icon_callout_takeaways.png");
 }
 </style>
     <style type="text/css">
@@ -6928,6 +6921,11 @@ window.Quarto = {
     <a class="dropdown-item" href="https://mlsysbook.ai/tinytorch/"><i class="bi bi-fire" role="img">
 </i> 
  <span class="dropdown-text">TinyTorch (Standalone Book)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://mlsysbook.ai/about/editions.html"><i class="bi bi-book" role="img">
+</i> 
+ <span class="dropdown-text">Volume I in Print (MIT Press)</span></a>
   </li>  
     </ul>
   </li>
@@ -7134,10 +7132,10 @@ window.Quarto = {
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e28d357ff29e90b64786fba0880b27f7" class="alert alert-primary hidden"><i class="bi bi-megaphone quarto-announcement-icon"></i><div class="quarto-announcement-content">
-<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">88573b72</code> • 2026-12-25 07:34 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
-<p><span class="mls-ann-line"><strong>Scaling Machine Learning Systems (Volume II)</strong>: the preview edition, on distributed training, fleet operations, and responsible deployment.</span> <span class="mls-ann-line"><strong>The books:</strong> <a href="../../../vol1/">Introduction to Machine Learning Systems</a> · <a href="../../">Scaling Machine Learning Systems</a> (preview)<span class="mls-unreleased"> · <a href="../../../vol3/">Agentic Machine Learning Systems</a> (draft) · <a href="../../../vol4/">Physical AI</a> (draft)</span>. All are open access.</span> <span class="mls-ann-line mls-ann-siblings"><strong>Companion resources:</strong> <a href="https://mlsysbook.ai/tinytorch/">TinyTorch</a> (build) · <a href="https://mlsysbook.ai/kits/">Hardware Kits</a> (deploy) · <a href="https://mlsysbook.ai/mlsysim/">MLSys·im</a> (model) · <a href="https://mlsysbook.ai/studysheets/#vol2">Study Sheets</a> (review) · <a href="https://mlsysbook.ai/slides/">Lecture Slides</a> (teach) · <a href="https://mlsysbook.ai/instructors/">Instructor Hub</a> (teach) · <a href="https://mlsysbook.ai/staffml/">StaffML</a> (practice) · <a href="https://mlsysbook.ai/newsletter/">Newsletter</a></span></p>
-</div><i class="bi bi-x-lg quarto-announcement-action" style="display: none;"></i></div>
+  <div id="quarto-announcement" data-announcement-id="bb7d7601c51a7d8004e4e52b431c1fcc" class="alert alert-primary hidden"><div class="quarto-announcement-content">
+<p style="margin: 0 0 12px 0; padding: 8px 12px; background: rgba(255,193,7,0.2); border: 1px solid #ffc107; border-radius: 4px; font-weight: 600;"><i class="bi bi-exclamation-triangle-fill" style="margin-right: 6px; color: #856404;"></i><strong>🚧 DEVELOPMENT PREVIEW</strong> - Built from dev@<code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em;">59338ebc</code> • 2026-12-29 01:59 EST • <a href="https://mlsysbook.ai" style="color: #856404; text-decoration: underline;"><em>Stable version →</em></a></p>
+<p><span class="mls-ctx"><span class="mls-ctx-here"><span class="mls-ctx-group">Read</span> <strong>Volume II</strong> <span class="mls-ctx-blurb">Scaling Machine Learning Systems</span> <span class="mls-ctx-status">preview</span></span><span class="mls-ctx-next" role="navigation" aria-label="Volumes"><a class="mls-ctx-link no-external" href="../../../vol1/">Vol I</a><a class="mls-ctx-link is-current no-external" aria-current="true" href="../../">Vol II</a><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../../vol3/">Vol III</a></span><span class="mls-unreleased"><a class="mls-ctx-link no-external" href="../../../vol4/">Vol IV</a></span></span></span></p>
+</div></div>
 </header>
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
@@ -7585,17 +7583,15 @@ Table&nbsp;1: <strong>Three System Paradigms</strong>: ML fleets inherit design 
 </section>
 <section id="foundations-recap" class="level3 unnumbered page-columns page-full">
 <h3 class="unnumbered anchored" data-anchor-id="foundations-recap">Foundations recap</h3>
-<p>Five single-machine models reappear throughout the distributed chapters, each extended by a fleet-scale term. <strong><a href="dam.html#sec-appdx-dam-taxonomy">Single-Machine Foundations</a></strong> states the single-machine forms; the following list records only what changes at scale.</p>
+<p>Five single-machine models reappear throughout the distributed chapters, each extended by a fleet-scale term. The following list pairs each single-machine model with its fleet-scale use.</p>
 <ul>
-<li><strong>Iron law</strong> (<span class="math inline">\(\Time\approx \DataVolume/\Bandwidth + \Operations/(\PeakRate \cdot \EfficiencyHw) + \Latency\)</span>, <strong><a href="dam.html#sec-appdx-dam-taxonomy-iron-law-mapping">Iron Law Mapping</a></strong>): At fleet scale, the data-movement term expands to include inter-node communication, and the Fleet Law replaces the single-machine sum.</li>
-<li><strong>Roofline Model</strong> (<strong><a href="dam.html#sec-appdx-dam-taxonomy-roofline">The roofline bound</a></strong>): At fleet scale, a third ceiling appears. <strong>Network-bound</strong> workloads are limited by inter-node bandwidth, which the communication-computation ratio in <a href="#sec-appdx-fleet-foundations-comm-compute-ratio" class="quarto-xref">section&nbsp;1.3.3</a> measures.</li>
+<li><strong>Iron law</strong> (<span class="math inline">\(\Time\approx \DataVolume/\Bandwidth + \Operations/(\PeakRate \cdot \EfficiencyHw) + \Latency\)</span>, <strong><a href="dam.html#sec-appdx-dam-taxonomy-iron-law-mapping">Iron Law Mapping</a></strong>): At fleet scale, the Fleet Law accounts separately for local execution, inter-node communication, synchronization, and overlap.</li>
+<li><strong>Roofline Model</strong> (<strong><a href="dam.html#sec-appdx-dam-taxonomy-roofline">The roofline bound</a></strong>): At fleet scale, a third ceiling appears. <strong>Network-bound</strong> workloads are limited by network transfers. The communication-computation ratio in <a href="#sec-appdx-fleet-foundations-comm-compute-ratio" class="quarto-xref">section&nbsp;1.3.3</a> compares transfer time with local compute time.</li>
 <li><strong>Amdahl’s law</strong>: Caps strong-scaling speedup at <span class="math inline">\(1/\SerialFraction\)</span> for serial fraction <span class="math inline">\(\SerialFraction\)</span> <span class="citation" data-cites="amdahl1967">(<a href="#ref-amdahl1967" role="doc-biblioref">Amdahl 1967</a>)</span>. At fleet scale, the serial fraction includes synchronization barriers, exposed collective communication, and pipeline bubbles to the extent that their time does not shrink as devices are added (<a href="#sec-appdx-fleet-foundations-amdahls-fleet" class="quarto-xref">section&nbsp;1.3.2</a>).</li>
 <li><strong>Training state rule</strong> (<strong><a href="dam.html#sec-appdx-dam-taxonomy-training-memory">Numeric Precision and Training Memory</a></strong>): Mixed-precision training with the adaptive moment estimation (Adam) optimizer holds about 16 bytes per parameter during training and about 14 bytes per parameter in a resumable checkpoint, before activations and framework metadata. At fleet scale, this footprint determines how model state is partitioned across devices (ZeRO, tensor parallelism, pipeline parallelism).</li>
-<li><strong>Little’s law</strong> (<span class="math inline">\(\RequestConcurrency = \ArrivalRate \RequestTimeInSystem\)</span>) <span class="citation" data-cites="little1961">(<a href="#ref-little1961" role="doc-biblioref">Little 1961</a>)</span>: Relates in-flight requests to arrival rate and time in system. At fleet scale, together with the concurrency each replica can sustain, it sizes the number of serving replicas behind a load balancer (<strong><a href="inference.html#sec-appdx-inference-scale-queuing-theory-batched-inference-bbf0">Queuing theory for batched inference</a></strong>).</li>
+<li><strong>Little’s law</strong> (<span class="math inline">\(\RequestConcurrency = \ArrivalRate \RequestTimeInSystem\)</span>) <span class="citation" data-cites="little1961">(<a href="#ref-little1961" role="doc-biblioref">Little 1961</a>)</span>: Relates in-flight requests to arrival rate and time in system. At fleet scale, it gives the mean number of requests in service or waiting (<strong><a href="inference.html#sec-appdx-inference-scale-worked-example-gpt3-serving-100-qps-edcf">Batched single-pass serving</a></strong>). Sizing the replica pool also requires the service rate and a utilization target.</li>
 </ul>
-<div class="no-row-height column-margin column-container"><div id="ref-amdahl1967" class="csl-entry" role="listitem">
-Amdahl, Gene M. 1967. <span>“Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities.”</span> <em>Proceedings of the April 18-20, 1967, Spring Joint Computer Conference on - <span>AFIPS</span> ’67 (Spring)</em>, AFIPS ’67 (spring), 483–85. https://doi.org/10.1145/1465482.1465560.
-</div><div id="ref-little1961" class="csl-entry" role="listitem">
+<div class="no-row-height column-margin column-container"><div id="ref-little1961" class="csl-entry" role="listitem">
 Little, John D. C. 1961. <span>“A Proof for the Queuing Formula: <span><span class="math inline">\(L = \lambda W\)</span></span>.”</span> <em>Operations Research</em> 9 (3): 383–87. https://doi.org/10.1287/opre.9.3.383.
 </div></div><p>The transition from single-machine to fleet-scale reasoning requires extending these models with new dimensions: network topology, failure probability, and coordination overhead. The numbers in the next section provide the quantitative foundation for that extension.</p>
 <hr>
@@ -7605,14 +7601,14 @@ Little, John D. C. 1961. <span>“A Proof for the Queuing Formula: <span><span c
 <h2 class="anchored" data-anchor-id="sec-appdx-fleet-foundations-numbers-to-know">Numbers Every Fleet Engineer Should Know</h2>
 <p>Moving from intra-node NVLink to an inter-node InfiniBand NDR port drops per-direction bandwidth by nearly an order of magnitude, while scaling a job from one GPU to thousands of GPUs shrinks the expected interval between GPU failures from years to hours. Just as single-machine analysis depends on a set of core numbers within each node, fleet-scale engineering is governed by the ratios and scaling behaviors that operate between nodes. Because hardware ratios shift across generations and failure rates depend on the assumed fault model, the reference values in this section provide baseline sanity checks while the accompanying equations show how to substitute different system assumptions.</p>
 <div id="psp-appendix-fleet-node-level-numbers" class="callout callout-perspective" title="Node-level numbers for fleet reasoning">
-<p></p><details class="callout-perspective fbx-simplebox fbx-default" open=""><summary><strong>Systems Perspective 1.1: Node-level numbers for fleet reasoning</strong></summary><div>Fleet reasoning depends on a few node-level numbers that directly affect fleet design. The training state rule of about 16 bytes per parameter describes common mixed-precision Adam training state, with larger footprints when activations, metadata, or extra optimizer buffers are included. A resumable checkpoint, which omits gradients, holds about 14 bytes per parameter. NVLink vs.&nbsp;high-bandwidth memory (HBM) bandwidth informs intra-node parallelism placement. Peak FLOP/s and HBM capacity feed model FLOPs utilization (MFU), effective FLOP/s, batch sizing, and model sharding. <a href="#tbl-fleet-numbers-quick-ref" class="quarto-xref">Table&nbsp;2</a> and the communication numbers below give inter-node and current-generation values. The memory hierarchy and roofline ridge points within a node (<strong><a href="dam.html#sec-appdx-dam-taxonomy-memory-hierarchy">Accelerator Memory Hierarchy</a></strong>) provide the necessary baseline. Those node-level baselines make the fleet-level ratios easier to interpret.<p></p>
+<p></p><details class="callout-perspective fbx-simplebox fbx-default" open=""><summary><strong>Systems Perspective 1.1: Node-level numbers for fleet reasoning</strong></summary><div>Fleet reasoning depends on a few node-level numbers that directly affect fleet design. The training state rule of about 16 bytes per parameter describes common mixed-precision Adam training state, with larger footprints when activations, metadata, or extra optimizer buffers are included. A resumable checkpoint, which omits gradients, holds about 14 bytes per parameter. NVLink vs.&nbsp;high-bandwidth memory (HBM) bandwidth informs intra-node parallelism placement. Peak FLOP/s and HBM capacity feed model FLOPs utilization (MFU), effective FLOP/s, batch sizing, and model sharding. <a href="#tbl-fleet-numbers-quick-ref" class="quarto-xref">Table&nbsp;2</a> and the communication numbers below give inter-node and current-generation values. The memory hierarchy (<strong><a href="dam.html#sec-appdx-dam-taxonomy-memory-hierarchy">Accelerator Memory Hierarchy</a></strong>) and the roofline ridge point (<strong><a href="dam.html#sec-appdx-dam-taxonomy-roofline">The roofline bound</a></strong>) provide the necessary baseline. Those node-level baselines make the fleet-level ratios easier to interpret.<p></p>
 </div></details>
 </div>
 <div id="psp-appendix-fleet-three-numbers" class="callout callout-perspective" title="Three fleet numbers that matter most">
 <details class="callout-perspective fbx-simplebox fbx-default" open=""><summary><strong>Systems Perspective 1.2: Three fleet numbers that matter most</strong></summary><div>
 <ul>
 <li><strong>Bandwidth gap</strong>: NVLink per-direction bandwidth within a node is ~9× faster than an InfiniBand NDR port between nodes. This ratio strongly influences where parallelism boundaries belong, typically with tensor parallelism within a node and pipeline and data parallelism across nodes.</li>
-<li><strong>MTBF scaling</strong>: For identical, independent components with constant failure rates, a cluster’s mean time between failures is the single-component mean time to failure (MTTF) divided by the number of components (<span class="math inline">\(1/\RequiredComponentCount\)</span> scaling). At 100,000 GPUs, expect a failure every 30 minutes.</li>
+<li><strong>MTBF scaling</strong>: For identical, independent components with constant failure rates, a cluster’s mean time between failures is the single-component mean time to failure (MTTF) divided by the number of components (<span class="math inline">\(1/\RequiredComponentCount\)</span> scaling). At 100,000 GPUs (assuming a 50,000-hour per-GPU MTTF), expect a failure every 30 minutes.</li>
 <li><strong>Effective utilization</strong>: When single-device MFU, multi-node scaling efficiency, and dedicated-cluster runtime goodput compound, a dedicated cluster with 1,024 GPUs delivers roughly 33.2 percent of its peak FLOP/s as useful training work (<a href="#sec-appdx-fleet-foundations-weak-scaling-fleet" class="quarto-xref">section&nbsp;1.3.4</a>). In this product, runtime goodput deducts only overheads outside the training step, leaving pipeline bubbles inside scaling efficiency.</li>
 </ul>
 </div></details>
@@ -7621,7 +7617,7 @@ Little, John D. C. 1961. <span>“A Proof for the Queuing Formula: <span><span c
 <div id="tbl-fleet-numbers-quick-ref" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fleet-numbers-quick-ref-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2: <strong>Numbers Every Fleet Engineer Should Know (Quick Reference)</strong>: One-page summary of the fleet-scale reference numbers in this section. Detailed breakdowns appear in <a href="#tbl-fleet-bandwidth-hierarchy" class="quarto-xref">table&nbsp;3</a> and <a href="#tbl-fleet-latency-hierarchy" class="quarto-xref">table&nbsp;4</a> for communication; <a href="#tbl-fleet-scaling-efficiency" class="quarto-xref">table&nbsp;5</a> for compute; <a href="#tbl-fleet-mtbf" class="quarto-xref">table&nbsp;6</a>, <a href="#tbl-fleet-checkpoint-sizes" class="quarto-xref">table&nbsp;7</a>, and <a href="#tbl-fleet-overhead-budgets" class="quarto-xref">table&nbsp;8</a> for coordination; and <a href="#tbl-appendix-fleet-power-cooling-reference" class="quarto-xref">table&nbsp;9</a> for power and cooling.
+Table&nbsp;2: <strong>Numbers Every Fleet Engineer Should Know (Quick Reference)</strong>: One-page summary of the fleet-scale reference numbers in this section. Detailed breakdowns appear in <a href="#tbl-fleet-bandwidth-hierarchy" class="quarto-xref">table&nbsp;3</a> and <a href="#tbl-fleet-latency-hierarchy" class="quarto-xref">table&nbsp;4</a> for communication; <a href="#tbl-fleet-scaling-efficiency" class="quarto-xref">table&nbsp;5</a> for compute; <a href="#tbl-fleet-mtbf" class="quarto-xref">table&nbsp;6</a>, <a href="#tbl-fleet-checkpoint-sizes" class="quarto-xref">table&nbsp;7</a>, and <a href="#tbl-fleet-overhead-budgets" class="quarto-xref">table&nbsp;8</a> for coordination; and <a href="#tbl-fleet-power-density-fleet" class="quarto-xref">table&nbsp;11</a> and <a href="#tbl-fleet-pue-fleet" class="quarto-xref">table&nbsp;12</a> in <a href="#sec-appdx-fleet-foundations-thermal-power" class="quarto-xref">section&nbsp;1.4</a> for power and cooling.
 </figcaption>
 <div aria-describedby="tbl-fleet-numbers-quick-ref-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -7665,8 +7661,8 @@ Table&nbsp;2: <strong>Numbers Every Fleet Engineer Should Know (Quick Reference)
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Coordination</strong></td>
-<td style="text-align: left;">~77% of wall time left after dedicated-cluster overheads</td>
-<td style="text-align: left;">Wall-clock utilization</td>
+<td style="text-align: left;">Runtime goodput ~82% (dedicated cluster, out-of-step overheads only)</td>
+<td style="text-align: left;">Effective FLOP/s and wall-clock utilization</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Power &amp; sustainability</strong></td>
@@ -7675,7 +7671,7 @@ Table&nbsp;2: <strong>Numbers Every Fleet Engineer Should Know (Quick Reference)
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Power &amp; sustainability</strong></td>
-<td style="text-align: left;">PUE liquid ~1.06, typical ~1.55; 10,000 H100s at 700 W ≈ 7 MW GPU-only proxy, before PUE</td>
+<td style="text-align: left;">PUE liquid ~1.06, industry avg (2023) ~1.58; 10,000 H100s at 700 W ≈ 7 MW GPU-only proxy</td>
 <td style="text-align: left;">GPU-only proxy; add other IT loads before facility sizing (see <a href="#sec-appdx-fleet-foundations-thermal-power" class="quarto-xref">section&nbsp;1.4</a>)</td>
 </tr>
 </tbody>
@@ -7699,7 +7695,7 @@ Table&nbsp;2: <strong>Numbers Every Fleet Engineer Should Know (Quick Reference)
 </section>
 <section id="allreduce-overhead-scaling" class="level4 unnumbered page-columns page-full">
 <h4 class="unnumbered anchored" data-anchor-id="allreduce-overhead-scaling">AllReduce overhead scaling</h4>
-<p>The bandwidth-optimal Ring AllReduce algorithm transfers <span class="math inline">\(2(\AcceleratorCount-1)\CollectivePayloadSize/\AcceleratorCount\)</span> bytes per participant, where <span class="math inline">\(\CollectivePayloadSize\)</span> is the collective payload size and <span class="math inline">\(\AcceleratorCount\)</span> is the number of participating GPUs <span class="citation" data-cites="patarasuk2009">(<a href="#ref-patarasuk2009" role="doc-biblioref">Patarasuk and Yuan 2009</a>)</span>. As <span class="math inline">\(\AcceleratorCount\)</span> grows large, this per-rank volume approaches <span class="math inline">\(2\CollectivePayloadSize\)</span> per GPU, so the per-GPU bandwidth term is nearly independent of the number of GPUs; aggregate cluster traffic still grows with the number of participants. That constant per-GPU byte ceiling is why Ring AllReduce scales well in the bandwidth term. The latency term, however, grows as <span class="math inline">\(2(\AcceleratorCount-1) \times \MessageStartupLatency\)</span>, making latency the bottleneck for small messages on large rings. This trade-off motivates multi-level collective schedules (<strong><a href="../../05_collective_communication/05_collective_communication.html#sec-communication-collective-operations-collective-operations-hierarchical-allreduce-1338">Hierarchical AllReduce</a></strong>) that run a fast intra-node ReduceScatter over NVLink, exchange sharded partial sums across nodes over per-GPU InfiniBand rails (choosing ring or tree collectives according to shard size and node count), and finish with an intra-node AllGather.</p>
+<p>The bandwidth-optimal Ring AllReduce algorithm transfers <span class="math inline">\(2(\AcceleratorCount-1)\CollectivePayloadSize/\AcceleratorCount\)</span> bytes per participant, where <span class="math inline">\(\CollectivePayloadSize\)</span> is the collective payload size and <span class="math inline">\(\AcceleratorCount\)</span> is the number of participating GPUs <span class="citation" data-cites="patarasuk2009">(<a href="#ref-patarasuk2009" role="doc-biblioref">Patarasuk and Yuan 2009</a>)</span>. As <span class="math inline">\(\AcceleratorCount\)</span> grows large, this per-rank volume approaches <span class="math inline">\(2\CollectivePayloadSize\)</span> per GPU, so the per-GPU bandwidth term is nearly independent of the number of GPUs; aggregate cluster traffic still grows with the number of participants. That nearly constant per-GPU byte count is why Ring AllReduce scales well in the bandwidth term. The latency term, however, grows as <span class="math inline">\(2(\AcceleratorCount-1) \times \MessageStartupLatency\)</span>, making latency the bottleneck for small messages on large rings. This trade-off motivates multi-level collective schedules (<strong><a href="../../05_collective_communication/05_collective_communication.html#sec-communication-collective-operations-collective-operations-hierarchical-allreduce-1338">Hierarchical AllReduce</a></strong>) that run a fast intra-node ReduceScatter over NVLink, exchange sharded partial sums across nodes over per-GPU InfiniBand rails (choosing ring or tree collectives according to shard size and node count), and finish with an intra-node AllGather.</p>
 <div class="no-row-height column-margin column-container"><div id="ref-patarasuk2009" class="csl-entry" role="listitem">
 Patarasuk, Pitch, and Xin Yuan. 2009. <span>“Bandwidth Optimal All-Reduce Algorithms for Clusters of Workstations.”</span> <em>Journal of Parallel and Distributed Computing</em> 69 (2): 117–24. https://doi.org/10.1016/j.jpdc.2008.09.002.
 </div></div></section>
@@ -7839,9 +7835,9 @@ Table&nbsp;5: <strong>Scaling Efficiency by Cluster Size</strong>: Modeled for t
 <div aria-describedby="tbl-fleet-scaling-efficiency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 44%">
-<col style="width: 40%">
+<col style="width: 35%">
+<col style="width: 33%">
+<col style="width: 30%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -7894,10 +7890,10 @@ Table&nbsp;6: <strong>MTBF and Failure Probability by Cluster Size</strong>: The
 <div aria-describedby="tbl-fleet-mtbf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 24%">
-<col style="width: 24%">
-<col style="width: 23%">
-<col style="width: 27%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 20%">
+<col style="width: 35%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -7937,7 +7933,7 @@ Table&nbsp;6: <strong>MTBF and Failure Probability by Cluster Size</strong>: The
 </div>
 </figure>
 </div>
-<p>Failure is no longer an edge case at 8,192 GPUs and above. GPU-only MTBF is about 366.2 min at 8,192 GPUs, and the probability of at least one GPU failure within 24 hours is 98 percent. Fault tolerance is not optional at fleet scale; it is a prerequisite for completing any long-running training job. <strong><a href="../../07_fault_tolerance/07_fault_tolerance.html#sec-fault-tolerance-reliability">Fault Tolerance</a></strong> covers the mechanisms in detail.</p>
+<p>Failure is no longer an edge case at 8,192 GPUs and above. GPU-only MTBF is about 366.2 min at 8,192 GPUs, and the probability of at least one GPU failure within 24 hours is 98 percent. Fault tolerance is not optional at fleet scale; it is a prerequisite for completing any long-running training job. <strong><a href="../../07_fault_tolerance/07_fault_tolerance.html#sec-fault-tolerance-reliability-reliability-checkpoint-restart-fundamentals-0ac2">Checkpointing and Progress Preservation</a></strong> explains how checkpoints preserve progress between interruptions.</p>
 </section>
 <section id="checkpoint-sizes" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="checkpoint-sizes">Checkpoint sizes</h4>
@@ -8041,89 +8037,23 @@ Table&nbsp;8: <strong>Overhead Budgets for Fleet-Scale Training</strong>: These 
 </section>
 <section id="power-and-sustainability-numbers" class="level3 unnumbered">
 <h3 class="unnumbered anchored" data-anchor-id="power-and-sustainability-numbers">Power and sustainability numbers</h3>
-<p>Fleet-scale capacity planning and sustainability reporting require a few power numbers that every fleet engineer should know. At fleet scale, the key numbers are <strong>rack power density</strong>, <strong>power usage effectiveness (PUE)</strong>, and the <strong>air-cooling limit</strong>, which determine where construction is feasible and what the facility load will be (<a href="#tbl-appendix-fleet-power-cooling-reference" class="quarto-xref">table&nbsp;9</a>).</p>
-<div id="tbl-appendix-fleet-power-cooling-reference" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-appendix-fleet-power-cooling-reference-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;9: <strong>Power and Cooling Reference Numbers</strong>: Rack power densities, air-cooling limits, and PUE values that govern fleet-scale capacity planning and sustainability reporting. Each row pairs a typical value with the engineering decision it informs.
-</figcaption>
-<div aria-describedby="tbl-appendix-fleet-power-cooling-reference-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 13%">
-<col style="width: 22%">
-<col style="width: 63%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;"><strong>Quantity</strong></th>
-<th style="text-align: center;"><strong>Typical value</strong></th>
-<th style="text-align: left;"><strong>Use</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;"><strong>Traditional rack</strong></td>
-<td style="text-align: center;">12 kW</td>
-<td style="text-align: left;">Baseline for non-AI data centers</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>AI rack (current gen)</strong></td>
-<td style="text-align: center;">70 kW</td>
-<td style="text-align: left;">Evaluate cooling capacity</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong>AI rack (high-density)</strong></td>
-<td style="text-align: center;">100 kW</td>
-<td style="text-align: left;">Direct-to-chip liquid</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>Air cooling limit</strong></td>
-<td style="text-align: center;">~30 kW per rack</td>
-<td style="text-align: left;">Illustrative configuration limit; verify installed capacity</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong>PUE (liquid-cooled AI)</strong></td>
-<td style="text-align: center;">~1.06</td>
-<td style="text-align: left;">Best case: facility load ≈ IT load</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>PUE (best air-cooled)</strong></td>
-<td style="text-align: center;">~1.12</td>
-<td style="text-align: left;">Hyperscale best practice</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><strong>PUE (industry average, 2022)</strong></td>
-<td style="text-align: center;">~1.55</td>
-<td style="text-align: left;">Sanity check for cost/carbon</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>H100 TDP</strong></td>
-<td style="text-align: center;">700 W per GPU</td>
-<td style="text-align: left;">GPU-only proxy: 10,000 <span class="math inline">\(\times\)</span> 700 W = 7 MW</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>A GPU-only power proxy (MW) = (number of GPUs <span class="math inline">\(\times\)</span> thermal design power (TDP) per GPU)/<span class="math inline">\(10^6\)</span> excludes host CPUs, memory, storage, and networking. Facility load = total IT load <span class="math inline">\(\times\)</span> PUE; applying PUE to the GPU-only proxy omits those other IT loads and is not a complete facility budget. A 10,000-GPU H100 cluster at 700 W each gives a 7 MW GPU-only proxy; multiplying by PUE 1.55 gives 10.85 MW before accounting for the other IT loads. <a href="#sec-appdx-fleet-foundations-thermal-power" class="quarto-xref">Section&nbsp;1.4</a> carries this power arithmetic into facility overhead, and <strong><a href="../../15_sustainable_ai/15_sustainable_ai.html#sec-sustainable-ai">Sustainable AI</a></strong> converts it into carbon and cost.</p>
+<p>Fleet-scale capacity planning and sustainability reporting hinge on <strong>rack power density</strong>, <strong>power usage effectiveness (PUE)</strong>, and the <strong>air-cooling limit</strong>, summarized in <a href="#tbl-fleet-numbers-quick-ref" class="quarto-xref">table&nbsp;2</a> and tabulated in full in <a href="#sec-appdx-fleet-foundations-thermal-power" class="quarto-xref">section&nbsp;1.4</a> (<a href="#tbl-fleet-power-density-fleet" class="quarto-xref">table&nbsp;11</a> and <a href="#tbl-fleet-pue-fleet" class="quarto-xref">table&nbsp;12</a>). When converting accelerator counts into site power, keep the system boundary explicit: a GPU-only power proxy (number of GPUs <span class="math inline">\(\times\)</span> thermal design power (TDP) per GPU) excludes host CPUs, memory, storage, and networking, whereas facility load multiplies total IT load by PUE. <strong><a href="../../15_sustainable_ai/15_sustainable_ai.html#sec-sustainable-ai-operational-carbon-calculation-4627-calculation-4627">Operational carbon calculation</a></strong> converts facility energy into operational carbon emissions. <strong><a href="../../15_sustainable_ai/15_sustainable_ai.html#sec-sustainable-ai-facilitylevel-power-metrics-5558">Facility-level power metrics</a></strong> prices the electricity saved by reducing PUE.</p>
 </section>
 <section id="current-hardware-reference-c.-20252026" class="level3 unnumbered page-columns page-full">
 <h3 class="unnumbered anchored" data-anchor-id="current-hardware-reference-c.-20252026">Current hardware reference (c.&nbsp;2025–2026)</h3>
-<p>Frontier accelerators deployed in 2025–2026 fleets provide the point-in-time per-chip specifications needed for back-of-envelope fleet sizing (<a href="#tbl-fleet-hardware-ref" class="quarto-xref">table&nbsp;10</a>), illustrating how compute throughput, memory capacity, and interconnect bandwidth evolve at different rates across vendors.</p>
+<p>Frontier accelerators deployed in 2025–2026 fleets provide the point-in-time per-chip specifications needed for back-of-envelope fleet sizing (<a href="#tbl-fleet-hardware-ref" class="quarto-xref">table&nbsp;9</a>), illustrating how compute throughput, memory capacity, and interconnect bandwidth evolve at different rates across vendors.</p>
 <div id="tbl-fleet-hardware-ref" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fleet-hardware-ref-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;10: <strong>Fleet-Scale Hardware Reference (c.&nbsp;2025–2026)</strong>: Per-accelerator specifications for accelerators deployed in 2025–2026 fleets. The B200, MI300X, and TPU v6e (Trillium) represent the frontier of fleet-scale compute density and memory bandwidth. Intra-node link rates are bidirectional aggregates per accelerator. Google does not publish a per-chip TDP for the TPU v6e.
+Table&nbsp;9: <strong>Fleet-Scale Hardware Reference (c.&nbsp;2025–2026)</strong>: Per-accelerator specifications for accelerators deployed in 2025–2026 fleets. The B200, MI300X, and TPU v6e (Trillium) represent the frontier of fleet-scale compute density and memory bandwidth. Intra-node link rates are bidirectional aggregates per accelerator. Google does not publish a per-chip TDP for the TPU v6e.
 </figcaption>
 <div aria-describedby="tbl-fleet-hardware-ref-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 8%">
+<col style="width: 7%">
+<col style="width: 36%">
 <col style="width: 27%">
-<col style="width: 31%">
-<col style="width: 32%">
+<col style="width: 28%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -8173,7 +8103,7 @@ Google Cloud. 2026. <em><span class="nocase">TPU v6e</span></em>.
 </div></div></div>
 </figure>
 </div>
-<p>The three accelerators in <a href="#tbl-fleet-hardware-ref" class="quarto-xref">table&nbsp;10</a> represent distinct design points. The B200 leads in peak BF16/FP16 throughput, memory bandwidth, and NVLink aggregate bandwidth within a higher power envelope, whereas the MI300X prioritizes per-chip HBM capacity so larger models and key-value caches fit in fewer devices. The Tensor Processing Unit (TPU) v6e accepts lower per-chip memory capacity and bandwidth and instead scales out, with its ICI joining many chips into large pods.</p>
+<p>The three accelerators in <a href="#tbl-fleet-hardware-ref" class="quarto-xref">table&nbsp;9</a> represent distinct design points. The B200 leads in peak BF16/FP16 throughput, memory bandwidth, and NVLink aggregate bandwidth within a higher power envelope, whereas the MI300X prioritizes per-chip HBM capacity so larger models and key-value caches fit in fewer devices. The Tensor Processing Unit (TPU) v6e accepts lower per-chip memory capacity and bandwidth and instead scales out, with its ICI joining many chips into large pods.</p>
 <p>At the cluster level, a single DGX H100 SuperPOD scalable unit packages 32 DGX H100 nodes (256 H100 GPUs) <span class="citation" data-cites="nvidia2023dgxSuperpodH100">(<a href="#ref-nvidia2023dgxSuperpodH100" role="doc-biblioref">NVIDIA 2023</a>)</span>, whereas full data-center deployments link dozens of such pods together. Meta’s Grand Teton clusters reach 24,576 H100 GPUs <span class="citation" data-cites="meta2024genaiInfrastructure">(<a href="#ref-meta2024genaiInfrastructure" role="doc-biblioref">Meta Engineering 2024</a>)</span>, and Google’s TPU v5p pods scale to 8,960 chips. The failure-rate examples in this appendix model a cluster with 100,000 GPUs.</p>
 <div class="no-row-height column-margin column-container"><div id="ref-nvidia2023dgxSuperpodH100" class="csl-entry" role="listitem">
 NVIDIA. 2023. <em><span>NVIDIA</span> <span>DGX</span> <span>SuperPOD</span>: Next Generation Scalable Infrastructure for <span>AI</span> Leadership</em>. RA-11333-001 V11. NVIDIA.
@@ -8189,11 +8119,15 @@ Meta Engineering. 2024. <em>Building <span>Meta</span>’s <span>GenAI</span> In
 <h3 class="anchored" data-anchor-id="sec-appdx-fleet-foundations-roofline">From the accelerator roofline to the fleet</h3>
 <p>Fleet performance rests on per-accelerator performance. <strong><a href="dam.html#sec-appdx-dam-taxonomy-roofline">The roofline bound</a></strong> states the single-accelerator roofline, <span class="math inline">\(\AttainableComputeRate = \min(\PeakRate, \ArithmeticIntensity\times \Bandwidth)\)</span>, and its ridge point <span class="math inline">\(\RooflineRidgePoint = \PeakRate/\Bandwidth\)</span>, which is about 295.2 FLOP/byte for an H100. A kernel below the ridge is memory bound, and a kernel above it is compute bound.</p>
 <p>The roofline is a single-accelerator bound, but its logic is what scales. At fleet level, interconnect bandwidth adds a second limit beside HBM, and the bytes it carries are the gradients and activations crossing the network. The ratio of network time to local arithmetic time is the communication-computation ratio (<a href="#sec-appdx-fleet-foundations-comm-compute-ratio" class="quarto-xref">section&nbsp;1.3.3</a>), the roofline of the fleet and the lens the rest of this section applies.</p>
-<p>Network and synchronization costs can limit step throughput as the job grows. In this example, when a training job provisioned with 4,096 GPUs achieves only 2.5× the throughput of a 1,024-GPU baseline that itself runs at 81 percent scaling efficiency, the 62.5 percent efficiency of that step relative to the baseline yields an implied overall scaling efficiency of about 50.6 percent at the larger size. The three subsections that follow examine how a fixed serial component limits speedup, how communication time compares with computation time, and how growing the workload with the fleet changes the scaling problem.</p>
+<p>Network and synchronization costs can limit step throughput as the job grows, which <strong>scaling efficiency</strong> captures as the ratio of realized speedup to ideal linear speedup, <span class="math inline">\(\ScalingEfficiency = \SingleDeviceRunTime / (\DeviceCount \times \MultiDeviceRunTime)\)</span>. For example, when a training job scales by 4× from 1,024 to 4,096 GPUs but achieves only 2.5× the throughput of the 1,024-GPU baseline (which itself runs at 81 percent scaling efficiency), the step-up retains <span class="math inline">\(2.5 / (4{,}096 / 1{,}024) = 62.5\%\)</span> (62.5 percent) relative efficiency, yielding an implied overall scaling efficiency of <span class="math inline">\(81\% \times 62.5\% \approx 50.6\%\)</span> (about 50.6 percent) at the larger size. The three subsections that follow examine how a fixed serial component limits speedup, how communication time compares with computation time, and how growing the workload with the fleet changes the scaling problem.</p>
 </section>
-<section id="sec-appdx-fleet-foundations-amdahls-fleet" class="level3">
+<section id="sec-appdx-fleet-foundations-amdahls-fleet" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="sec-appdx-fleet-foundations-amdahls-fleet">Amdahl’s law at fleet scale</h3>
-<p>When exposed AllReduce collectives, pipeline bubbles, or checkpoint flushes leave a residual equal to 10 percent of a fixed job’s single-device run time that does not shrink as devices are added, adding thousands of extra GPUs cannot accelerate that job by more than 10×. Amdahl’s law establishes that the maximum speedup of a parallel system is limited by its serial fraction <span class="math inline">\(\SerialFraction\)</span>. At fleet scale, the “serial fraction” includes more than sequential code; it also covers any waiting across the <span class="math inline">\(\DeviceCount\)</span> GPUs that does not shrink as devices are added:</p>
+<p>When exposed AllReduce collectives, pipeline bubbles, or checkpoint flushes leave a residual equal to 10 percent of a fixed job’s single-device run time that does not shrink as devices are added, adding thousands of extra GPUs cannot accelerate that job by more than 10×. Amdahl’s law <span class="citation" data-cites="amdahl1967">(<a href="#ref-amdahl1967" role="doc-biblioref">Amdahl 1967</a>)</span> gives the strong-scaling speedup on <span class="math inline">\(\DeviceCount\)</span> devices for a fixed serial fraction <span class="math inline">\(\SerialFraction\)</span> (<a href="#eq-amdahl-fleet" class="quarto-xref">equation&nbsp;2</a>):</p>
+<div class="no-row-height column-margin column-container"><div id="ref-amdahl1967" class="csl-entry" role="listitem">
+Amdahl, Gene M. 1967. <span>“Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities.”</span> <em>Proceedings of the April 18-20, 1967, Spring Joint Computer Conference on - <span>AFIPS</span> ’67 (Spring)</em>, AFIPS ’67 (spring), 483–85. https://doi.org/10.1145/1465482.1465560.
+</div></div><p><span id="eq-amdahl-fleet"><span class="math display">\[ \text{Speedup}(\DeviceCount) = \frac{1}{\SerialFraction + \frac{1 - \SerialFraction}{\DeviceCount}}  \tag{2}\]</span></span></p>
+<p>with corresponding scaling efficiency <span class="math inline">\(\ScalingEfficiency = \text{Speedup}(\DeviceCount)/\DeviceCount = 1 / (\DeviceCount\SerialFraction + 1 - \SerialFraction)\)</span>. At fleet scale, the “serial fraction” <span class="math inline">\(\SerialFraction\)</span> includes more than sequential code; it also covers any waiting across the <span class="math inline">\(\DeviceCount\)</span> GPUs that does not shrink as devices are added:</p>
 <ul>
 <li><strong>AllReduce synchronization</strong>: All GPUs must contribute their gradients before any can use the reduced result.</li>
 <li><strong>Pipeline bubbles</strong>: The warmup and cooldown phases of pipeline parallelism leave stages idle.</li>
@@ -8216,25 +8150,25 @@ Meta Engineering. 2024. <em>Building <span>Meta</span>’s <span>GenAI</span> In
 </section>
 <section id="sec-appdx-fleet-foundations-comm-compute-ratio" class="level3">
 <h3 class="anchored" data-anchor-id="sec-appdx-fleet-foundations-comm-compute-ratio">The communication-computation ratio</h3>
-<p>When 256 GPUs train a 340M-parameter model over InfiniBand NDR under the assumptions in <a href="#tbl-fleet-comm-comp" class="quarto-xref">table&nbsp;11</a>, gradient AllReduce takes about three times as long as the forward and backward passes combined. Without overlap or other useful work, the accelerators wait for most of the step. Any distributed training strategy must determine whether computation between synchronization points takes long enough to hide the communication. <a href="#eq-comm-compute-ratio" class="quarto-xref">Equation&nbsp;2</a> defines the <strong>communication-computation ratio</strong> (<span class="math inline">\(\CommunicationComputeRatio\)</span>) that answers this directly:</p>
-<p><span id="eq-comm-compute-ratio"><span class="math display">\[ \CommunicationComputeRatio= \frac{\CommunicationTime(\DeviceCount)}{\IronLawComputeTime/\DeviceCount}  \tag{2}\]</span></span></p>
-<p>When <span class="math inline">\(\CommunicationComputeRatio&lt; 1\)</span>, computation takes longer than communication; hiding that communication still requires independent work and sufficient resources. When <span class="math inline">\(\CommunicationComputeRatio&gt; 1\)</span>, the system is communication bound, and communication takes longer than computation even if the two overlap.</p>
+<p>When 256 GPUs synchronize BF16 gradients via flat Ring AllReduce over InfiniBand NDR with only 2,048 local tokens per GPU per step, gradient communication takes more than three times as long as the forward and backward passes combined—whether the model has 340M or 7B parameters (<a href="#tbl-fleet-comm-comp" class="quarto-xref">table&nbsp;10</a>). Without overlap or larger local compute between synchronizations, the accelerators wait for most of the step. Any distributed training strategy must determine whether computation between synchronization points takes long enough to hide the communication. <a href="#eq-comm-compute-ratio" class="quarto-xref">Equation&nbsp;3</a> defines the <strong>communication-computation ratio</strong> (<span class="math inline">\(\CommunicationComputeRatio\)</span>) that answers this directly:</p>
+<p><span id="eq-comm-compute-ratio"><span class="math display">\[ \CommunicationComputeRatio= \frac{\CommunicationTime(\DeviceCount)}{\IronLawComputeTime/\DeviceCount}  \tag{3}\]</span></span></p>
+<p>When <span class="math inline">\(\CommunicationComputeRatio&lt; 1\)</span>, computation takes longer than communication; hiding that communication still requires independent work and sufficient resources. When <span class="math inline">\(\CommunicationComputeRatio&gt; 1\)</span>, communication takes longer than computation even under perfect overlap. The step is communication bound if exposed communication also dominates the other costs.</p>
 <p>The ratio is the time-domain form of the <strong>communication intensity</strong> (CI) defined in <strong><a href="../../01_introduction/01_introduction.html#sec-vol2-introduction-ci-ratio">Communication intensity (the CI ratio)</a></strong>, the bytes a step moves across the network per FLOP it executes locally. If each device moves <span class="math inline">\(\NetworkTrafficVolume\)</span> bytes across the network per step at effective network bandwidth <span class="math inline">\(\NetworkBandwidth\)</span> and executes its <span class="math inline">\(\Operations\)</span> local FLOPs at realized rate <span class="math inline">\(\RealizedDeviceComputeRate\)</span>, then in the bandwidth-dominated regime</p>
-<p><span id="eq-fleet-ci-rho"><span class="math display">\[ \CommunicationComputeRatio\approx \frac{\NetworkTrafficVolume/\NetworkBandwidth}{\Operations/\RealizedDeviceComputeRate} = \CommunicationIntensity \times \frac{\RealizedDeviceComputeRate}{\NetworkBandwidth}, \qquad \CommunicationIntensity = \frac{\NetworkTrafficVolume}{\Operations}  \tag{3}\]</span></span></p>
-<p><a href="#eq-fleet-ci-rho" class="quarto-xref">Equation&nbsp;3</a> shows that communication outlasts computation, leaving some of it exposed even under full overlap, when <span class="math inline">\(\CommunicationIntensity\)</span> exceeds <span class="math inline">\(\NetworkBandwidth/\RealizedDeviceComputeRate\)</span>, the network counterpart of the roofline ridge point. Because a device executes far more FLOP/s than its network link moves bytes per second, that threshold is a small fraction of a byte per FLOP, and a faster accelerator lowers it further. An accelerator upgrade alone can therefore turn a compute-bound job into a communication-bound one.</p>
-<p>Communication-to-computation ratios across representative scenarios (<a href="#tbl-fleet-comm-comp" class="quarto-xref">table&nbsp;11</a>) reveal why the parallelism strategy must match the workload’s arithmetic footprint. Comparing a multi-billion-parameter model against a smaller architecture on the same interconnect shows how quickly collective synchronization can overtake local compute.</p>
+<p><span id="eq-fleet-ci-rho"><span class="math display">\[ \CommunicationComputeRatio\approx \frac{\NetworkTrafficVolume/\NetworkBandwidth}{\Operations/\RealizedDeviceComputeRate} = \CommunicationIntensity \times \frac{\RealizedDeviceComputeRate}{\NetworkBandwidth}, \qquad \CommunicationIntensity = \frac{\NetworkTrafficVolume}{\Operations}  \tag{4}\]</span></span></p>
+<p><a href="#eq-fleet-ci-rho" class="quarto-xref">Equation&nbsp;4</a> shows that communication outlasts computation, leaving some of it exposed even under full overlap, when <span class="math inline">\(\CommunicationIntensity\)</span> exceeds <span class="math inline">\(\NetworkBandwidth/\RealizedDeviceComputeRate\)</span>, the network counterpart of the roofline ridge point. Because a device executes far more FLOP/s than its network link moves bytes per second, that threshold is a small fraction of a byte per FLOP, and a faster accelerator lowers it further. An accelerator upgrade alone can therefore turn a compute-bound job into a communication-bound one.</p>
+<p>Communication-to-computation ratios across representative scenarios (<a href="#tbl-fleet-comm-comp" class="quarto-xref">table&nbsp;10</a>) show why local tokens processed per synchronization step—rather than model parameter count—govern <span class="math inline">\(\CommunicationComputeRatio\)</span> in bandwidth-dominated data parallelism. In pure BF16 data parallelism, both local compute FLOPs (<span class="math inline">\(6\Parameters\)</span> per token) and flat Ring AllReduce bytes (<span class="math inline">\(\approx 4\Parameters\)</span>) scale linearly with <span class="math inline">\(\Parameters\)</span>, so parameter count cancels out of <span class="math inline">\(\CommunicationIntensity\)</span> and <span class="math inline">\(\CommunicationComputeRatio\)</span> while local batch or gradient-accumulation size scales <span class="math inline">\(\CommunicationComputeRatio\)</span> inversely.</p>
 <div id="tbl-fleet-comm-comp" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fleet-comm-comp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;11: <strong>Communication-Computation Ratio (<span class="math inline">\(\CommunicationComputeRatio\)</span>)</strong>: When <span class="math inline">\(\CommunicationComputeRatio\ll 1\)</span>, communication can be hidden if dependencies permit. When <span class="math inline">\(\CommunicationComputeRatio\gg 1\)</span>, the system is communication-bound and GPUs sit idle waiting for data. The NVLink row is a bandwidth-only point-to-point lower bound; a tensor-parallel collective also incurs topology, latency, and contention costs.
+Table&nbsp;10: <strong>Communication-Computation Ratio (<span class="math inline">\(\CommunicationComputeRatio\)</span>)</strong>: Data-parallel (DP) rows assume BF16 gradients, flat Ring AllReduce over InfiniBand NDR, and 50 percent H100 compute-phase MFU (<span class="math inline">\(6\Parameters\)</span> FLOPs per token). Pure replicated mixed-precision Adam state for 7B requires 112 GB and exceeds an 80 GB H100 HBM bank without optimizer sharding (ZeRO or FSDP), so the 7B rows isolate gradient AllReduce cost assuming sharded optimizer state or higher-memory hardware. The NVLink row is a bandwidth-only point-to-point lower bound; a tensor-parallel collective also incurs topology, latency, and contention costs.
 </figcaption>
 <div aria-describedby="tbl-fleet-comm-comp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 37%">
-<col style="width: 27%">
-<col style="width: 19%">
-<col style="width: 16%">
+<col style="width: 46%">
+<col style="width: 23%">
+<col style="width: 17%">
+<col style="width: 13%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -8246,18 +8180,24 @@ Table&nbsp;11: <strong>Communication-Computation Ratio (<span class="math inline
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Data parallel, 7B model, 256 GPUs</strong></td>
+<td style="text-align: left;"><strong>DP, 7B (BF16, flat ring, 256 GPUs, 65,536 tok/GPU)</strong></td>
 <td style="text-align: left;">558.6 ms (AllReduce over IB NDR)</td>
-<td style="text-align: center;">~5 s (fwd+bwd)</td>
-<td style="text-align: center;">0.11</td>
+<td style="text-align: center;">5.57 s (fwd+bwd)</td>
+<td style="text-align: center;">0.10</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Data parallel, 340M model, 256 GPUs</strong></td>
-<td style="text-align: left;">27.9 ms (AllReduce over IB NDR)</td>
-<td style="text-align: center;">~10 ms (fwd+bwd)</td>
-<td style="text-align: center;"><span class="math inline">\(\approx\)</span> 2.79</td>
+<td style="text-align: left;"><strong>DP, 7B (BF16, flat ring, 256 GPUs, 2,048 tok/GPU)</strong></td>
+<td style="text-align: left;">558.6 ms (AllReduce over IB NDR)</td>
+<td style="text-align: center;">173.9 ms (fwd+bwd)</td>
+<td style="text-align: center;">3.21</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;"><strong>DP, 340M (BF16, flat ring, 256 GPUs, 2,048 tok/GPU)</strong></td>
+<td style="text-align: left;">27.9 ms (AllReduce over IB NDR)</td>
+<td style="text-align: center;">8.4 ms (fwd+bwd)</td>
+<td style="text-align: center;">3.30</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Ideal one-way 16 MB transfer (NVLink)</strong></td>
 <td style="text-align: left;">~0.04 ms (bandwidth-only lower bound)</td>
 <td style="text-align: center;">~1 ms (one layer)</td>
@@ -8268,7 +8208,7 @@ Table&nbsp;11: <strong>Communication-Computation Ratio (<span class="math inline
 </div>
 </figure>
 </div>
-<p>The 7B model on 256 GPUs achieves <span class="math inline">\(\CommunicationComputeRatio=\)</span> 0.11, so communication takes about 11.2 percent as long as computation, which can be partially overlapped. The 340M model on the same cluster has <span class="math inline">\(\CommunicationComputeRatio\approx\)</span> 2.79. Communication dominates, which makes this configuration communication-bound. The solution is either to use fewer GPUs, so that each GPU computes a larger share of a fixed global batch while the ring AllReduce time barely changes, or to increase the computation per step (larger batch size, gradient accumulation). For the single 16 MB point-to-point payload, the ideal bandwidth-only lower bound is <span class="math inline">\(\CommunicationComputeRatio=\)</span> 0.036, which is not a tensor-parallel collective model and cannot by itself establish whether an implementation is compute-bound.</p>
+<p>Holding the 7B model fixed across two local token budgets exposes the scaling directly: accumulating 65,536 tokens per GPU per synchronization yields <span class="math inline">\(\CommunicationComputeRatio=\)</span> 0.10 (communication takes 10.0 percent as long as computation and can be largely overlapped), whereas cutting the local token budget by 32× to 2,048 tokens per GPU drives <span class="math inline">\(\CommunicationComputeRatio\)</span> up by 32× to 3.21. At that same 2,048-token local budget, the 340M model has <span class="math inline">\(\CommunicationComputeRatio=\)</span> 3.30—nearly identical to 7B (slightly higher only because the fixed ring startup term takes a larger share of the smaller message). Resolving a communication-bound data-parallel run therefore requires more compute per synchronization (larger local batch or gradient accumulation, or fewer GPUs for a fixed global batch) rather than simply changing model size. For the single 16 MB point-to-point payload, the ideal bandwidth-only lower bound is <span class="math inline">\(\CommunicationComputeRatio=\)</span> 0.036, which is not a tensor-parallel collective model and cannot by itself establish whether an implementation is compute-bound.</p>
 </section>
 <section id="sec-appdx-fleet-foundations-weak-scaling-fleet" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="sec-appdx-fleet-foundations-weak-scaling-fleet">Weak scaling at fleet scale</h3>
@@ -8289,14 +8229,14 @@ Gustafson, John L. 1988. <span>“Reevaluating Amdahl’s Law.”</span> <em>Com
 </section>
 <section id="sec-appdx-fleet-foundations-thermal-power" class="level2 page-columns page-full">
 <h2 class="anchored" data-anchor-id="sec-appdx-fleet-foundations-thermal-power">Thermal and Power Physics</h2>
-<p>A cluster design calling for 10,000 H100 GPUs at 700 W each represents a 7 MW GPU-only power proxy and implies 10.85 MW of facility power at a typical PUE of 1.55, the electrical load of a small town even before adding host CPUs, memory, storage, and networking inside the IT boundary. Because every watt of electrical power delivered to silicon converts to heat that must be removed, thermal and power limits govern where a cluster can be built, how densely accelerators can be packed into each rack, and what the facility will cost to operate. A cluster that is architecturally sound in software and networking but exceeds its power-delivery or heat-removal envelope cannot be deployed.</p>
+<p>A cluster design calling for 10,000 H100 GPUs at 700 W each represents a 7 MW GPU-only power proxy and implies 11.06 MW of facility power at the 2023 industry-average PUE of 1.58, the electrical load of a small town even before adding host CPUs, memory, storage, and networking inside the IT boundary. Because every watt of electrical power delivered to silicon converts to heat that must be removed, thermal and power limits govern where a cluster can be built, how densely accelerators can be packed into each rack, and what the facility will cost to operate. A cluster that is architecturally sound in software and networking but exceeds its power-delivery or heat-removal envelope cannot be deployed.</p>
 <section id="sec-appdx-fleet-foundations-power-density" class="level3">
 <h3 class="anchored" data-anchor-id="sec-appdx-fleet-foundations-power-density">Power density wall</h3>
-<p>The shift from traditional data center workloads to AI training has multiplied the power each rack draws, and <a href="#tbl-fleet-power-density-fleet" class="quarto-xref">table&nbsp;12</a> quantifies the gap. As accelerator TDPs climb toward a kilowatt per chip, standard air-cooled server rooms quickly run out of thermal headroom.</p>
+<p>The shift from traditional data center workloads to AI training has multiplied the power each rack draws, and <a href="#tbl-fleet-power-density-fleet" class="quarto-xref">table&nbsp;11</a> quantifies the gap. As accelerator TDPs climb toward a kilowatt per chip, standard air-cooled server rooms quickly run out of thermal headroom.</p>
 <div id="tbl-fleet-power-density-fleet" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fleet-power-density-fleet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;12: <strong>Power Density: Traditional vs.&nbsp;AI Workloads</strong>: AI racks consume roughly 5.8× the power of traditional racks. The ~30 kW air-cooling value is a configuration reference, not a universal physical ceiling. Higher rack density requires checking the installed airflow, heat exchangers, and server cooling design.
+Table&nbsp;11: <strong>Power Density: Traditional vs.&nbsp;AI Workloads</strong>: AI racks consume roughly 5.8× the power of traditional racks. The ~30 kW air-cooling value is a configuration reference, not a universal physical ceiling. Higher rack density requires checking the installed airflow, heat exchangers, and server cooling design.
 </figcaption>
 <div aria-describedby="tbl-fleet-power-density-fleet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -8342,13 +8282,13 @@ Table&nbsp;12: <strong>Power Density: Traditional vs.&nbsp;AI Workloads</strong>
 </section>
 <section id="sec-appdx-fleet-foundations-energy-hierarchy" class="level3 page-columns page-full">
 <h3 class="anchored" data-anchor-id="sec-appdx-fleet-foundations-energy-hierarchy">The energy hierarchy at scale</h3>
-<p>In a data center at the 2023 industry-average PUE, delivering 1 MW of electrical power to GPU racks requires another 580 kW to run the chillers, fans, and power conversion equipment that keep the room operating <span class="citation" data-cites="uptime2024pue">(<a href="#ref-uptime2024pue" role="doc-biblioref">Davis 2024</a>)</span>. PUE measures facility energy overhead: total facility energy divided by IT equipment energy <span class="citation" data-cites="thegreengrid2007pue davis2022uptime">(<a href="#ref-thegreengrid2007pue" role="doc-biblioref">The Green Grid 2007</a>; <a href="#ref-davis2022uptime" role="doc-biblioref">Lawrence et al. 2022</a>)</span>. A PUE of 1.0 would mean all facility energy is delivered to IT equipment; values above 1.0 represent overhead for cooling, power conversion, lighting, and other facility systems. Cooling technology drives much of that overhead, so PUE falls from industry-average facilities to best-in-class air-cooled and liquid-cooled AI data centers (<a href="#tbl-fleet-pue-fleet" class="quarto-xref">table&nbsp;13</a>).</p>
+<p>In a data center at the 2023 industry-average PUE, delivering 1 MW of electrical power to GPU racks requires another 580 kW to run the chillers, fans, and power conversion equipment that keep the room operating <span class="citation" data-cites="uptime2024pue">(<a href="#ref-uptime2024pue" role="doc-biblioref">Davis 2024</a>)</span>. PUE measures facility energy overhead: total facility energy divided by IT equipment energy <span class="citation" data-cites="thegreengrid2007pue davis2022uptime">(<a href="#ref-thegreengrid2007pue" role="doc-biblioref">The Green Grid 2007</a>; <a href="#ref-davis2022uptime" role="doc-biblioref">Lawrence et al. 2022</a>)</span>. A PUE of 1.0 would mean all facility energy is delivered to IT equipment; values above 1.0 represent overhead for cooling, power conversion, lighting, and other facility systems. Cooling technology drives much of that overhead, so PUE falls from industry-average facilities to best-in-class air-cooled and liquid-cooled AI data centers (<a href="#tbl-fleet-pue-fleet" class="quarto-xref">table&nbsp;12</a>).</p>
 <div class="no-row-height column-margin column-container"><div id="ref-thegreengrid2007pue" class="csl-entry" role="listitem">
 The Green Grid. 2007. <em>Green Grid Data Center Power Efficiency Metrics: <span>PUE</span> and <span>DCIE</span></em>. The Green Grid.
 </div></div><div id="tbl-fleet-pue-fleet" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fleet-pue-fleet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;13: <strong>PUE by Facility Type</strong>: Lower is better. The listed PUE values are facility scenarios <span class="citation" data-cites="davis2022uptime uptime2024pue">(<a href="#ref-davis2022uptime" role="doc-biblioref">Lawrence et al. 2022</a>; <a href="#ref-uptime2024pue" role="doc-biblioref">Davis 2024</a>)</span>. Direct liquid cooling can reduce heat-removal overhead, but PUE also depends on climate, heat rejection, power conversion, and load. The gap between the 2023 industry average (1.58) and liquid-cooled (1.06) represents about a 32.9 percent reduction in total facility power at fixed IT load; the non-IT overhead drops from 0.58 MW to 0.06 MW per MW of IT load.
+Table&nbsp;12: <strong>PUE by Facility Type</strong>: Lower is better. The listed PUE values are facility scenarios <span class="citation" data-cites="davis2022uptime uptime2024pue">(<a href="#ref-davis2022uptime" role="doc-biblioref">Lawrence et al. 2022</a>; <a href="#ref-uptime2024pue" role="doc-biblioref">Davis 2024</a>)</span>. Direct liquid cooling can reduce heat-removal overhead, but PUE also depends on climate, heat rejection, power conversion, and load. The gap between the 2023 industry average (1.58) and liquid-cooled (1.06) represents about a 32.9 percent reduction in total facility power at fixed IT load; the non-IT overhead drops from 0.58 MW to 0.06 MW per MW of IT load.
 </figcaption>
 <div class="no-row-height column-margin column-container"><div id="ref-davis2022uptime" class="csl-entry" role="listitem">
 Lawrence, Andy, Daniel Bizo, Owen Rogers, Jacqueline Davis, Max Smolaks, Lenny Simon, and Douglas Donnellan. 2022. <em>Uptime Institute Global Data Center Survey 2022</em>. Uptime Institute.
@@ -8357,9 +8297,9 @@ Davis, Jacqueline. 2024. <em>Large Data Centers Are Mostly More Efficient, Analy
 </div></div><div aria-describedby="tbl-fleet-pue-fleet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 20%">
-<col style="width: 30%">
-<col style="width: 49%">
+<col style="width: 21%">
+<col style="width: 27%">
+<col style="width: 50%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -8380,11 +8320,6 @@ Davis, Jacqueline. 2024. <em>Large Data Centers Are Mostly More Efficient, Analy
 <td style="text-align: center;">120 kW overhead</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Industry average (2022)</strong></td>
-<td style="text-align: center;">1.55</td>
-<td style="text-align: center;">550 kW overhead</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;"><strong>Industry average (2023)</strong></td>
 <td style="text-align: center;">1.58</td>
 <td style="text-align: center;">580 kW overhead</td>
@@ -8394,7 +8329,7 @@ Davis, Jacqueline. 2024. <em>Large Data Centers Are Mostly More Efficient, Analy
 </div>
 </figure>
 </div>
-<p>For fleet-scale cost calculations, PUE directly multiplies the electricity bill. A 10 MW IT load in a data center at the 2023 industry average (PUE 1.58) requires 15.8 MW total. The same load in a liquid-cooled facility (PUE 1.06) requires only 10.6 MW, a savings of 5.2 MW. For a facility that runs continuously at the reference on-premises electricity price of $0.07/kWh, that difference is worth about $3.2M per year. <strong><a href="../../15_sustainable_ai/15_sustainable_ai.html#sec-sustainable-ai">Sustainable AI</a></strong> covers the full sustainability implications.</p>
+<p>For fleet-scale cost calculations, PUE directly multiplies the electricity bill. A 10 MW IT load in a data center at the 2023 industry average (PUE 1.58) requires 15.8 MW total. The same load in a liquid-cooled facility (PUE 1.06) requires only 10.6 MW, a savings of 5.2 MW. For a facility that runs continuously at the reference on-premises electricity price of $0.07/kWh, that difference is worth about $3.2M per year. <strong><a href="../../15_sustainable_ai/15_sustainable_ai.html#sec-sustainable-ai-cooling">Cooling energy, heat rejection, and water</a></strong> explains how the cooling choice also affects water use.</p>
 <hr>
 </section>
 </section>
